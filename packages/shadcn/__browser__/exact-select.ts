@@ -31,10 +31,12 @@ export function selectSuite(style: StyleName) {
     margin: [120, 90],
     // nova: antialiasing alone, at the panel's lower corners, where the trigger's edge shows beside it and on the check's stroke (looked at in the gate's own shots, amplified)
     ...(style === 'nova' ? { gap: popupPins({ 'open over the trigger': { light: 34, dark: 11 } }) } : {}),
-    blocks: [{ look: 'default', set: { value: 'banana' } }, { look: 'popper', set: { value: 'banana' } }],
+    blocks: [{ look: 'default', set: { value: 'banana' } }, { look: 'popper', set: { value: 'banana' } }, { look: 'groups', set: { position: 'popper' } }, ...(style === 'new-york' ? [] : [{ look: 'default' }])],
     cells: [
       { name: 'open over the trigger', selector: list(1), click: open(1) },
       { name: 'open under the trigger', selector: list(2), click: open(2) },
+      { name: 'open with groups', selector: list(3), click: open(3) },
+      ...(style === 'new-york' ? [] : [{ name: 'open with nothing chosen', selector: list(4), click: open(4) }]),
     ],
   })
 }

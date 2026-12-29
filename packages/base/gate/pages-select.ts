@@ -19,16 +19,18 @@ const entry = (open: boolean): PageEntry => ({
     const check = ny
       ? `<span data-slot="select-item-indicator" class="absolute right-2 flex size-3.5 items-center justify-center">${CHECK('size-4')}</span>`
       : `<span data-slot="select-item-indicator" class="${s.merge(s.expand('cn-select-item-indicator'))}">${CHECK('pointer-events-none')}</span>`
-    const item = (words: string) =>
-      `<div data-slot="select-item" role="option" class="${s.slot('select-item')}">${ny ? `${words === 'Banana' ? check : ''}<span>${words}</span>` : `<span class="${s.merge(s.expand('cn-select-item-text'), 'shrink-0 whitespace-nowrap')}">${words}</span>${words === 'Banana' ? check : ''}`}</div>`
-    const group = `<div data-slot="select-group" role="group"${ny ? '' : ` class="${s.slot('select-group')}"`}><div data-slot="select-label" class="${s.slot('select-label')}">Fruits</div>${items.map(item).join('')}</div>`
+    const item = (words: string, chosen: string) =>
+      `<div data-slot="select-item" role="option" class="${s.slot('select-item')}">${ny ? `${words === chosen ? check : ''}<span>${words}</span>` : `<span class="${s.merge(s.expand('cn-select-item-text'), 'shrink-0 whitespace-nowrap')}">${words}</span>${words === chosen ? check : ''}`}</div>`
+    const group = (chosen: string, heading = 'Fruits', words = items) => `<div data-slot="select-group" role="group"${ny ? '' : ` class="${s.slot('select-group')}"`}><div data-slot="select-label" class="${s.slot('select-label')}">${heading}</div>${words.map((w) => item(w, chosen)).join('')}</div>`
     // the item's middle on the trigger's: the list's top = (trigger - item) / 2 - the item's top in the list
     const [h, row, label, edge] = ny ? [36, 32, 28, 5] : style === 'nova' ? [32, 28, 24, 4] : [32, 32, 24, 4]
-    const top = (h - row) / 2 - (edge + label + items.indexOf('Banana') * row)
-    const content = (popper: boolean) => {
+    const separator = `<div data-slot="select-separator" class="${s.slot('select-separator')}"></div>`
+    const groups = group('', 'Fruits', ['Apple', 'Banana', 'Blueberry']) + separator + group('', 'Vegetables', ['Carrot', 'Broccoli', 'Spinach'])
+    const content = (popper: boolean, chosen = 'Banana', inner = group(chosen)) => {
+      const top = (h - row) / 2 - (edge + label + items.indexOf(chosen) * row)
       const at = popper ? `top:${h + 4}px;left:0` : `top:${top}px;left:${ny ? 0 : 1}px`
       const cls = ny ? s.slot('select-content', undefined, { 'position === "popper"': false }) : s.slot('select-content')
-      return `<div class="absolute isolate z-50" style="${at};width:${width}px"><div data-slot="select-content" role="listbox" data-open data-side="${popper ? 'bottom' : 'none'}" class="${cls}" style="width:100%">${ny ? `<div class="p-1">${group}</div>` : group}</div></div>`
+      return `<div class="absolute isolate z-50" style="${at};width:${width}px"><div data-slot="select-content" role="listbox" data-open data-side="${popper ? 'bottom' : 'none'}" class="${cls}" style="width:100%">${ny ? `<div class="p-1">${inner}</div>` : inner}</div></div>`
     }
     const cell = (inner: string, margin = '') => `    <div class="relative" style="width:${width}px${margin}">${inner}</div>`
     const main = (cells: string[]) => `${head}
@@ -40,7 +42,7 @@ ${cells.join('\n')}
 `
     if (!open) return main([cell(trigger(null)), cell(trigger(null, ' disabled')), cell(`${trigger(null, ' aria-invalid="true"')}<p class="mt-2 text-sm text-destructive">Please select a fruit.</p>`), cell(trigger('Banana', '', 'sm'))])
     // 120 px above and 90 below, so an open list covers no other cell
-    return main([cell(trigger('Banana') + content(false), ';margin:120px 0 90px'), cell(trigger('Banana') + content(true), ';margin:120px 0 90px')])
+    return main([cell(trigger('Banana') + content(false), ';margin:120px 0 90px'), cell(trigger('Banana') + content(true), ';margin:120px 0 90px'), cell(trigger(null) + content(true, '', groups), ';margin:0 0 340px'), ...(ny ? [] : [cell(trigger(null) + content(false, 'Select a fruit'), ';margin:120px 0 90px')])])
   },
 })
 

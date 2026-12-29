@@ -116,3 +116,23 @@ test('the name setting takes what an owner types: the post name keeps its letter
   const post = (name: string) => (node(set(make(), 'name', name), 'field')!.props as { post: string }).post
   assert.deepEqual(['fruit', 'Sample name', '2nd choice', 'my-fruit_2', 'اسم', 'constructor', 'a'.repeat(40)].map(post), ['fruit', 'samplename', 'ndchoice', 'myfruit2', 'subject', 'subject', 'a'.repeat(32)])
 })
+
+test('~~a line struck whole~~ is a disabled item; a half or a middle ~~ is words; a made-up value is never one already taken', () => {
+  assert.deepEqual(itemsOf('~~Grapes~~\n~~b = Banana~~\n~~Kiwi\nA ~~ B\n~~a~~ and ~~b~~').map((r) => [r.label, r.value, !!r.off]), [['Grapes', 'grapes', true], ['Banana', 'b', true], ['~~Kiwi', 'kiwi', false], ['A ~~ B', 'a-b', false], ['~~a~~ and ~~b~~', 'a-and-b', false]])
+  const values = itemsOf('Size 3\nSize\nSize').map((r) => r.value)
+  assert.equal(new Set(values).size, 3, values.join())
+})
+
+test('a struck item is not posted and cannot be the chosen one; its group keeps its heading', () => {
+  let root = set(set(set(set(make(), 'name', 'fruit'), 'required', true), 'items', '# Gone\n~~Grapes~~\n# Here\nApple'), 'value', 'grapes')
+  const props = node(root, 'field')!.props as { options: { value: string }[]; value?: string; required?: boolean }
+  assert.deepEqual([props.options.map((o) => o.value), props.value, props.required], [['apple'], undefined, true])
+  assert.match(JSON.stringify(root), /Gone/)
+  compiled(root, true)
+})
+
+test('"default" and "aligned" are an owner’s words in every setting but size and position', () => {
+  const root = set(set(set(make(), 'label', 'default'), 'items', 'aligned\ndefault'), 'value', 'aligned')
+  assert.deepEqual([(root.props!.settings as Record<string, unknown>).label, (root.props!.settings as Record<string, unknown>).value], ['default', 'aligned'])
+  assert.equal((set(set(root, 'size', 'default'), 'position', 'aligned').props!.settings as Record<string, unknown>).size, undefined)
+})

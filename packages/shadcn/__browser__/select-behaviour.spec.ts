@@ -505,3 +505,215 @@ for (const style of STYLES as readonly StyleName[]) {
     }
   }
 }
+
+// Press, drag and release, and a struck item: every one by real input (a pointercancel alone is made by script: a mouse cannot be made to send it)
+const mouse = (page: Page, type: 'mouseMoved' | 'mousePressed' | 'mouseReleased', p: { x: number; y: number }, buttons: number, button = 'left', modifiers = 0) => page.send('Input.dispatchMouseEvent', { type, ...p, button, buttons, modifiers, clickCount: 1 })
+const down = async (page: Page, p: { x: number; y: number }) => { await mouse(page, 'mouseMoved', p, 0); await mouse(page, 'mousePressed', p, 1); await wait(150) }
+const up = async (page: Page, p: { x: number; y: number }) => { await mouse(page, 'mouseMoved', p, 1); await mouse(page, 'mouseReleased', p, 0); await wait(200) }
+
+for (const style of STYLES as readonly StyleName[]) {
+  const ny = style === 'new-york'
+
+  test(`${style}: the list opens as the mouse goes down; drag and release choose; a plain click chooses nothing`, { timeout: 180_000 }, async () => {
+    await run(style, select(), { top: 300 }, async (page) => {
+      const t = await centre(page, btn)
+      await down(page, t)
+      assert.equal(await isOpen(page, list), true, 'open with the button down')
+      await up(page, t)
+      assert.deepEqual([await isOpen(page, list), await shows(page)], [true, 'Select a fruit'], 'a plain click')
+      await page.click(700, 650)
+      await shut(page)
+      await down(page, t)
+      await up(page, await at(page, row('Banana')))
+      await shut(page)
+      assert.equal(await shows(page), 'Banana')
+      // held still, then let go on a row: Base UI chooses after 400 ms, Radix does not
+      await down(page, t)
+      await wait(500)
+      await mouse(page, 'mouseReleased', t, 0)
+      await wait(200)
+      assert.equal(await isOpen(page, list), ny)
+      if (ny) await press(page, 'Escape')
+      // let go outside the list, and outside the window: it closes, and the next click works
+      for (const away of [{ x: 700, y: 650 }, { x: -20, y: -20 }]) {
+        await down(page, t)
+        await up(page, away)
+        await shut(page)
+        await page.click(t.x, t.y)
+        assert.equal(await isOpen(page, list), true)
+        await press(page, 'Escape')
+      }
+      await down(page, t)
+      await page.eval(`dispatchEvent(new PointerEvent('pointercancel'))`)
+      await up(page, await at(page, row('Apple')))
+      assert.equal(await shows(page), 'Banana', 'after a cancel the release chooses nothing')
+      await press(page, 'Escape')
+      for (const [button, buttons, modifiers] of [['right', 2, 0], ['left', 1, 2]] as const) {
+        await mouse(page, 'mousePressed', t, buttons, button, modifiers)
+        await mouse(page, 'mouseReleased', t, 0, button, modifiers)
+        await wait(200)
+        assert.equal(await isOpen(page, list), false, `${button} ${modifiers}`)
+      }
+    })
+    await run(style, select('popper'), {}, async (page) => {
+      const t = await centre(page, btn)
+      await down(page, t)
+      await up(page, t)
+      assert.equal(await isOpen(page, list), true, 'let go on the trigger it stays open (no light dismiss)')
+      await page.click(t.x, t.y)
+      await shut(page)
+    })
+  })
+
+  test(`${style}: a press on a heading leaves Escape working; in a dialog Escape and a press outside close the list alone`, { timeout: 180_000 }, async () => {
+    await run(style, select('groups'), { top: 300 }, async (page) => {
+      await page.eval(`(() => { const d = document.createElement('dialog'); d.id = 'holder'; d.style.cssText = 'width:400px;height:300px'; d.append(document.querySelector('[data-i="shadcn-select"]')); document.body.append(d); d.showModal() })()`)
+      const inDialog = () => page.eval<boolean>(`document.getElementById('holder').open`)
+      await open(page)
+      const heading = await at(page, `document.querySelector('[id$="b1.g0l"]')`)
+      await page.click(heading.x, heading.y)
+      await press(page, 'Escape')
+      await shut(page)
+      assert.equal(await inDialog(), true)
+      await open(page)
+      await page.click(5, 5)
+      await shut(page)
+      assert.equal(await inDialog(), true)
+    })
+  })
+
+  test(`${style}: nothing chosen puts the check on the placeholder's row; a struck item is dimmed and no way chooses it`, { timeout: 180_000 }, async () => {
+    const selected = `[...document.querySelectorAll('${panel} [aria-selected=true]')].map((r) => r.textContent.trim())`
+    if (!ny)
+      await run(style, select(), { top: 300 }, async (page) => {
+        await open(page)
+        assert.deepEqual(await page.eval(selected), ['Select a fruit'])
+      })
+    await run(style, select('default', { items: 'Apple\n~~Grapes~~\nMango' }), { top: 300 }, async (page) => {
+      await open(page)
+      assert.deepEqual(await page.eval(`[${row('Grapes')}.getAttribute('aria-disabled'), getComputedStyle(${row('Grapes')}).opacity]`), ['true', '0.5'])
+      const g = await at(page, row('Grapes'))
+      await page.click(g.x, g.y)
+      assert.equal(await isOpen(page, list), true)
+      assert.deepEqual(await lit(page).then((l) => l.includes('Grapes')), false)
+      await press(page, 'Home')
+      await press(page, 'ArrowDown')
+      if (!ny) await press(page, 'ArrowDown')
+      // Radix's arrows pass it, Base UI's stop on it
+      assert.equal(await focused(page), ny ? 'Mango' : 'Apple')
+      if (!ny) {
+        await press(page, 'ArrowUp')
+        await press(page, 'ArrowDown')
+      }
+      await press(page, 'Escape')
+      await open(page)
+      await page.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'g', text: 'g' })
+      assert.notEqual(await focused(page), 'Grapes', 'typing')
+      await press(page, 'Escape')
+      await down(page, await centre(page, btn))
+      await up(page, g)
+      assert.equal(await isOpen(page, list), true, 'released on it')
+      assert.equal(await shows(page), 'Select a fruit')
+    })
+  })
+
+  test(`${style}: at 390 px by touch a tap opens and chooses, a swipe from the trigger opens nothing`, { timeout: 180_000 }, async () => {
+    await run(style, select('default', { items: 'Apple\n~~Grapes~~\nMango' }), { top: 300, width: 390 }, async (page) => {
+      await page.send('Emulation.setTouchEmulationEnabled', { enabled: true })
+      const touch = (type: string, touchPoints: { x: number; y: number }[]) => page.send('Input.dispatchTouchEvent', { type, touchPoints })
+      const tap = async (p: { x: number; y: number }) => { await touch('touchStart', [p]); await touch('touchEnd', []); await wait(400) }
+      const t = await centre(page, btn)
+      await touch('touchStart', [t])
+      for (let dy = 10; dy <= 100; dy += 30) await touch('touchMove', [{ x: t.x, y: t.y - dy }])
+      await touch('touchEnd', [])
+      await wait(400)
+      assert.equal(await isOpen(page, list), false, 'a swipe')
+      const u = await centre(page, btn)
+      await tap(u)
+      assert.equal(await isOpen(page, list), true, 'a tap')
+      await inside(page, 700)
+      await tap(await at(page, row('Grapes')))
+      assert.equal(await isOpen(page, list), true)
+      await tap(await at(page, row('Mango')))
+      await shut(page)
+      assert.equal(await shows(page), 'Mango')
+    })
+  })
+}
+
+// read from Chrome's accessibility tree, as a reader gets it: not from the attributes
+const axTree = async (page: Page) => ((await page.send('Accessibility.getFullAXTree')) as { nodes: { nodeId: string; parentId?: string; ignored: boolean; role?: { value: string }; name?: { value: string }; value?: { value: unknown }; properties?: { name: string; value: { value: unknown } }[] }[] }).nodes
+for (const style of STYLES as readonly StyleName[]) {
+  test(`${style}: a reader is told each item's group, and that the list of a named Select is open`, { timeout: 180_000 }, async () => {
+    for (const set of [undefined, { name: 'food' }])
+      await run(style, select('groups', set), { top: 300, form: !!set }, async (page) => {
+        const control = set ? '[id$="b1.field"]' : btn
+        const expanded = async () => (await axTree(page)).filter((n) => !n.ignored && n.properties?.some((p) => p.name === 'expanded')).map((n) => n.properties!.find((p) => p.name === 'expanded')!.value.value)
+        assert.deepEqual(await expanded(), [false])
+        const open2 = async () => { await clickOn(page, control === btn ? btn : trigger); await until(() => isOpen(page, list), 'the list opens'); await wait(200) }
+        await open2()
+        const nodes = await axTree(page)
+        const by = new Map(nodes.map((n) => [n.nodeId, n]))
+        const group = (words: string) => { let n = nodes.find((x) => x.role?.value === 'option' && x.name?.value === words); while (n && n.role?.value !== 'group') n = by.get(n.parentId!); return n?.name?.value }
+        assert.deepEqual([group('Apple'), group('Carrot')], ['Fruits', 'Vegetables'])
+        assert.deepEqual(await expanded(), [true])
+        // still named and still says what is chosen, while the select is a button for this
+        const own = async () => (await axTree(page)).find((n) => !n.ignored && n.properties?.some((p) => p.name === 'expanded'))!
+        assert.ok((await own()).name?.value, 'named')
+        assert.match(JSON.stringify([(await own()).name, (await own()).value]), /Select a fruit/)
+        // and back on every way of closing
+        for (const close of ['Escape', 'Tab', 'choose', 'outside']) {
+          if (!(await isOpen(page, list))) await open2()
+          if (close === 'choose') await choose(page, 'Apple')
+          else if (close === 'outside') await page.click(700, 650)
+          else await press(page, close)
+          await shut(page)
+          assert.deepEqual(await expanded(), [false], close)
+          if (set) assert.equal(await page.eval(`document.querySelector('${control}').getAttribute('role')`), null, close)
+        }
+        if (set) {
+          await open2()
+          await page.eval(`(window.__s = document.querySelector('${control}'), document.querySelector('[data-i="shadcn-select"]').remove(), 0)`)
+          await wait(300)
+          assert.equal(await page.eval(`window.__s.getAttribute('role')`), null, 'the block taken out')
+        }
+      })
+  })
+}
+
+test('nova: closing the list puts back only what it locked: another style the page set on <html> meanwhile stays', { timeout: 120_000 }, async () => {
+  await run('nova', select(), { top: 300 }, async (page) => {
+    await open(page)
+    await page.eval(`document.documentElement.style.color = 'rgb(1, 2, 3)'`)
+    await press(page, 'Escape')
+    await shut(page)
+    assert.deepEqual(await page.eval(`[document.documentElement.style.color, document.documentElement.style.overflow]`), ['rgb(1, 2, 3)', ''])
+  })
+})
+
+// a named Select whose placeholder is an item: the native select's option and the list's row are one apart from the other lists
+for (const style of ['nova', 'rhea'] as const) {
+  test(`${style}: a named Select posts, shows and checks the row chosen, by pointer and by keys, and the placeholder's row again`, { timeout: 180_000 }, async () => {
+    await run(style, select('default', { name: 'fruit' }), { top: 300, form: true }, async (page) => {
+      const field = '[id$="b1.field"]'
+      const state = () => page.eval<unknown[]>(`(() => { const s = document.querySelector('${field}'), rows = [...document.querySelectorAll('${panel} [role=option]')], words = (r) => r.textContent.trim()
+        return [s.options[s.selectedIndex].text, new FormData(s.form).get('fruit'), rows.filter((r) => getComputedStyle(r.lastElementChild).opacity === '1').map(words), rows.filter((r) => r.getAttribute('aria-selected') === 'true').map(words)] })()`)
+      const show = async () => { await clickOn(page, trigger); await until(() => isOpen(page, list), 'the list opens'); await wait(200) }
+      const banana = ['Banana', 'banana', ['Banana'], ['Banana']]
+      const none = ['Select a fruit', '', ['Select a fruit'], ['Select a fruit']]
+      await show()
+      assert.deepEqual(await state(), none)
+      await choose(page, 'Banana')
+      assert.deepEqual(await state(), banana, 'by pointer')
+      await show()
+      await choose(page, 'Select a fruit')
+      assert.deepEqual(await state(), none, 'the placeholder again')
+      await show()
+      await press(page, 'ArrowDown')
+      await press(page, 'ArrowDown')
+      await press(page, 'Enter')
+      await shut(page)
+      assert.deepEqual(await state(), banana, 'by keys')
+    })
+  })
+}

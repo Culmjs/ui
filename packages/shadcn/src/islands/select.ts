@@ -15,12 +15,13 @@ const box = (e: Element) => e.getBoundingClientRect()
 const hold = (e: HTMLElement) => e.focus({ preventScroll: true })
 // without case and accents, so that "s" finds São Paulo and "i" İstanbul
 const lower = (v: string) => v.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
-const { max, min, floor, ceil } = Math
+const { max, min, floor, ceil, abs } = Math
 const shows = (e: Element, yes: boolean, as = 'flex') => css(e, { display: yes ? as : 'none' })
 const halt = (e: Event) => e.preventDefault()
-// the page's scroll lock has one owner, whichever Select is open: each saving the page's style for itself, the second saved the first one's lock and put it back for good
-const holders = new Set<Element>()
-let was = ''
+// the open Selects and how to close each: one is open at a time, and the page's scroll lock has one owner (each saving the page's style for itself, the second saved the first one's lock and put it back for good)
+const holders = new Map<Element, () => void>()
+// only what the lock writes is kept: what else the page puts on <html> while a list is open stays
+let was: string[]
 const mount: Mount = (el, settings) => {
   const q = (n: string) => el.querySelector<HTMLElement>(`[id$=".${n}"]`)!
   const [list, panel, up, down, label, error, trigger, ph, shownWords] = 'list panel up down lb err trigger ph chosen'.split(' ').map(q)
@@ -32,6 +33,9 @@ const mount: Mount = (el, settings) => {
   // the direction the words really have: the setting, or the page's own
   const rtl = !!settings.rtl || getComputedStyle(el).direction === 'rtl'
   const popper = settings.position === 'popper'
+  // a struck item (`~~Grapes~~`) is drawn, but not chosen by any way, and the native select has no option for it
+  const struck = String(settings.off ?? '').split(' ')
+  const able = rows.filter((_, i) => !struck.includes(`${i}`))
   const ny = !!settings.ny
   // room for the chevron or the check changes sides here, whatever the page's direction
   const flip = (e: Element) => {
@@ -45,9 +49,10 @@ const mount: Mount = (el, settings) => {
   }
   if (rtl && select) flip(select)
   // core writes its own cursor on a disabled control, and a field's `cursor` goes to its label
-  if (select?.disabled) css(select, { cursor: 'not-allowed' })
+  if (select) css(select, { cursor: select.disabled ? 'not-allowed' : 'default' })
   let at = settings.at as number
-  const chosen = () => (select ? (select.selectedIndex > 0 ? select.selectedIndex - 1 + blank : -1) : at)
+  // the native select on its empty choice is the placeholder's row, where the list has one
+  const chosen = () => (select ? rows.indexOf(able[select.selectedIndex - 1 + blank]!) : at)
   const words = (row: HTMLElement) => row.firstElementChild as HTMLElement
   const open = () => list.matches(':popover-open')
 
@@ -91,8 +96,14 @@ const mount: Mount = (el, settings) => {
   for (const part of panel.children) css(part, { flexShrink: '0' })
   // the outline shows in forced colours alone: the edge of a list drawn with a shadow
   css(panel, { outline: '1px solid transparent', boxSizing: 'border-box', scrollbarWidth: 'none' })
+  // a heading names its group, so a reader is told which one an item is in
+  for (const head of panel.querySelectorAll('[id$="l"]')) {
+    set(head.parentElement!, 'role', 'group')
+    set(head.parentElement!, BY, head.id)
+  }
   for (const row of rows) {
     set(row, 'role', 'option')
+    if (!able.includes(row)) set(row, 'aria-disabled', 'true')
     row.tabIndex = -1
     css(row, { outline: 'none' })
     css(words(row), { flexShrink: '0' })
@@ -107,7 +118,7 @@ const mount: Mount = (el, settings) => {
   css(veil, { position: 'absolute', inset: '-200vmax', zIndex: '-1' })
   veil.ariaHidden = 'true'
   const rowHeight = () => rows[0]?.offsetHeight || 32
-  const current = () => rows[chosen()] ?? rows[0]
+  const current = () => rows[chosen()] ?? able[0]
   let lit: HTMLElement | undefined
   const light = (row?: HTMLElement) => {
     if (lit) {
@@ -199,24 +210,27 @@ const mount: Mount = (el, settings) => {
 
   const lock = (on: boolean) => {
     if (!on) {
-      if (holders.delete(el) && !holders.size) root.style.cssText = was
+      if (holders.delete(el) && !holders.size) [root.style.overflow, root.style.paddingRight] = was
       return
     }
     if (!holders.size) {
-      was = root.style.cssText
+      was = [root.style.overflow, root.style.paddingRight]
       const bar = innerWidth - root.clientWidth
       root.style.overflow = 'hidden'
       if (bar) root.style.paddingRight = `${bar}px`
     }
-    holders.add(el)
+    holders.set(el, hide)
   }
   let shown = false
   const show = (touch = false) => {
     if (open() || control.disabled) return
+    for (const close of [...holders.values()]) close()
     list.showPopover({ source: control } as never)
     shown = true
     lock(true)
     set(control, OPEN, 'true')
+    // Chrome tells a native select's state by its own list, which stays shut: a button's it takes from the attribute
+    if (select) set(control, 'role', 'button')
     sync()
     place(touch)
     const row = current()
@@ -235,6 +249,7 @@ const mount: Mount = (el, settings) => {
     light()
     lock(false)
     set(control, OPEN, 'false')
+    select?.removeAttribute('role')
     // closed by the browser with the focus nowhere: back on the control, as live
     if (document.activeElement === document.body) hold(control)
   }
@@ -245,9 +260,9 @@ const mount: Mount = (el, settings) => {
     hold(control)
   }
   const choose = (i: number) => {
-    if (i < 0 || !rows[i]) return
+    if (!able.includes(rows[i]!)) return
     const before = chosen()
-    if (select) select.selectedIndex = i + 1 - blank
+    if (select) select.selectedIndex = able.indexOf(rows[i]!) + 1 - blank
     else at = i
     sync()
     if (i !== before) for (const type of ['input', 'change']) control.dispatchEvent(new Event(type, { bubbles: true }))
@@ -262,7 +277,7 @@ const mount: Mount = (el, settings) => {
     const start = same ? from + 1 : max(from, 0)
     for (let n = 0; n < rows.length; n++) {
       const i = (start + n) % rows.length
-      if (i >= blank && lower(words(rows[i]!).textContent!).startsWith(lower(same ? typed[0]! : typed))) return i
+      if (i >= blank && able.includes(rows[i]!) && lower(words(rows[i]!).textContent!).startsWith(lower(same ? typed[0]! : typed))) return i
     }
     return -1
   }
@@ -277,8 +292,43 @@ const mount: Mount = (el, settings) => {
       show()
     }
   })
+  const rowOf = (e: Event) => rows.find((r) => r.contains(e.target as Node))
+  const pick = (row?: HTMLElement) => {
+    if (!row || !able.includes(row)) return
+    choose(rows.indexOf(row))
+    hide()
+  }
   let touch = false
-  on(control, 'pointerdown', (e: PointerEvent) => (touch = e.pointerType === 'touch'))
+  // shadcn's opens as the mouse goes down, so that press, drag and release choose
+  let press: PointerEvent | undefined
+  on(control, 'pointerdown', (e: PointerEvent) => {
+    touch = e.pointerType === 'touch'
+    if (e.pointerType !== 'mouse' || e.button || e.ctrlKey) return
+    show()
+    press = open() ? e : undefined
+  })
+  const release = (e: PointerEvent) => {
+    const from = press
+    press = undefined
+    if (!from || e.type === 'pointercancel') return
+    const x = abs(e.clientX - from.clientX), y = abs(e.clientY - from.clientY)
+    const row = rowOf(e)
+    if (row) {
+      // the list may open under the pointer: a plain click chooses nothing (Radix asks for a drag, Base UI for a drag or 400 ms)
+      if (ny ? x > 10 || y > 10 : y >= 8 || e.timeStamp - from.timeStamp >= 400) pick(row)
+    } else if (e.target === veil || !list.contains(e.target as Node)) {
+      const t = box(trigger)
+      if (e.clientX < t.left || e.clientX > t.right || e.clientY < t.top || e.clientY > t.bottom) hide()
+    }
+  }
+  const ends = ['pointerup', 'pointercancel']
+  for (const type of ends) addEventListener(type, release as EventListener)
+  // not light-dismissed: a popover opened as the mouse goes down is closed again as it comes up. The layer behind and the keys close it.
+  // Android's Back does not close it, as it does not close shadcn's (no popover or CloseWatcher there)
+  list.popover = 'manual'
+  // a press on an arrow or a heading leaves the focus, and so Escape, in the list
+  on(list, 'mousedown', halt)
+  on(list, 'pointerdown', () => (press = undefined))
   on(veil, 'click', hide)
   // the popper leaves as it came but without the slide: fade and 95 % alone. Core's closed look is 8 px back, which would be a jump
   on(list, 'beforetoggle', (e: ToggleEvent) => {
@@ -299,23 +349,22 @@ const mount: Mount = (el, settings) => {
   on(label, 'click', () => control.focus())
   on(list, 'toggle', closed)
   on(list, 'keydown', (e: KeyboardEvent) => {
-    const i = rows.indexOf(lit!)
+    // Base UI's arrows stop on a struck item, Radix's pass it
+    const keys = ny ? able : rows
+    const i = keys.indexOf(lit!)
     const page = floor(height / rowHeight()) - 1 || 1
-    const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: rows.length - 1, PageDown: i + page, PageUp: i - page }[e.key]
-    if (to !== undefined) focus(rows[max(0, min(to, rows.length - 1))], true)
-    else if (letter(e)) focus(rows[match(e.key, i)], true)
-    else if (e.key === 'Enter' || e.key === ' ') {
-      choose(i)
-      hide()
-    } else if (e.key === 'Escape' || e.key === 'Tab') hide()
+    const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: keys.length - 1, PageDown: i + page, PageUp: i - page }[e.key]
+    if (to !== undefined) focus(keys[max(0, min(to, keys.length - 1))], true)
+    else if (letter(e)) focus(rows[match(e.key, rows.indexOf(lit!))], true)
+    else if (e.key === 'Enter' || e.key === ' ') pick(lit)
+    else if (e.key === 'Escape' || e.key === 'Tab') hide()
     else return
     halt(e)
     e.stopPropagation()
   })
-  const rowOf = (e: Event) => rows.find((r) => r.contains(e.target as Node))
   on(panel, 'pointermove', (e: PointerEvent) => {
     const row = rowOf(e)
-    if (row && row !== lit) focus(row)
+    if (row && row !== lit && able.includes(row)) focus(row)
   })
   on(panel, 'pointerleave', (e: PointerEvent) => {
     if (e.pointerType === 'touch') return
@@ -326,12 +375,7 @@ const mount: Mount = (el, settings) => {
   on(panel, 'focusout', (e: FocusEvent) => {
     if (!panel.contains(e.relatedTarget as Node)) light()
   })
-  on(panel, 'click', (e) => {
-    const row = rowOf(e)
-    if (!row) return
-    choose(rows.indexOf(row))
-    hide()
-  })
+  on(panel, 'click', (e) => pick(rowOf(e)))
   // scrolling an aligned list makes it taller, up to the window, before the items move
   on(panel, 'scroll', () => {
     if (anchored && height < room) {
@@ -363,10 +407,12 @@ const mount: Mount = (el, settings) => {
   sync()
   return () => {
     removeEventListener('resize', hide)
+    for (const type of ends) removeEventListener(type, release as EventListener)
     select?.form?.removeEventListener('reset', reset)
     stop()
     lock(false)
     veil.remove()
+    select?.removeAttribute('role')
   }
 }
 

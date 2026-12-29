@@ -387,8 +387,8 @@ export const PREVIEWS = {
   'select-align-item': partial('shadcn.select', 'the setting position is the switch (aligned or popper); the example\'s own Switch cannot set it on the page: a setting is the editor\'s, not a visitor\'s'),
   'select-groups': have('shadcn.select', 'groups', 'as inserted'),
   'select-scrollable': have('shadcn.select', 'scrollable', 'as inserted'),
-  'select-disabled': have('shadcn.select', 'default', 'disabled=true'),
-  'select-invalid': have('shadcn.select', 'default', 'invalid=true; label="Fruit"'),
+  'select-disabled': have('shadcn.select', 'default', 'disabled=true; one item disabled: a line ~~Grapes~~'),
+  'select-invalid': have('shadcn.select', 'default', 'invalid=true; label="Fruit"; items="Apple\\nBanana\\nBlueberry"'),
   'select-rtl': have('shadcn.select', 'rtl', 'as inserted'),
 
   // scroll-area
