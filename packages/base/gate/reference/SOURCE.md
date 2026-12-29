@@ -662,6 +662,9 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | tap-target | shadcn.ai.tool | trigger | gap tap-floor | as shadcn.trace trigger: the row, 20 px tall |
 | tap-target | shadcn.carousel | nx | allowed | 32 x 32 |
 | tap-target | shadcn.context-menu | more | allowed | 84 x 36 |
+| tap-target | shadcn.context-menu | more2 | allowed | 48 x 24 |
+| tap-target | shadcn.context-menu | more3 | allowed | 48 x 24 |
+| tap-target | shadcn.context-menu | more4 | allowed | 48 x 24 |
 | tap-target | shadcn.dropdown-menu | trigger | allowed | 70 x 36 |
 | tap-target | shadcn.hover-card | trigger | allowed | 84 x 36 |
 | tap-target | shadcn.login-01 | forgot | gap tap-floor | 148 x 20 px |
