@@ -89,11 +89,10 @@ function calendar(of: Of, style: PageStyle, s: Shot): string {
         const d = day(first.getFullYear(), first.getMonth(), first.getDate() + w * 7 + k)
         const at = iso(d)
         const outside = persian ? d < start || Math.round((d.getTime() - start.getTime()) / 864e5) >= 31 : d.getMonth() !== start.getMonth()
-        const gone = outside && count > 1
         const booked = !!s.booked && at >= s.booked[0] && at <= s.booked[1]
-        const from = s.range?.[0] === at && !gone
-        const to = s.range?.[1] === at && !gone
-        const mid = !!s.range && at > s.range[0] && at < s.range[1] && !gone
+        const from = s.range?.[0] === at
+        const to = s.range?.[1] === at
+        const mid = !!s.range && at > s.range[0] && at < s.range[1]
         const on = s.on === at
         const today = s.today === at
         let td = `group/day relative aspect-square h-full w-full p-0 text-center select-none ${ny ? '' : 'rounded-(--cell-radius)'} [&:last-child[data-selected=true]_button]:${ny ? 'rounded-r-md' : 'rounded-r-(--cell-radius)'} ${s.numbers ? '[&:nth-child(2)[data-selected=true]_button]' : '[&:first-child[data-selected=true]_button]'}:${ny ? 'rounded-l-md' : 'rounded-l-(--cell-radius)'}`
@@ -103,14 +102,13 @@ function calendar(of: Of, style: PageStyle, s: Shot): string {
         if (today) td = b.merge(td, ny ? `rounded-md bg-accent text-accent-foreground data-[selected=true]:rounded-none` : `rounded-(--cell-radius) bg-muted text-foreground data-[selected=true]:rounded-none`)
         if (outside) td += ' text-muted-foreground aria-selected:text-muted-foreground'
         if (booked) td = b.merge(td, 'text-muted-foreground opacity-50 opacity-100')
-        if (gone) td += ' invisible'
         const selected = from || to || mid || on
         const data = [on && 'data-selected-single="true"', from && 'data-range-start="true"', to && 'data-range-end="true"', mid && 'data-range-middle="true"'].filter(Boolean).join(' ')
         const price = s.price && !outside ? `<span>${d.getDay() % 6 === 0 ? '$120' : '$100'}</span>` : ''
         return `<td class="${td}" data-selected="${selected}"><button type="button" data-slot="button" class="${dayButton(booked ? 'line-through' : '')}" ${data}${booked ? ' disabled' : ''}>${words(d)}${price}</button></td>`
       })
       // getWeek: the week that holds 1 January is week 1
-      const number = s.numbers ? `<td class="text-[0.8rem] text-muted-foreground select-none"><div class="flex size-(--cell-size) items-center justify-center text-center">${w + 1}</div></td>` : ''
+      const number = s.numbers ? `<td class="text-[0.8rem] text-muted-foreground select-none"><div class="flex size-(--cell-size) items-center justify-center text-center">${String(w + 1).padStart(2, '0')}</div></td>` : ''
       return `<tr class="mt-2 flex w-full">${number}${cells.join('')}</tr>`
     })
     return `<div class="flex w-full flex-col gap-4"><div class="flex h-(--cell-size) w-full items-center justify-center px-(--cell-size) relative">${arrow(0, 'left', LEFT)}${caption}${arrow(count - 1, 'right', RIGHT)}</div><table class="w-full border-collapse"><thead>${head}</thead><tbody>${rows.join('')}</tbody></table></div>`

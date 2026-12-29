@@ -88,52 +88,57 @@ export function calendarPicture(style: StyleName, o: CalendarPicture): Node {
   const corner = R(v.dayRadius, v.dayRadius, v.dayRadius, v.dayRadius)
   const muted = c('muted-foreground')
   const chosen = { bg: c('primary'), color: c('primary-foreground') }
-  const open = { bg: CLEAR, color: fg, radius: corner }
+  const open = { bg: CLEAR, radius: corner }
   const hovers = { hover: { bg: soft, color: onSoft }, darkHover: { bg: hoverDark } }
   const picks = { hover: chosen, darkHover: { bg: hoverDark, color: onSoft } }
-  type Look = { box?: Decl; btn: Decl; hover?: Decl; darkHover?: Decl }
+  // A day is two nodes: the box carries what differs from day to day (fill, corner, colour), and the button one of four styles. core writes one rule with every
+  // declaration for each distinct style, about 450 bytes a button's and 100 a box's, and a page has 16,000.
+  type Btn = { base: Decl; hover?: Decl; darkHover?: Decl }
+  const plain: Btn = { base: open, ...hovers }
+  const on: Btn = { base: { ...chosen, radius: corner }, ...picks }
+  const end: Btn = { base: { ...chosen, radius: all }, ...picks }
+  // forced colours drop the fill and repaint a clear border: a day in a range's middle keeps a mark there
+  // shadcn's dark hover there is half the soft fill over the page, under the box's full one: 37% black over the box paints the same
+  const mid: Btn = { base: { bg: CLEAR, radius: none }, hover: { bg: CLEAR, color: onSoft }, darkHover: { bg: '#0000005e' } }
+  type Look = { box?: Decl; btn: Btn }
   const looks: Record<DayKind, Look> = {
-    plain: { btn: open, ...hovers },
-    today: { box: { bg: soft, radius: all }, btn: { ...open, color: onSoft }, ...hovers },
-    outside: { btn: { ...open, color: muted }, ...hovers },
+    plain: { btn: plain },
+    today: { box: { bg: soft, radius: all, color: onSoft }, btn: plain },
+    outside: { box: { color: muted }, btn: plain },
     // shadcn halves the cell and the button both
-    off: { box: { opacity: 0.5 }, btn: { ...open, color: muted, opacity: 0.5 } },
-    booked: { btn: { ...open, color: muted, opacity: 0.5, strike: true } },
-    // no button at all: it takes no focus and is not read out; the box keeps the place
-    gone: { btn: { ...open, hidden: true } },
-    on: { btn: { ...chosen, radius: corner }, ...picks },
-    ontoday: { box: { bg: soft, radius: none }, btn: { ...chosen, radius: corner }, ...picks },
-    from: { box: { bg: soft, radius: startSide }, btn: { ...chosen, radius: all }, ...picks },
-    mid: { btn: { bg: soft, color: onSoft, radius: none }, hover: { bg: soft, color: onSoft }, darkHover: { bg: hoverDark } },
-    mids: { btn: { bg: soft, color: onSoft, radius: startSide }, hover: { bg: soft, color: onSoft }, darkHover: { bg: hoverDark } },
-    mide: { btn: { bg: soft, color: onSoft, radius: endSide }, hover: { bg: soft, color: onSoft }, darkHover: { bg: hoverDark } },
-    to: { box: { bg: soft, radius: endSide }, btn: { ...chosen, radius: all }, ...picks },
+    off: { box: { opacity: 0.25, color: muted }, btn: { base: open } },
+    booked: { box: { color: muted }, btn: { base: { ...open, opacity: 0.5, strike: true } } },
+    // no button at all: it takes no focus and is not read out; the box keeps the place. Drawn only for a `min` or `max`: the module hides it itself
+    gone: { btn: { base: { ...open, hidden: true } } },
+    on: { btn: on },
+    ontoday: { box: { bg: soft, radius: none }, btn: on },
+    from: { box: { bg: soft, radius: startSide }, btn: end },
+    mid: { box: { bg: soft, radius: none, color: onSoft }, btn: mid },
+    mids: { box: { bg: soft, radius: startSide, color: onSoft }, btn: mid },
+    mide: { box: { bg: soft, radius: endSide, color: onSoft }, btn: mid },
+    to: { box: { bg: soft, radius: endSide }, btn: end },
   }
-  /** A day: its box paints today and the ends of a range, the button the day itself. */
+  /** A day: its box paints today, a range and the colour, the button a chosen day. */
   const dayBox = (boxId: string, btnId: string, kind: DayKind, words: string, price?: { id: string; words: string }): Node => {
     const look = looks[kind]
     const button = square(btnId, 'Day', words, {}, {}, kind === 'gone' || kind === 'booked' ? { disabled: true } : {})
     // the custom-days price: text-xs gives it a 16px line under the number, so number, 4px, price
     const room = price && kind !== 'outside' && kind !== 'off' && kind !== 'gone' ? { padding: [0, 0, 20, 0] as [number, number, number, number] } : undefined
-    // forced colours drop the fill and repaint a clear border: a chosen day keeps a mark there, and nothing else changes
-    const filled = !!look.btn.bg && look.btn.bg !== CLEAR
-    button.style = {
-      ...button.style,
-      base: { ...button.style!.base, border: { width: filled ? 1 : 0, color: CLEAR }, weight: 400, lineHeight: 1, ...look.btn, ...room },
-      // a day that cannot be chosen (off, booked, not drawn) has no hover: the ghost button's own layers go
-      hover: look.hover,
-      darkHover: look.darkHover,
-      focus: { outline: 'none', shadow: [ring] },
-    }
+    const filled = look.btn === on || look.btn === end || look.btn === mid
+    const base: Decl = { ...button.style!.base, border: { width: filled ? 1 : 0, color: CLEAR }, weight: 400, lineHeight: 1, ...look.btn.base, ...room }
+    // the colour is the box's unless the button's own says otherwise, and a day holds no icon
+    if (!look.btn.base.color) delete base.color
+    delete base.gap
+    delete base.bgClip
+    // a day that cannot be chosen (off, booked, not drawn) has no hover: the ghost button's own layers go
+    button.style = { ...button.style, base, focus: { outline: 'none', shadow: [ring] }, hover: look.btn.hover, darkHover: look.btn.darkHover }
     delete button.style.disabled
-    // the edge is not to inset the fill (Nova's ghost button clips its fill to the padding box)
-    if (filled) delete button.style.base!.bgClip
-    if (!look.hover) delete button.style.hover
-    if (!look.darkHover) delete button.style.darkHover
+    if (!look.btn.hover) delete button.style.hover
+    if (!look.btn.darkHover) delete button.style.darkHover
     const inner: Node[] = [button]
     // the price of the custom-days example, under the number and inside the fill (a button holds one label); a press on it is read from the cell
     if (price) {
-      inner.push(text(price.id, 'Price', price.words, { position: 'absolute', inset: { bottom: px(Math.max(0, (cell - 30) / 2)), left: px(0) }, width: FULL, textAlign: 'center', size: 12, lineHeight: 1, opacity: 0.7, color: look.btn.color ?? fg }))
+      inner.push(text(price.id, 'Price', price.words, { position: 'absolute', inset: { bottom: px(Math.max(0, (cell - 30) / 2)), left: px(0) }, width: FULL, textAlign: 'center', size: 12, lineHeight: 1, opacity: 0.7, ...(look.btn.base.color === chosen.color && { color: chosen.color }) }))
     }
     return { id: boxId, kind: 'box', name: 'Day box', slot: {}, style: { base: { position: 'relative', width: px(cell), height: px(cell), ...mirror, ...look.box } }, children: inner }
   }
@@ -143,7 +148,7 @@ export function calendarPicture(style: StyleName, o: CalendarPicture): Node {
   // a swatch is some 500 bytes of css and a page has 16,000: only the looks these settings can lead to. The module draws one it has none of as plain.
   const out = o.caption === 'dropdown'
   const drawn = (k: DayKind) =>
-    k === 'from' || k === 'mid' || k === 'mids' || k === 'mide' || k === 'to' ? mode === 'range' : k === 'booked' ? booked.size > 0 : k === 'off' ? out : k === 'gone' ? out || o.months === 2 : true
+    k === 'from' || k === 'mid' || k === 'mids' || k === 'mide' || k === 'to' ? mode === 'range' : k === 'booked' ? booked.size > 0 : k === 'off' ? out : k !== 'gone'
   const swatches = box('sw', 'Day looks', { hidden: true }, DAY_KINDS.filter(drawn).map((k) => dayBox(`sw${k}x`, `sw${k}d`, k, '1', o.prices ? { id: `sw${k}p`, words: ' ' } : undefined)))
 
   const monthNodes = (i: number, start: Date, count: number): Node => {
@@ -189,11 +194,11 @@ export function calendarPicture(style: StyleName, o: CalendarPicture): Node {
         slot: {},
         children: [
           ...(o.weekNumbers
-            ? [{ id: `${id}n`, kind: 'table-cell' as const, name: 'Week number', slot: {}, style: { base: { width: px(cell), padding: [8, 0, 0, 0] as [number, number, number, number], ...hidden } }, children: [box(`${id}nb`, 'Number', { direction: 'row', align: 'center', justify: 'center', height: px(cell), ...mirror }, [text(`${id}nt`, 'Number', String(weekNumber(week[0], cal)), { size: 12.8, lineHeight: o.weekdayLine ?? 1.5, color: c('muted-foreground') })], {}, 'row')] }]
+            ? [{ id: `${id}n`, kind: 'table-cell' as const, name: 'Week number', slot: {}, style: { base: { width: px(cell), padding: [8, 0, 0, 0] as [number, number, number, number], ...hidden } }, children: [box(`${id}nb`, 'Number', { direction: 'row', align: 'center', justify: 'center', height: px(cell), ...mirror }, [text(`${id}nt`, 'Number', String(weekNumber(week[0], cal)).padStart(2, '0'), { size: 12.8, lineHeight: o.weekdayLine ?? 1.5, color: c('muted-foreground') })], {}, 'row')] }]
             : []),
           ...week.map((d, k) => {
             const outside = monthStart(d, cal).getTime() !== start.getTime()
-            const kind = dayKind(mark(d, mode, picked), { column: k, today: same(d, today), outside, off: false, booked: booked.has(iso(d)), gone: outside && count > 1 })
+            const kind = dayKind(mark(d, mode, picked), { column: k, today: same(d, today), outside, off: false, booked: booked.has(iso(d)), gone: false })
             const node = dayCell(id, k, dayBox(`${id}x${k}`, `${id}d${k}`, kind, label(d, cal), o.prices ? { id: `${id}p${k}`, words: priceOf(kind, d) } : undefined))
             if (gone) node.style!.base = { ...node.style!.base, ...hidden }
             return node

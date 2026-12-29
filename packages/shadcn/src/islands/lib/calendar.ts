@@ -95,7 +95,7 @@ export function calendar(el: HTMLElement, s: Record<string, unknown>, onChange?:
         const n = $(`m${i}w${w}n`)
         if (n) {
           n.style.display = show ? 'table-cell' : 'none'
-          $(`m${i}w${w}nt`).textContent = String(weekNumber(week[0], c))
+          $(`m${i}w${w}nt`).textContent = String(weekNumber(week[0], c)).padStart(2, '0')
         }
         week.forEach((d, k) => {
           const id = `m${i}w${w}`
@@ -103,11 +103,14 @@ export function calendar(el: HTMLElement, s: Record<string, unknown>, onChange?:
           const box = $(`${id}x${k}`)
           const button = $<HTMLButtonElement>(`${id}d${k}`)
           const outside = !same(monthStart(d, c), start)
-          const kind = dayKind(mark(d, mode, chosen), { column: k, today: same(d, today), outside, off: out(d), booked: booked.has(iso(d)), gone: outside && (count > 1 || out(d)) })
+          const kind = dayKind(mark(d, mode, chosen), { column: k, today: same(d, today), outside, off: out(d), booked: booked.has(iso(d)), gone: outside && out(d) })
           cell.style.display = show ? 'table-cell' : 'none'
-          // the block draws only the looks its settings can lead to
+          // the block draws only the looks its settings can lead to (and none for a day not drawn). Today, a grey day of the next month, stays grey
+          const grey = kind === 'today' && outside
           const look = $(`sw${kind}x`) ? kind : 'plain'
           box.className = $(`sw${look}x`).className
+          box.style.color = grey ? 'var(--s-c-shadcn-muted-foreground)' : ''
+          button.style.display = kind === 'gone' ? 'none' : ''
           button.className = $(`sw${look}d`).className
           button.textContent = label(d, c)
           const price = $(`${id}p${k}`)
@@ -118,7 +121,7 @@ export function calendar(el: HTMLElement, s: Record<string, unknown>, onChange?:
           button.disabled = disabled(d) || kind === 'gone'
           button.tabIndex = same(d, tab) && !outside ? 0 : -1
           button.setAttribute('aria-label', (same(d, today) ? 'Today, ' : '') + format(d, locale, calendar, { dateStyle: 'full' }) + (kind === 'on' || kind === 'ontoday' || kind === 'from' || kind === 'to' || kind.startsWith('mid') ? ', selected' : ''))
-          cell.setAttribute('aria-selected', String(mark(d, mode, chosen) !== 'plain'))
+          cell.setAttribute('aria-selected', String(show && mark(d, mode, chosen) !== 'plain'))
           cell.dataset.day = iso(d)
         })
       })
