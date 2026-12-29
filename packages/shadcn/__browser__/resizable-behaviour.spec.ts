@@ -11,7 +11,7 @@ const inner = '[data-s-min] > * > [data-s-handle]'
 const one = '[data-s-min] > :nth-child(1)'
 const two = '[data-s-min] > :nth-child(3) > :nth-child(1)'
 const mounted = (style: (typeof STYLES)[number], look: string, run: (page: Page) => Promise<void>, set: Record<string, string> = {}) =>
-  withMounted(style, 'resizable', '[data-s-min]', 'm.parentElement', [{ block: 'shadcn.resizable', look, set, id: 'b1' }], { width: 700 }, run)
+  withMounted(style, 'resizable', '[data-s-min]', 'm.closest("[data-i]")', [{ block: 'shadcn.resizable', look, set, id: 'b1' }], { width: 700 }, run)
 const now = async (page: Page, h = main) => Number(await attr(page, h, 'aria-valuenow'))
 const width = async (page: Page, sel = one) => (await rect(page, sel)).w
 const drag = async (page: Page, sel: string, dx: number, dy: number) => {

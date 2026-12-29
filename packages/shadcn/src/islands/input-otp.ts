@@ -3,19 +3,20 @@
 const PATTERN: Record<string, RegExp> = { digits: /^\d*$/, alphanumeric: /^[a-zA-Z0-9]*$/ }
 
 export default function mount(el: HTMLElement) {
-  const input = el.querySelector('input')!
+  const stack = el.querySelector<HTMLElement>('[data-s-ready]')!
+  const input = stack.querySelector('input')!
   const field = input.closest<HTMLElement>('label') ?? input.parentElement!
   const slots = [...el.querySelectorAll<HTMLElement>('[data-s-at]')]
   const stop = new AbortController()
   const on = (t: EventTarget, type: string, f: (e: any) => void) => t.addEventListener(type, f, { signal: stop.signal })
   const length = slots.length
-  const digits = el.dataset.sChars === 'digits'
-  const allowed = PATTERN[el.dataset.sChars ?? ''] ?? /^/
+  const digits = stack.dataset.sChars === 'digits'
+  const allowed = PATTERN[stack.dataset.sChars ?? ''] ?? /^/
   for (const [name, value] of Object.entries({ maxlength: String(length), autocomplete: 'one-time-code', inputmode: digits ? 'numeric' : 'text', spellcheck: 'false', autocapitalize: 'off' })) input.setAttribute(name, value)
-  input.setAttribute('aria-label', el.querySelector(':scope > p')?.textContent?.trim() || input.placeholder || 'One-time password')
-  if (el.dataset.sBad === 'yes') input.setAttribute('aria-invalid', 'true')
+  input.setAttribute('aria-label', stack.querySelector(':scope > p')?.textContent?.trim() || input.placeholder || 'One-time password')
+  if (stack.dataset.sBad === 'yes') input.setAttribute('aria-invalid', 'true')
   input.placeholder = ''
-  el.dataset.sReady = 'yes'
+  stack.dataset.sReady = 'yes'
   // unseen, not hidden: it still takes the pointer, the keys, a paste and the browser's code suggestion
   Object.assign(field.style, { position: 'absolute', inset: '0', margin: '0', gap: '0', opacity: '0', zIndex: '2', display: 'flex' })
   Object.assign(input.style, { width: '100%', height: '100%', minHeight: '0', padding: '0', cursor: input.disabled ? 'default' : 'text' })

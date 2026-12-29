@@ -5,6 +5,7 @@ import { chooseOf } from './style.ts'
 import { controlKit } from './text-control.ts'
 import { noLine } from './field.ts'
 import { postsSetting } from './control.ts'
+import { scripted } from './scripted.ts'
 
 // shadcn.input-otp: shadcn v4 input-otp.tsx at c666d3cf (the `input-otp` library), the docs' previews (measured on ui.shadcn.com/docs/components/base/input-otp, 2026-12-28).
 // One real field posts the code. The island `shadcn-input-otp` (src/islands/input-otp.ts) lays it, unseen, over a row of slots and writes each character into its slot; without script the row is not drawn and the field is a plain text control.
@@ -84,10 +85,10 @@ export function inputOtpKit(style: StyleName): BlockDef {
       style: { base: { width: px(ny ? 24 : 16), height: px(ny ? 24 : 16) } },
     } as never)
     const text = (id: string, name: string, words: string, decl: Record<string, unknown>): Node => ({ id, kind: 'text', name, slot: {}, props: { level: 'p', runs: [{ text: words || EMPTY }] }, style: { base: { margin: 0, size: 14, ...decl, ...(words ? {} : { hidden: true }) } } as never })
-    return {
-      id: 'root',
+    const stack: Node = {
+      id: 'stack',
       kind: 'column',
-      name: 'One-time password',
+      name: 'Code and words',
       slot: {},
       state: [
         { name: 'ready', values: ['no', 'yes'], initial: 'no' },
@@ -126,10 +127,11 @@ export function inputOtpKit(style: StyleName): BlockDef {
         text('description', 'Description', l.description ?? '', { lineHeight: 20 / 14, textAlign: 'center' }),
       ],
     }
+    return { id: 'root', kind: 'column', name: 'One-time password', slot: {}, style: { base: { width: 'fit', maxWidth: pct(100) } } as never, children: [scripted('input-otp', [stack])] }
   }
   const settings: Setting[] = [
     { key: 'label', label: 'Label', type: 'text', actions: [{ do: 'set', path: 'label.props.runs.0.text' }] },
-    { key: 'pattern', label: 'Characters', type: 'select', options: PATTERNS.map((value) => ({ label: value, value })), actions: [{ do: 'set', path: '$root.state.1.initial' }] },
+    { key: 'pattern', label: 'Characters', type: 'select', options: PATTERNS.map((value) => ({ label: value, value })), actions: [{ do: 'set', path: 'stack.state.1.initial' }] },
     { key: 'disabled', label: 'Disabled', type: 'switch', actions: [{ do: 'choose', options: chooseOf({ true: { 'code.props.disabled': true, 'box.style.base.opacity': 0.5 }, false: {} }), default: 'false' }] },
     postsSetting('code.props.post'),
   ]

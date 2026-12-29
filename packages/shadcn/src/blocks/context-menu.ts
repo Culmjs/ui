@@ -1,13 +1,13 @@
 import type { BlockDef, Node, Setting, StateDecl } from '@culmjs/core'
 import { c } from '../palette.ts'
 import type { StyleName } from '../styles/index.ts'
-import { buttonKit } from './button.ts'
 import { menuParts, type MenuRow } from './dropdown-menu.ts'
 import { anchoredPlace, type Side } from './popup.ts'
+import { scripted } from './scripted.ts'
 
 // shadcn.context-menu: shadcn v4 context-menu.tsx at c666d3cf, the menus of the docs' previews (measured on ui.shadcn.com/docs/components/base/context-menu, 2026-12-28).
 // The menu is shadcn.dropdown-menu's (`menuParts`: its panel, rows, numbers and keys). Core has no right-click trigger, so the island `shadcn-context-menu` (src/islands/context-menu.ts) opens the panel at the pointer, on right-click, Shift+F10, the menu key and a long press.
-// Without script the browser's own menu opens on right-click, so the area also draws an "Actions" button that opens the same menu; the script hides it.
+// Without script the browser's own menu opens on right-click, so the area also holds an "Actions" button that opens the same menu, seen when the keyboard reaches it: the script changes nothing that shows.
 const item = (text: string, o: Partial<Extract<MenuRow, { t: 'item' }>> = {}): MenuRow => ({ t: 'item', text, ...o })
 const check = (text: string, on?: boolean): MenuRow => ({ t: 'check', text, on })
 const radio = (group: string, text: string, on?: boolean): MenuRow => ({ t: 'radio', group, text, on })
@@ -38,12 +38,17 @@ const MENUS: Record<string, { name: string; width?: number; rows: MenuRow[] }> =
 }
 
 const px = (n: number) => ({ n, unit: 'px' as const })
+/** A button in a form submits it unless it says it does not. */
+const typed = (node: Node): Node => {
+  if (node.kind === 'button') node.props = { ...node.props, type: 'button' }
+  node.children?.forEach(typed)
+  return node
+}
 /** The side the menu opens on from the pointer; `data-s-side` on the area is what the island reads (right mirrors in right-to-left). */
 const SIDE_CHOICES: Side[] = ['right', 'left', 'top', 'bottom']
 
 export function contextMenuKit(style: StyleName): BlockDef {
   const menu = menuParts(style)
-  const { styleOf } = buttonKit(style)
   const tree = (look: string): Node => {
     const { rows, width: w } = MENUS[look]
     const width = style === 'new-york' && look === 'default' ? 208 : w
@@ -52,15 +57,19 @@ export function contextMenuKit(style: StyleName): BlockDef {
       const of = rows.filter((r): r is Extract<MenuRow, { t: 'radio' }> => r.t === 'radio' && r.group === group)
       states.push({ name: group, values: of.map((r) => menu.id('', r.text)), initial: menu.id('', (of.find((r) => r.on) ?? of[0]).text) })
     }
-    // the closed look and the opening of an anchored panel; the island places it at the pointer
+    // the closed look and the opening of an anchored panel
     const at = anchoredPlace('bottom', 'start', 4)
+    // no `anchor`: the island places the panel, and the anchor's rules put the default look over a page's css; opened without script it stands in the middle of the window
+    // and `overflow`: the browser's popover scrolls (`auto`), which an anchored panel does not, and which greys the check marks' edges
+    const { anchor: _, ...rest } = at.base as Record<string, unknown>
+    const base = { ...rest, overflow: 'visible' } as typeof at.base
     return {
       id: 'root',
       kind: 'column',
       name: 'Context menu',
       slot: {},
       style: { base: { width: px(style === 'new-york' ? 300 : 320), maxWidth: { n: 100, unit: '%' } } },
-      children: [
+      children: [scripted('context-menu', [
         {
           id: 'area',
           kind: 'column',
@@ -70,11 +79,11 @@ export function contextMenuKit(style: StyleName): BlockDef {
           style: { base: { position: 'relative', width: 'fill', aspect: style === 'new-york' ? 2 : 1.7778, justify: 'center', align: 'center', border: { width: 1, color: c('border'), style: 'dashed' }, radius: style === 'new-york' ? 8 : 14 } as never },
           children: [
             { id: 'hint', kind: 'text', name: 'Trigger text', slot: {}, props: { level: 'p', runs: [{ text: 'Right click here' }] }, style: { base: { margin: 0, size: 14, lineHeight: 20 / 14, textAlign: 'center' } } },
-            { id: 'more', kind: 'button', name: 'Actions', slot: {}, props: { label: 'Actions', command: 'toggle-popover', opens: 'panel' }, style: { ...styleOf('outline'), base: { ...styleOf('outline').base, position: 'absolute', inset: { bottom: px(8), right: px(8) } } } as never },
+            { id: 'more', kind: 'button', name: 'Actions', slot: {}, props: { label: 'Actions', type: 'button', command: 'toggle-popover', opens: 'panel' }, style: { base: { position: 'absolute', inset: { bottom: px(0), right: px(0) }, opacity: 0 }, focus: { opacity: 1 } } as never },
           ],
         },
-        menu.panel(rows, at.base, at.open, true, states, { width: width ?? 144 }),
-      ],
+        typed(menu.panel(rows, base, at.open, true, states, { width: width ?? 144 })),
+      ])],
     }
   }
   const settings: Setting[] = [
@@ -87,7 +96,7 @@ export function contextMenuKit(style: StyleName): BlockDef {
     name: 'Context menu',
     category: 'containers',
     guide:
-      "An area that opens a menu at the pointer on right-click (also Shift+F10, the menu key and a long press on touch), with shadcn.dropdown-menu's items: shortcuts, a submenu, check and radio items, icons, a destructive item. Looks: default, basic, sides, submenu, shortcuts, groups, icons, checkboxes, radio, destructive. Settings: label (the area's words), side (where the menu opens from the pointer). Without script the area has an Actions button that opens the same menu. Site only.",
+      "An area that opens a menu at the pointer on right-click (also Shift+F10, the menu key and a long press on touch), with shadcn.dropdown-menu's items: shortcuts, a submenu, check and radio items, icons, a destructive item. Looks: default, basic, sides, submenu, shortcuts, groups, icons, checkboxes, radio, destructive. Settings: label (the area's words), side (where the menu opens from the pointer). Without script a keyboard reaches an Actions button that opens the same menu. Site only.",
     looks: Object.entries(MENUS).map(([id, m]) => ({ id, name: m.name, tree: tree(id) })),
     settings,
   }

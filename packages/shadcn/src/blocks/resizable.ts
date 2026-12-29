@@ -1,6 +1,7 @@
 import type { BlockDef, Node, Setting } from '@culmjs/core'
 import { c } from '../palette.ts'
 import type { StyleName } from '../styles/index.ts'
+import { scripted } from './scripted.ts'
 
 // shadcn.resizable: shadcn v4 resizable.tsx at c666d3cf (react-resizable-panels), the docs' previews. new-york sizes are the v4 examples' (max-w-md md:min-w-[450px]), nova and rhea what ui.shadcn.com/docs/components/base/resizable shows (max-w-sm, read 2026-12-28).
 // Core has no splitter, so the island `shadcn-resizable` (src/islands/resizable.ts) drags the handles (pointer, arrows, Home, End) and names them as separators. Without script the panels stand at these sizes.
@@ -73,7 +74,7 @@ export function resizableKit(style: StyleName): BlockDef {
       return {
         id,
         kind: g.dir,
-        name: top ? 'Resizable' : 'Group',
+        name: top ? 'Panels' : 'Group',
         slot: {},
         // one pair of limits for the whole block: a state name is held once on a path, and the island reads the nearest
         ...(top ? { state: [{ name: 'min', values: MIN, initial: '0' }, { name: 'max', values: MAX, initial: '100' }] } : {}),
@@ -82,11 +83,15 @@ export function resizableKit(style: StyleName): BlockDef {
         children: [panel(g.panels[0], g.sizes[0]), handle(`${id}h`, g.dir), panel(g.panels[1], g.sizes[1])],
       }
     }
-    return build(group, 'root', { width: px(ny ? 450 : 384), maxWidth: pct(100), height: px(height[ny ? 'new-york' : 'other']), border: { width: 1, color: c('border') }, radius: 10, overflow: 'clip' }, true)
+    const picture = build(group, 'root', { width: px(ny ? 450 : 384), maxWidth: pct(100), height: px(height[ny ? 'new-york' : 'other']), border: { width: 1, color: c('border') }, radius: 10, overflow: 'clip' }, true)
+    // the group's width stands on the block's root, so that a narrow page shrinks it through the island
+    const { width, maxWidth, ...base } = picture.style!.base as Record<string, unknown>
+    const group2: Node = { ...picture, id: 'group', style: { ...picture.style, base: { ...base, width: 'fill' } as never } }
+    return { id: 'root', kind: 'column', name: 'Resizable', slot: {}, style: { base: { width, maxWidth } as never }, children: [scripted('resizable', [group2], { width: 'fill' })] }
   }
   const settings: Setting[] = [
-    { key: 'min', label: 'Smallest panel (%)', type: 'select', options: MIN.map((value) => ({ label: value, value })), actions: [{ do: 'set', path: '$root.state.0.initial' }] },
-    { key: 'max', label: 'Largest first panel (%)', type: 'select', options: MAX.map((value) => ({ label: value, value })), actions: [{ do: 'set', path: '$root.state.1.initial' }] },
+    { key: 'min', label: 'Smallest panel (%)', type: 'select', options: MIN.map((value) => ({ label: value, value })), actions: [{ do: 'set', path: 'group.state.0.initial' }] },
+    { key: 'max', label: 'Largest first panel (%)', type: 'select', options: MAX.map((value) => ({ label: value, value })), actions: [{ do: 'set', path: 'group.state.1.initial' }] },
   ]
   return {
     id: 'shadcn.resizable',

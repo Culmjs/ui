@@ -2,12 +2,8 @@
 export default function mount(el: HTMLElement) {
   const area = el.querySelector<HTMLElement>('[data-s-side]')!
   const panel = el.querySelector<HTMLElement>('[popover]')!
-  const more = el.querySelector<HTMLElement>(`[commandfor="${panel.id}"]`)
-  const hint = area.querySelector('p')
   const stop = new AbortController()
   const on = (t: EventTarget, type: string, fn: (e: any) => void, o: AddEventListenerOptions = {}) => t.addEventListener(type, fn, { signal: stop.signal, ...o })
-  if (more) more.style.display = 'none'
-  if (hint?.textContent === 'Right click here' && matchMedia('(pointer: coarse)').matches) hint.textContent = 'Long press here'
   area.tabIndex = 0
   area.style.userSelect = 'none'
   area.style.setProperty('-webkit-touch-callout', 'none')

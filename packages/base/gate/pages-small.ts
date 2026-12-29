@@ -18,7 +18,7 @@ const back = (keys: boolean): Row[] => [['Back', { k: keys ? '⌘[' : undefined 
 export const CONTEXT_MENUS: [string, number, Row[]][] = [
   ['default', 192, [...back(true), ['More Tools', { sub: true }], SEP, ['Show Bookmarks', { check: true }], ['Show Full URLs', { check: false }], SEP, ['People', { label: true }], ['Pedro Duarte', { radio: true }], ['Colm Tuite', { radio: false }]]],
   ['basic', 144, back(false)],
-  ['sides', 144, ['Back', 'Forward', 'Reload']],
+  ['sides', 144, [['Back', {}], ['Forward', {}], ['Reload', {}]]],
   ['submenu', 144, [['Copy', { k: '⌘C' }], ['Cut', { k: '⌘X' }], ['More Tools', { sub: true }]]],
   ['shortcuts', 144, [...back(true), SEP, ['Save', { k: '⌘S' }], ['Save As...', { k: '⇧⌘S' }]]],
   ['groups', 144, [['File', { label: true }], ['New File', { k: '⌘N' }], ['Open File', { k: '⌘O' }], ['Save', { k: '⌘S' }], SEP, ['Edit', { label: true }], ['Undo', { k: '⌘Z' }], ['Redo', { k: '⇧⌘Z' }], SEP, ['Cut', { k: '⌘X' }], ['Copy', { k: '⌘C' }], ['Paste', { k: '⌘V' }], SEP, ['Delete', { k: '⌫', bad: true }]]],

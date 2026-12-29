@@ -13,7 +13,7 @@ const inForm = (root: Node) => {
   Object.assign(root, { id: 'f', kind: 'form', name: 'F', props: { formId: 'f' }, style: {}, state: undefined, children: [inner] })
 }
 const mounted = (style: (typeof STYLES)[number], look: string, run: (page: Page) => Promise<void>) =>
-  withMounted(style, 'input-otp', '[data-s-ready]', 'm', [{ block: 'shadcn.input-otp', look, id: 'b1', edit: inForm }], { width: 600 }, run)
+  withMounted(style, 'input-otp', '[data-s-ready]', 'm.closest("[data-i]")', [{ block: 'shadcn.input-otp', look, id: 'b1', edit: inForm }], { width: 600 }, run)
 const read = (page: Page) =>
   page.eval<{ value: string; chars: string; at: string; caret: number }>(`(() => { const i = document.querySelector('[data-s-ready] input'); const s = [...document.querySelectorAll('[data-s-at]')]; return { value: i.value, chars: s.map((x) => x.textContent.trim() || '.').join(''), at: s.map((x) => ({ off: '.', caret: 'c', full: 'f' })[x.dataset.sAt]).join(''), caret: s.reduce((n, x) => n + x.lastElementChild.getAnimations().filter((a) => a.playState === 'running').length, 0) } })()`)
 const type = async (page: Page, text: string) => {
