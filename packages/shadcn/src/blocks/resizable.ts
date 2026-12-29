@@ -104,7 +104,7 @@ export function resizableKit(style: StyleName): BlockDef {
             name: 'Panel content',
             slot: tall ? {} : { grow: 1 },
             style: { base: { gap: 0, justify: 'center', align: 'center', padding: [24, 0, 24, 0], minHeight: px(tall ? 200 : 0), ...(tall ? { height: px(200) } : {}) } as never },
-            children: [{ id: `${nid}t`, kind: 'text', name: 'Panel text', slot: {}, props: { level: 'p', runs: [{ text: p }], ...(rtl ? { dir: 'rtl' } : {}) }, style: { base: { margin: 0, textAlign: 'center', size: ny ? 16 : 15, lineHeight: ny ? 1.5 : 1.75, weight: 600 } as never } }],
+            children: [{ id: `${nid}t`, kind: 'text', name: 'Panel text', slot: {}, props: { level: 'p', runs: [{ text: p }], ...(rtl ? { dir: 'rtl' } : {}) }, style: { base: { margin: 0, width: 'fill', textAlign: 'center', size: ny ? 16 : 15, lineHeight: ny ? 1.5 : 1.75, weight: 600 } as never } }],
           }],
         } as Node
       }

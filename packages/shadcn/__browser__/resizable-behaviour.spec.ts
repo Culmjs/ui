@@ -235,11 +235,14 @@ for (const style of STYLES) {
 
   test(`${style}: a block in a panel stands as on the live page: at the top in the box's place, centred in the word's`, { timeout: 120_000 }, async () => {
     await mounted(style, 'handle', async (page) => {
-      const where = (into: string) => page.eval<number[]>(`(()=>{const panel=document.querySelector(${JSON.stringify(one)});const box=panel.firstElementChild;const d=document.createElement('div');d.style.cssText='height:20px;min-width:20px';${into};const [a,b]=[d.getBoundingClientRect(),panel.getBoundingClientRect()];d.remove();if(!box.isConnected)panel.append(box);return [a.top-b.top,a.left-b.left,a.width,b.width,b.height]})()`)
+      const where = (into: string) => page.eval<number[]>(`(()=>{const panel=document.querySelector(${JSON.stringify(one)});const box=panel.firstElementChild;const word=box.firstElementChild;const d=document.createElement('div');d.style.cssText='height:20px;min-width:20px';${into};const [a,b]=[d.getBoundingClientRect(),panel.getBoundingClientRect()];d.remove();if(!word.isConnected)box.append(word);if(!box.isConnected)panel.append(box);return [a.top-b.top,a.left-b.left,a.width,b.width,b.height]})()`)
       const [top, left, w, pw] = await where('panel.replaceChildren(d)')
       assert.ok(Math.abs(top!) <= 0.5 && Math.abs(left!) <= 0.5 && Math.abs(w! - pw!) <= 0.5, `${[top, left, w, pw]}`)
       const [y, x, cw, , ph] = await where('box.replaceChildren(d)')
       assert.ok(Math.abs(y! - (ph! - 20) / 2) <= 1 && Math.abs(x! - (pw! - cw!) / 2) <= 1, `${[y, x, cw, pw, ph]}`)
+      // a word wider than its panel is cut at the end, never at the start
+      const start = await page.eval<number>(`(()=>{const panel=document.querySelector(${JSON.stringify(one)});panel.style.width='10px';const p=panel.querySelector('p');p.style.whiteSpace='nowrap';const r=document.createRange();r.selectNodeContents(p);return r.getBoundingClientRect().left-panel.getBoundingClientRect().left})()`)
+      assert.ok(start >= -0.5, `${start}`)
     })
   })
 
