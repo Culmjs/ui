@@ -1366,7 +1366,7 @@ test('a second custom-label radar costs under 1 KB of css, the first 3 KB (twelv
 
 // The message scroller's five looks that a `culm init` site cannot build at the default 16,000 B (its header, footer and widths add about 3 KB to these numbers,
 // which are the block on an empty page): their guide and the README row give the css line. Pinned so growth shows; islands-scroller builds them on an init site.
-const SCROLLER: Record<string, number[]> = { demo: [ 13089, 12766, 13007 ], anchoring: [ 14288, 14762, 14995 ], 'previous-context': [ 13204, 12881, 13122 ], streaming: [ 13101, 12778, 13019 ], animation: [ 15325, 15261, 15815 ] }
+const SCROLLER: Record<string, number[]> = { demo: [ 15665, 15583, 16015 ], anchoring: [ 14326, 14782, 15020 ], 'previous-context': [ 15905, 15825, 16256 ], streaming: [ 15677, 15595, 16027 ], animation: [ 15633, 15622, 16122 ] }
 test('message scroller: the heavy looks are pinned in three styles', () => {
   const got: Record<string, number[]> = {}
   for (const look of ['demo', 'anchoring', 'previous-context', 'streaming', 'animation'])

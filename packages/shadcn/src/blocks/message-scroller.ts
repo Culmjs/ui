@@ -3,9 +3,13 @@ import { c, ringOf, TRANSPARENT } from '../palette.ts'
 import type { StyleName } from '../styles/index.ts'
 import { bubbleValues } from '../styles/bubble.ts'
 import { cardValues } from '../styles/card.ts'
+import { emptyValues } from '../styles/empty.ts'
+import { inputGroupValues } from '../styles/input-group.ts'
+import { tabsValues } from '../styles/tabs.ts'
 import { buttonKit } from './button.ts'
 import { capsules, LUCIDE, paint } from './icon-shape.ts'
-import { lucideShape } from './lucide.ts'
+import { lucideShape as lucideIcon } from './ai.ts'
+import { LUCIDE_SVG, lucideShape, toPath } from './lucide.ts'
 import { markerKit } from './marker.ts'
 import { menuParts, type MenuRow } from './dropdown-menu.ts'
 import { anchoredPlace } from './popup.ts'
@@ -64,6 +68,13 @@ const ICONS = {
   'arrow-down': capsules([[[12, 5], [12, 19]], [[19, 12], [12, 19], [5, 12]]], 2),
   plus: capsules([[[5, 12], [19, 12]], [[12, 5], [12, 19]]], 2),
 }
+const PLUS: [string, string][] = [
+  [LUCIDE.paperclip.d, 'Add Photos & Files'],
+  // lucide's image: its frame, sun and hill
+  ['M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM7 9a2 2 0 1 0 4 0a2 2 0 1 0-4 0M21 15l-3.086-3.086a2 2 0 0 0-2.828 0L6 21', 'Create Image'],
+  [LUCIDE.telescope.d, 'Deep Research'],
+  [toPath(LUCIDE_SVG.globe), 'Web Search'],
+]
 const STATUS = ['You are at the top. You can only scroll down.', 'You are at the bottom. You can only scroll up.', 'You can scroll both ways.']
 const PRESETS = ['Fade', 'Slide Up', 'Slide Side', 'Pop', 'Spring Bounce', 'Blur Fade', 'Scale Fade']
 const INVITE: Msg[] = [
@@ -99,7 +110,8 @@ type Spec = {
   name: string
   title: string
   desc: string
-  width?: number
+  /** Restart is drawn off: the replay's waits until there is something to restart (always for the others than `turns`) */
+  restartOff?: boolean
   /** the header's icon button, or its labelled one */
   action?: 'reload' | string
   items?: Msg[]
@@ -131,13 +143,13 @@ const SPECS: Record<string, Spec> = {
     footer: { t: 'controls', choices: ['start', 'end', 'last-anchor'], position: true }, caption: 'Toggle the defaultScrollPosition to see where the transcript starts when you open the thread',
   },
   'load-history': {
-    name: 'Load history', mode: 'history', older: EARLIER, done: ['History Loaded'], title: 'Load History', desc: 'Prepended messages keep your place.', width: 321, action: 'reload',
+    name: 'Load history', mode: 'history', older: EARLIER, done: ['History Loaded'], title: 'Load History', desc: 'Prepended messages keep your place.', action: 'reload',
     items: [{ a: 'Only the export queue worker changed. The deploy moved large CSV jobs onto the shared retry policy, which made each failed attempt hold a worker slot longer than before.\nThe app deploy did not include checkout, pricing, or billing API changes.' }, { u: 'Do we need to roll back?' }, { a: 'Not yet. Queue depth is recovering after we reduced retry concurrency, and the oldest pending job is now under five minutes old.\nKeep rollback ready if the queue starts climbing again, but the current trend points toward recovery.' }, { u: 'Keep watching for customer-visible issues.' }, { a: 'I will watch the queue and support tags for another 15 minutes. I am tracking export failures, delayed download requests, and any support thread that mentions missing reports.\nIf those stay quiet through the next batch window, we can close this as an internal degradation.' }, { mark: 'End of Conversation' }],
     footer: { t: 'button', label: 'Load History', note: 'Restore earlier messages while keeping your place.' }, caption: 'Click Load History to load the entire conversation',
   },
-  animation: { name: 'Animation', mode: 'turns', items: [], queue: ANIMATED, title: 'Animation', desc: 'Choose how user messages are animated when they are added to the conversation.', action: 'reload', empty: ['No Messages Yet', 'Click the button below to send the first message.'], footer: { t: 'controls', choices: [], send: 'Send Message' }, caption: 'Select an animation then click send to see it in action.' },
-  commands: { name: 'Commands', title: 'Commands', desc: 'Drive the transcript from outside.', width: 337, action: 'Jump to...', items: INVITE, footer: { t: 'none' }, caption: 'Use the controls to jump to any message in the conversation.' },
-  visibility: { name: 'Visibility', title: 'Transcript Outline', desc: 'Track the current anchored turn.', width: 345, items: INCIDENT, footer: { t: 'none' }, caption: 'Open the outline to jump between anchored turns as you read.' },
+  animation: { name: 'Animation', mode: 'turns', restartOff: true, items: [], queue: ANIMATED, title: 'Animation', desc: 'Choose how user messages are animated when they are added to the conversation.', action: 'reload', empty: ['No Messages Yet', 'Click the button below to send the first message.'], footer: { t: 'controls', choices: [], send: 'Send Message' }, caption: 'Select an animation then click send to see it in action.' },
+  commands: { name: 'Commands', title: 'Commands', desc: 'Drive the transcript from outside.', action: 'Jump to...', items: INVITE, footer: { t: 'none' }, caption: 'Use the controls to jump to any message in the conversation.' },
+  visibility: { name: 'Visibility', title: 'Transcript Outline', desc: 'Track the current anchored turn.', items: INCIDENT, footer: { t: 'none' }, caption: 'Open the outline to jump between anchored turns as you read.' },
   scrollable: { name: 'Scroll status', title: 'Scroll Status', desc: 'Where the reader can go scroll to based on current scroll position.', items: CHECKS, footer: { t: 'status', words: STATUS[0] }, caption: 'Scroll the transcript to see the footer update.' },
 }
 
@@ -149,6 +161,9 @@ const row = (id: string, name: string, base: Decl, children: Node[]): Node => ({
 export function messageScrollerKit(style: StyleName): BlockDef {
   const v = cardValues[style]
   const b = bubbleValues[style]
+  const e = emptyValues[style]
+  const g = inputGroupValues[style]
+  const t = tabsValues[style]
   const { styleOf } = buttonKit(style)
   const menu = menuParts(style)
   const marker = markerKit(style).looks!.find((l) => l.id === 'separator')!.tree
@@ -179,26 +194,38 @@ export function messageScrollerKit(style: StyleName): BlockDef {
 
   const off = (n: Node, is: boolean): Node => (is ? ({ ...n, style: { ...n.style, base: { ...n.style!.base, opacity: 0.5 } } } as Node) : n)
   /** A pill of a toggle (opening-position's three tabs, anchoring's two roles): drawn twice, chosen and not, and the module shows one. A core state would cost its 3.4 KB script. */
-  const pill = (id: string, words: string, chosen: boolean): Node[] =>
+  const pill = (id: string, words: string, chosen: boolean, tab: boolean): Node[] =>
     [false, true].map((on): Node => {
       const s = styleOf('ghost', 'sm')
       // nova's and rhea's buttons have a border already; New York's gives the edge's 2 px back from its padding
       const [top, right, bottom, left] = ([s.base?.padding ?? 0].flat() as number[]).length === 4 ? (s.base!.padding as number[]) : [0, 12, 0, 12]
       const fit = on && !s.base?.border ? { padding: [top, right - 1, bottom, left - 1] as [number, number, number, number] } : {}
-      return { id: on ? `${id}on` : id, kind: 'button', name: words, slot: {}, props: { label: words, type: 'button' }, style: { ...s, base: { ...s.base, radius: 999, // forced colours drop the fill, and a clear border shows there
- ...(on ? { bg: c('background'), color: c('foreground'), border: { width: 1, color: TRANSPARENT }, ...fit } : { color: c('muted-foreground') }), ...(on === chosen ? {} : { hidden: true }) } } as never }
+      return { id: on ? `${id}on` : id, kind: 'button', name: words, slot: tab ? { grow: 1 } : {}, props: { label: words, type: 'button' }, style: { ...s, base: { ...s.base, ...(tab ? { radius: t.tab.radius, height: px(t.list.h - 2 * t.list.pad), minHeight: px(t.list.h - 2 * t.list.pad) } : {}), // forced colours drop the fill, and a clear border shows there
+ ...(on ? { bg: c(tab ? 'background' : 'muted'), color: c('foreground'), border: { width: 1, color: TRANSPARENT }, ...fit } : { color: c(tab ? 'muted-foreground' : 'foreground') }), ...(on === chosen ? {} : { hidden: true }) } } as never }
     })
   const button = (id: string, label: string, variant: 'outline' | 'secondary', base: Decl = {}, props: object = {}): Node => {
     const s = styleOf(variant)
     return { id, kind: 'button', name: label, slot: {}, props: { label, type: 'button', ...props }, style: { ...s, base: { ...s.base, ...base } } as never }
   }
   /** A button and the menu it opens: `side` of it, `end` aligned. */
-  const popup = (id: string, trigger: Node, rows: MenuRow[], side: 'bottom' | 'top' | 'left', width: number): Node => {
-    const at = anchoredPlace(side, side === 'left' ? 'center' : 'end', 4)
+  const popup = (id: string, trigger: Node, rows: MenuRow[], side: 'bottom' | 'top' | 'left', width: number, align: 'start' | 'center' | 'end' = 'end'): Node => {
+    const at = anchoredPlace(side, align, 4)
     return col(`${id}box`, 'Menu', { width: 'fit' }, [
       { ...trigger, props: { ...trigger.props, command: 'toggle-popover', opens: `${id}menu` } as never },
       menu.panel(rows, at.base, at.open, true, [], { id: `${id}menu`, width, closes: true }),
     ])
+  }
+  /** shadcn's plus menu, whose rows do nothing but close it: a row's icon and words are its button's, so both mirror right to left */
+  const plusMenu = (): Node => {
+    const box = popup('plus', iconButton('plus', 'Add files', 'plus', 32), [{ t: 'item', text: PLUS[0][1] }, { t: 'sep' }, ...PLUS.slice(1).map(([, text]) => ({ t: 'item' as const, text }))], 'top', 200, 'start')
+    let n = 0
+    // a button holds shapes only: the icon lies 8 px from its start, and the words stand off both sides alike
+    const dress = (x: Node): Node =>
+      x.kind === 'button'
+        ? ({ ...x, style: { ...x.style, base: { ...x.style!.base, justify: 'start', padding: [6, 32, 6, 32] } }, children: [{ id: `${x.id}i`, kind: 'shape', name: 'Icon', slot: {}, placement: { mode: 'behind', x: 8, y: 8 }, props: { geometry: { type: 'path', d: PLUS[n++][0], view: [24, 24] }, fill: 'none', stroke: { color: 'currentColor', width: 2 }, label: '' }, style: { base: { width: px(16), height: px(16) } } }] } as Node)
+        : { ...x, ...(x.children ? { children: x.children.map(dress) } : {}) }
+    const [trigger, panel] = box.children!
+    return { ...box, children: [trigger, dress(panel)] }
   }
   /** The preset menu's one check mark, in its first row: the module moves it to the chosen one (a mark in every row would cost 1 KB of css). */
   const checked = (box: Node): Node => {
@@ -210,12 +237,12 @@ export function messageScrollerKit(style: StyleName): BlockDef {
   /** previous-context's slider, 64 to 128: drawn; the module moves it. */
   const slider = (): Node =>
     row('slider', 'Slider', { gap: 8, align: 'center' }, [
+      text('extra', 'Value', '64px', { minWidth: px(36), size: 12, lineHeight: 16 / 12, weight: 500, color: c('muted-foreground') }),
       { ...col('track', 'Track', { width: px(75), height: px(16), position: 'relative' }, [
         col('rail', 'Rail', { position: 'absolute', inset: { top: px(6), left: px(0) }, width: px(75), height: px(4), radius: 999, bg: c('muted'), border: { width: 1, color: TRANSPARENT } }, []),
         col('fill', 'Range', { position: 'absolute', inset: { top: px(6), left: px(0) }, width: px(0), height: px(4), radius: 999, bg: c('primary'), border: { width: 2, color: TRANSPARENT } }, []),
         col('thumb', 'Thumb', { position: 'absolute', inset: { top: px(0), left: px(0) }, width: px(16), height: px(16), radius: 999, border: { width: 1, color: c('primary') }, bg: '#ffffff' }, []),
       ]) },
-      text('extra', 'Value', '64px', { ...small, color: c('muted-foreground') }),
     ])
 
   // nova's card footer is a band: filled, padded on every side, to the card's bottom edge
@@ -230,21 +257,28 @@ export function messageScrollerKit(style: StyleName): BlockDef {
       case 'button':
         return [col('foot', 'Footer', { ...ruled, gap: 8 }, [button('act', f.label, 'secondary', { width: 'fill' }), ...(f.note ? [text('note', 'Note', f.note, tiny)] : [])])]
       case 'controls': {
-        const chips = f.choices.flatMap((words, i) => pill(f.position ? `pos${i + 1}` : `role${i + 1}`, words, i === (f.position ? 2 : 0)))
-        const left = chips.length
-          ? row('choices', 'Choices', { gap: 4, bg: c('muted'), radius: 999, padding: 4, width: 'fit', align: 'center' }, chips)
-          : checked(popup('preset', { ...button('preset', 'Fade', 'outline', { minHeight: px(32), height: px(32), width: px(150), justify: 'start', position: 'relative' }), children: [lucideShape('preseti', 'chevron-down', 122, 7)] }, PRESETS.map((p) => ({ t: 'item' as const, text: p })), 'top', 180))
-        return [row('foot', 'Footer', { ...(rule ? ruled : { padding: [0, v.pad, 0, v.pad] }), gap: 8, justify: f.send ? 'between' : 'center', align: 'center' }, [left, ...(f.send ? [button('send', f.send, 'secondary')] : [])])]
+        const tabs = !!f.position
+        const chips = f.choices.flatMap((words, i) => pill(tabs ? `pos${i + 1}` : `role${i + 1}`, words, i === (tabs ? 2 : 0), tabs))
+        const select: Node = {
+          ...button('preset', 'Fade', 'outline', { minHeight: px(32), height: px(32), width: px(80), justify: 'start', position: 'relative', radius: g.radius, padding: [0, 12, 0, 12], border: { width: 1, color: g.border }, ...(g.fill.light ? { bg: g.fill.light } : {}) }),
+          children: [lucideShape('preseti', 'chevron-down', 52, 7)],
+        }
+        const left = tabs
+          ? row('choices', 'Choices', { gap: 0, bg: c('muted'), radius: t.list.radius, padding: t.list.pad, width: 'fill', align: 'center' }, chips)
+          : chips.length
+            ? row('choices', 'Choices', { gap: 8, align: 'center' }, chips)
+            : checked(popup('preset', select, PRESETS.map((p) => ({ t: 'item' as const, text: p })), 'top', 180, 'start'))
+        return [row('foot', 'Footer', { ...(rule ? ruled : { padding: [0, v.pad, 0, v.pad] }), gap: 8, justify: f.send ? 'between' : 'center', align: 'center' }, [left, ...(f.send ? [iconButton('send', f.send, 'arrow-up', 32, 'default')] : [])])]
       }
-      case 'compose':
-        return [
-          col('foot', 'Footer', { padding: [0, v.pad, 0, v.pad] }, [
-            col('compose', 'Composer', { border: { width: 1, color: c('input') }, radius: v.radius, padding: 10, gap: 8 }, [
-              text('draft', 'Draft', f.words, { ...small, ...(f.muted ? { color: c('muted-foreground') } : {}) }),
-              row('tools', 'Tools', { justify: 'between', align: 'center', gap: 8 }, [iconButton('plus', 'Add files', 'plus', 32), ...(f.extra ? [slider()] : []), iconButton('send', 'Send', 'arrow-up', 32, 'default')]),
-            ]),
-          ]),
-        ]
+      case 'compose': {
+        // shadcn's InputGroup: two lines of the draft whatever it says, so the card does not change size with it (no box it can do without: core stops at 12 deep)
+        const composer = col('compose', 'Composer', { margin: [0, v.pad, 0, v.pad], border: { width: 1, color: g.border }, radius: g.radius, ...(g.fill.light ? { bg: g.fill.light } : {}) }, [
+          text('draft', 'Draft', f.words, { ...small, margin: [10, 12, 6, 12], minHeight: px(40), clampLines: 2, ...(f.muted ? { color: c('muted-foreground') } : {}) }),
+          row('tools', 'Tools', { justify: 'between', align: 'center', gap: 8, padding: [4, 10, 8, 10] }, [plusMenu(), ...(f.extra ? [{ ...slider(), slot: { grow: 1 } }] : []), iconButton('send', 'Send', 'arrow-up', 32, 'default')]),
+        ])
+        if (g.fill.dark) composer.style!.dark = { bg: g.fill.dark } as never
+        return [composer]
+      }
     }
   }
 
@@ -252,21 +286,25 @@ export function messageScrollerKit(style: StyleName): BlockDef {
   const short = (words: string) => (words.length > 37 ? `${words.slice(0, 37)}...` : words)
   const tree = (s: Spec): Node => {
     const turns: MenuRow[] = (s.items ?? []).filter((m) => m.u).map((m) => ({ t: 'item', text: short(m.u!) }))
-    const action: Node[] = !s.action ? [] : s.action === 'reload' ? [off(iconButton('reload', 'Restart', 'rotate-cw', 32, 'outline', false), !!s.mode && s.mode !== 'turns')] : [popup('jump', button('jump', s.action, 'outline', { minHeight: px(32), height: px(32) }), [{ t: 'label', text: 'Conversations' }, ...turns], 'bottom', 256)]
+    const action: Node[] = !s.action ? [] : s.action === 'reload' ? [off(iconButton('reload', 'Restart', 'rotate-cw', 32, 'outline', false), !!s.restartOff || (!!s.mode && s.mode !== 'turns'))] : [popup('jump', button('jump', s.action, 'outline', { minHeight: px(32), height: px(32) }), [{ t: 'label', text: 'Conversations' }, ...turns], 'bottom', 256)]
     // the transcript: what the preview starts with, and hidden around it what it replays
     const hide = (m: Node): Node => ({ ...m, style: { base: { ...m.style!.base, hidden: true } } })
     const older = (s.older ?? []).map((m, i) => hide(message(m, i + 1)))
     const shown = (s.items ?? []).map((m, i) => message(m, older.length + i + 1))
     const queued = (s.queue ?? []).map((m, i) => hide(message(m, older.length + shown.length + i + 1)))
+    // shadcn's Empty in the style's numbers; the transcript's own padding is taken off the sides, so the words are as wide as shadcn's
+    const dashed = lucideIcon({ id: 'emptyi', style: { base: { margin: 0 } } } as unknown as Node, 'message-circle-dashed')
+    Object.assign(dashed.style!.base!, { width: px(e.icon.svg), height: px(e.icon.svg), minWidth: px(e.icon.svg) })
+    const side = Math.max(0, e.pad - v.pad)
     const empty: Node[] = s.empty
-      ? [{ ...col('empty', 'Empty transcript', { justify: 'center', align: 'center', gap: 8, padding: [4, 4, 4, 4] }, [
-          row('emptyicon', 'Icon', { width: px(32), height: px(32), radius: 8, bg: c('muted'), justify: 'center', align: 'center' }, [{ id: 'emptyi', kind: 'icon', name: 'Icon', slot: {}, props: { name: 'message-circle' }, style: { base: { size: 16, width: px(16) } } }]),
-          text('emptyt', 'Empty title', s.empty[0], { size: 14, lineHeight: 20 / 14, weight: 500, textAlign: 'center' }),
-          text('emptyd', 'Empty words', s.empty[1], { size: 14, lineHeight: 1.625, color: c('muted-foreground'), textAlign: 'center' }),
+      ? [{ ...col('empty', 'Empty transcript', { justify: 'center', align: 'center', gap: 8, padding: [0, side, 0, side] }, [
+          { ...row('emptyicon', 'Icon', { width: px(e.icon.box), height: px(e.icon.box), radius: e.icon.radius, bg: c('muted'), justify: 'center', align: 'center', margin: [0, 0, 8, 0] }, [dashed]) },
+          text('emptyt', 'Empty title', s.empty[0], { size: e.title.size, lineHeight: e.title.line / e.title.size, weight: 500, letterSpacing: -0.025, textAlign: 'center' }),
+          text('emptyd', 'Empty words', s.empty[1], { size: 14, lineHeight: 1.625, color: c('muted-foreground'), textAlign: 'center', balance: true }),
         ]), slot: { grow: 1 } }]
       : []
     const body: Node = {
-      ...col('body', 'Transcript', { ...(s.empty ? {} : { borderTop: line }), overflow: 'scroll-y', scrollbar: 'thin', minHeight: px(0), gap: 32, padding: [v.pad, v.pad, v.pad, v.pad] }, [...empty, ...older, ...shown, ...queued]),
+      ...col('body', 'Transcript', { borderTop: line, overflow: 'scroll-y', scrollbar: 'thin', minHeight: px(0), gap: 32, padding: [v.pad, v.pad, v.pad, v.pad] }, [...empty, ...older, ...shown, ...queued]),
       slot: { grow: 1 },
     }
     // the jump button is the module's to show: it lies over the transcript's end
@@ -286,7 +324,7 @@ export function messageScrollerKit(style: StyleName): BlockDef {
     const card = col('card', 'Card', {
       height: px(560),
       // a footer that is a band runs to the card's bottom edge
-      padding: [v.pad, 0, v.footer === 'band' && (s.footer.t === 'status' || s.footer.t === 'button' || (s.footer.t === 'controls' && !s.empty)) ? 0 : v.pad, 0],
+      padding: [v.pad, 0, v.footer === 'band' && (s.footer.t === 'status' || s.footer.t === 'button' || (s.footer.t === 'controls' && s.mode !== 'anchor')) ? 0 : v.pad, 0],
       gap: 0,
       radius: v.radius,
       overflow: 'clip',
@@ -300,14 +338,14 @@ export function messageScrollerKit(style: StyleName): BlockDef {
       ]),
       // the button hangs in a box of its own: its icon makes core write `position: relative` on it, and a box centred by its own halves is centred both ways round
       { ...col('viewport', 'Viewport', { position: 'relative', minHeight: px(0) }, [body, col('pin', 'Scroll to end', { position: 'absolute', inset: { bottom: px(16), left: pct(50) }, margin: [0, 0, 0, -14] }, [latest])]), slot: { grow: 1 } } as Node,
-      ...footer(s, !s.empty),
+      ...footer(s, s.mode !== 'anchor'),
     ])
     if (ring?.dark) card.style!.dark = { shadow: ringShadow(ring.dark) } as never
     // the outline stands beside the card, inside the block's own width
     const rail = s.name === 'Visibility' ? 48 : 0
-    const root = col('root', 'Message scroller', { width: px((s.width ?? 384) + rail), maxWidth: pct(100), gap: 16, align: 'stretch', position: 'relative' }, [card, ...(s.caption ? [text('caption', 'Caption', s.caption, tiny)] : []), ...notes])
+    const root = col('root', 'Message scroller', { width: px(384 + rail), maxWidth: pct(100), gap: 16, align: 'stretch', position: 'relative' }, [card, ...(s.caption ? [text('caption', 'Caption', s.caption, tiny)] : []), ...notes])
     // the caption stays under the card, not under the outline beside it
-    if (rail) for (const n of root.children!.filter((n) => n.id === 'caption')) ((n.style!.base!.maxWidth = px(s.width ?? 384)), (n.slot = { ...n.slot, align: 'start' }))
+    if (rail) for (const n of root.children!.filter((n) => n.id === 'caption')) ((n.style!.base!.maxWidth = px(384)), (n.slot = { ...n.slot, align: 'start' }))
     // visibility's outline: a bar a turn beside the card, and the turns it opens
     if (s.name === 'Visibility') {
       const open = button('rail', '', 'outline')
@@ -325,7 +363,7 @@ export function messageScrollerKit(style: StyleName): BlockDef {
     name: 'Message scroller',
     category: 'content',
     guide:
-      'Chat card with a scrolling transcript; one look a shadcn example. The script scrolls and replays the written conversation; a live source is a later design. Add a turn by copying a message (a user’s stands at the end side); Jump and outline rows are yours to add. No scripted block fits inside a message. Module 7,235 B, 3,856 without replay; beside another script set "limits":{"appScripts":20000}. Looks over 16,000 B of css (anchoring, animation, others): "css":22000.',
+      'Chat card with a scrolling transcript; one look a shadcn example. The script scrolls and replays the written conversation; a live source is a later design. Add a turn by copying a message (a user’s stands at the end side); Jump and outline rows are yours to add. No scripted block fits inside a message. Module 7,399 B, 3,856 without replay; beside another script set "limits":{"appScripts":20000}. Looks over 16,000 B of css (anchoring, animation, others): "css":22000.',
     looks: Object.entries(SPECS).map(([id, s]) => ({ id, name: s.name, tree: tree(s) })),
     settings: [set('title', 'Title', 'title.props.runs'), set('description', 'Description', 'desc.props.runs'), set('caption', 'Line under the card', 'caption.props.runs')],
   }

@@ -303,6 +303,34 @@ test('a scrollbar’s room is kept from the first press', async () => {
   assert.equal(await page.eval(`getComputedStyle(${q('streaming.body')}).scrollbarGutter`), 'stable')
 })
 
+test('at rest the cards, the composer and the controls are shadcn’s', async () => {
+  await load()
+  const box = (at: string) => page.eval<number[]>(`(r=>[r.x,r.width,r.height])(${q(at)}.getBoundingClientRect())`)
+  for (const look of LOOKS) assert.equal((await box(id(look) + '.card'))[1], 384, look)
+  assert.equal((await box('demo.emptyicon'))[1], 40)
+  // two lines of the draft whatever it says: the composer keeps its height when the draft changes
+  const tall = async () => (await box('demo.compose'))[2]
+  assert.equal(await tall(), 102)
+  await click('demo.send')
+  await until(`!${q('demo.send')}.disabled`)
+  assert.equal(await tall(), 102)
+  await click('demo.plus')
+  await until(`${q('demo.plusmenu')}.offsetHeight > 0`)
+  assert.deepEqual(await page.eval(`[...${q('demo.plusmenu')}.querySelectorAll('button')].map(b=>b.textContent.trim())`), ['Add Photos & Files', 'Create Image', 'Deep Research', 'Web Search'])
+  // the role toggles stand alone beside a round arrow; the tabs fill their row; the peek's value stands before its slider
+  assert.deepEqual((await box('anchoring.send')).slice(1), [32, 32])
+  assert.equal((await box('openingposition.choices'))[1], 334) // the card's 382 less New York's padding
+  assert.ok((await box('previouscontext.extra'))[0] < (await box('previouscontext.track'))[0])
+  assert.ok(await off('animation.reload'))
+  // the preset's select is 80 px, and as wide as its words and chevron after another choice
+  assert.equal((await box('animation.preset'))[1], 80)
+  await click('animation.preset')
+  await pick('animation.presetmenu', 'Spring Bounce')
+  const [x, w] = await box('animation.preset')
+  const [cx, cw] = await box('animation.preseti')
+  assert.ok(w > 100 && cx + cw <= x + w - 8, `${w}`)
+})
+
 test('the slider says how much of the reply before stays, by keys and by a press on the track', async () => {
   await load()
   assert.ok(await page.eval(atEnd('previous-context')), 'opens at its end')

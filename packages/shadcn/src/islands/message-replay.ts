@@ -185,7 +185,13 @@ const mount: Mount = (el) => {
     }
     else if (menu?.id.endsWith('.presetmenu')) {
       preset = [...menu.querySelectorAll('button')].indexOf(b)
-      words($('preset'), b.textContent!.trim())
+      const select = $('preset')!
+      select.lastChild!.textContent = b.textContent!.trim() // the chevron is the button's other child
+      // as wide as its words and the chevron after them, never under the 80 px it is drawn at
+      select.style.width = 'max-content'
+      const width = Math.max(80, select.offsetWidth + 22)
+      select.style.width = `${width}px`
+      $('preseti')!.style.insetInlineStart = `${width - 28}px`
       // the one check mark moves to the chosen row
       b.parentElement!.append($('presetcheck')!)
     }
