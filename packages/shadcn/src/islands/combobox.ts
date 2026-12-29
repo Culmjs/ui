@@ -135,6 +135,11 @@ const mount: Mount = (el, settings) => {
 
   list.addEventListener('toggle', () => {
     input.setAttribute('aria-expanded', String(open()))
+    // shadcn's responsive demo is a Drawer under 768 px: the same list, at the bottom edge over a dimmed page
+    if (settings.sheet) {
+      list.style.cssText = ''
+      if (open() && matchMedia('(max-width: 767px)').matches) Object.assign(list.style, { position: 'fixed', positionArea: 'none', inset: 'auto 0 0 0', margin: '0', width: '100%', borderRadius: '10px 10px 0 0', boxShadow: '0 0 0 100vmax rgb(0 0 0 / 0.5)' })
+    }
     if (open()) {
       if (popup) input.value = ''
       input.focus()

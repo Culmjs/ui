@@ -23,6 +23,7 @@ const TIMEZONES: Group[] = [
   { heading: 'Europe', rows: ['(GMT+0) London', '(GMT+1) Paris', '(GMT+1) Berlin', '(GMT+1) Rome', '(GMT+1) Madrid', '(GMT+1) Amsterdam'] },
   { heading: 'Asia/Pacific', rows: ['(GMT+9) Tokyo', '(GMT+8) Shanghai', '(GMT+8) Singapore', '(GMT+4) Dubai', '(GMT+11) Sydney', '(GMT+9) Seoul'] },
 ]
+const STATUSES = ['Backlog', 'Todo', 'In Progress', 'Done', 'Canceled']
 const CATEGORIES = ['التكنولوجيا', 'التصميم', 'الأعمال', 'التسويق', 'التعليم', 'الصحة']
 const COUNTRIES: [string, string][] = [
   ['Argentina', 'South America (ar)'], ['Australia', 'Oceania (au)'], ['Brazil', 'South America (br)'], ['Canada', 'North America (ca)'], ['China', 'Asia (cn)'],
@@ -34,7 +35,8 @@ const COUNTRIES: [string, string][] = [
 export function comboboxKit(style: StyleName): BlockDef {
   const v = comboboxValues[style]
   const { styleOf } = buttonKit(style)
-  const at = anchoredPlace('bottom', 'start', 6)
+  const under = anchoredPlace('bottom', 'start', 6)
+  const beside = anchoredPlace('right', 'start', 4)
   const ring = ringOf(style === 'rhea' ? 'card-ring-rhea' : 'card-ring')
 
   const text = (id: string, name: string, words: string, base: Decl, extra: Decl = {}): Node =>
@@ -65,16 +67,18 @@ export function comboboxKit(style: StyleName): BlockDef {
     return { id, kind: 'button', name, slot: {}, props: { label, icon, iconOnly: true, type: 'button', ...props }, style: { ...ghost, base: { ...ghost.base, width: px(24), height: px(24), minWidth: px(24), minHeight: px(24), padding: 0, color: c('muted-foreground'), ...extra } } } as never
   }
 
-  type Options = { disabled?: boolean; invalid?: boolean; clear?: boolean; auto?: boolean; form?: boolean; rows?: Row[]; groups?: Group[]; hint?: string; icon?: 'globe'; width?: number; chips?: boolean; rtl?: boolean }
+  type Options = { disabled?: boolean; invalid?: boolean; clear?: boolean; auto?: boolean; form?: boolean; rows?: Row[]; groups?: Group[]; hint?: string; icon?: 'globe'; width?: number; chips?: boolean; rtl?: boolean; status?: 'popover' | 'responsive' }
   /** `popup`: a button, and the search in the list; else the control is typed in itself */
   const tree = (popup: boolean, o: Options = {}): Node => {
     // the popup preview lists countries under the button's own words, chosen from the start
-    const preset = popup
+    const preset = popup && !o.status
+    const at = o.status === 'popover' ? beside : under
     const data: Row[] = o.rows ?? (preset ? ['Select country', ...COUNTRIES.map(([name]) => name)] : FRAMEWORKS)
     const hint = o.hint ?? 'Select a framework'
     const width = o.width ?? (popup ? v.width : v.typed)
     // the popup of a button is 28 px wider than it (`min-w-[calc(var(--anchor-width)+--spacing(7))]`)
-    const listWidth = preset ? width + 28 : width
+    // New York's status demos: a Popover's own 288 beside the button, or 200 under it
+    const listWidth = o.status === 'popover' ? 288 : o.status ? 200 : preset ? width + 28 : width
     const outline = styleOf('outline')
     const button: Node = {
       id: 'trigger',
@@ -106,10 +110,11 @@ export function comboboxKit(style: StyleName): BlockDef {
         small('trigger', 'Trigger', hint, 'chevron-down', { margin: [0, 4, 0, 0], ...(o.clear || o.chips ? { hidden: true } : {}) }, { command: 'toggle-popover', opens: 'list', ...(o.disabled ? { disabled: true } : {}) }),
       ],
     }
-    const box: Node = popup ? { id: 'box', kind: 'box', name: 'Control', slot: {}, style: { base: { width: 'fill', maxWidth: px(width) } }, children: [button] } : typed
+    if (o.status) Object.assign(button, { props: { label: '+ Set status', command: 'toggle-popover', opens: 'list', type: 'button' }, style: { ...outline, base: { ...outline.base, width: px(150), justify: 'start', minHeight: px(v.h) } } })
+    const box: Node = o.status === 'popover' ? { id: 'box', kind: 'row', name: 'Control', slot: {}, style: { base: { align: 'center', gap: 16 }, phone: { direction: 'row' } }, children: [text('status', 'Label', 'Status', { color: c('muted-foreground') }), button] } as never : popup ? { id: 'box', kind: 'box', name: 'Control', slot: {}, style: { base: { width: 'fill', maxWidth: px(width) } }, children: [button] } : typed
 
     const boxed = style !== 'new-york'
-    const inner: Node = { id: 'field', kind: 'box', name: 'Search field', slot: {}, style: { base: { position: 'relative', width: 'fill', height: px(boxed ? v.h - 2 : 35), ...(boxed ? { padding: [0, 0, 0, 10] } : {}) } }, children: [text('ph', 'Placeholder', boxed ? 'Search' : 'Search framework...', { lineHeight: (boxed ? v.h - 2 : 35) / 14, color: c('muted-foreground'), nowrap: true })] }
+    const inner: Node = { id: 'field', kind: 'box', name: 'Search field', slot: {}, style: { base: { position: 'relative', width: 'fill', height: px(boxed ? v.h - 2 : 35), ...(boxed ? { padding: [0, 0, 0, 10] } : {}) } }, children: [text('ph', 'Placeholder', o.status ? (o.status === 'popover' ? 'Change status...' : 'Filter status...') : boxed ? 'Search' : 'Search framework...', { lineHeight: (boxed ? v.h - 2 : 35) / 14, color: c('muted-foreground'), nowrap: true })] }
     // the same nodes in every style: the boxed field of Nova and Rhea has its magnifier hidden
     const glass = { id: 'glass', kind: 'shape', name: 'Icon', slot: {}, props: { geometry: { type: 'path', d: toPath(LUCIDE_SVG.search), view: [24, 24] }, fill: 'none', stroke: { color: c('muted-foreground'), width: 2 } }, style: { base: { width: px(16), height: px(16), minWidth: px(16), ...(boxed ? { hidden: true } : {}) } } } as never
     const sbox: Node = { id: 'sbox', kind: 'row', name: 'Search', slot: {}, style: boxed ? group({}) : ({ base: { align: 'center', gap: 8, padding: [0, 12, 0, 12], borderBottom: { width: 1, color: c('border') } }, phone: { direction: 'row' } } as never), children: [glass, inner] }
@@ -132,7 +137,7 @@ export function comboboxKit(style: StyleName): BlockDef {
         } as never,
         children: [
           more ? ({ id: `${at}w`, kind: 'column', name: 'Words', slot: {}, style: { base: { width: 'fill', gap: 0 } }, children: [title, line(`${at}d`, 'Description', more, { size: 12, lineHeight: 1.5, color: c('muted-foreground') })] } as never) : title,
-          { id: `${at}c`, kind: 'shape', name: 'Check', slot: {}, props: { geometry: { type: 'path', d: 'M20 6 9 17l-5-5', view: [24, 24] }, fill: 'none', stroke: { color: 'currentColor', width: 2 } }, style: { base: { width: px(16), height: px(16), minWidth: px(16), opacity: preset && n === 1 ? 1 : 0 } } } as never,
+          { id: `${at}c`, kind: 'shape', name: 'Check', slot: {}, props: { geometry: { type: 'path', d: 'M20 6 9 17l-5-5', view: [24, 24] }, fill: 'none', stroke: { color: 'currentColor', width: 2 } }, style: { base: { width: px(16), height: px(16), minWidth: px(16), opacity: preset && n === 1 ? 1 : 0, ...(o.status ? { hidden: true } : {}) } } } as never,
         ],
       }
     }
@@ -148,7 +153,7 @@ export function comboboxKit(style: StyleName): BlockDef {
       name: 'Options',
       slot: {},
       style: { base: { padding: 4, gap: 0, maxHeight: px(252), overflow: 'scroll-y' } },
-      children: [text('empty', 'Empty', o.rtl ? 'لا توجد نتائج' : 'No items found.', { textAlign: 'center', padding: [8, 0, 8, 0], color: c('muted-foreground'), hidden: true }), ...rows],
+      children: [text('empty', 'Empty', o.rtl ? 'لا توجد نتائج' : o.status ? 'No results found.' : 'No items found.', { textAlign: 'center', padding: [8, 0, 8, 0], color: c('muted-foreground'), hidden: true }), ...rows],
     }
     const list: Node = {
       id: 'list',
@@ -164,7 +169,7 @@ export function comboboxKit(style: StyleName): BlockDef {
       children: popup ? [search, options] : [options],
     }
     // New York's popup is a Command: the first match is marked, and letters in order match
-    const settings = { ...(o.auto ? { auto: true } : {}), ...(o.invalid ? { invalid: true } : {}), ...(popup && !boxed ? { command: true } : {}) }
+    const settings = { ...(o.auto ? { auto: true } : {}), ...(o.invalid ? { invalid: true } : {}), ...((popup && !boxed) || o.status ? { command: true } : {}), ...(o.status === 'responsive' ? { sheet: true } : {}) }
     // shadcn's right-to-left preview stands under a label
     const parts: Node[] = o.rtl ? [{ id: 'wrap', kind: 'column', name: 'Field', slot: {}, style: { base: { gap: 8, width: 'fill', maxWidth: px(width) } }, children: [text('lb', 'Label', 'الفئات', { weight: 500, lineHeight: 19.25 / 14 }), box] } as never, list] : [box, list]
     if (o.form) {
@@ -189,7 +194,7 @@ export function comboboxKit(style: StyleName): BlockDef {
     name: 'Combobox',
     category: 'navigation',
     guide:
-      'A choice from a list, typed to filter. Looks: default, popup (search inside), groups, custom-items, multiple, input-group, rtl, clear, auto-highlight, disabled, invalid, form (in a shadcn.form, posts). The choices are the item rows; in form the field value holds the same words in its options and takes required. Site only; uses the kit’s script, without it form is a plain select and the others choose nothing.',
+      'A choice from a list, typed to filter. Looks: default, popup (search inside), groups, custom-items, multiple, input-group, rtl, popover, responsive (a sheet on a narrow screen), clear, auto-highlight, disabled, invalid, form (in a shadcn.form, posts). The choices are the item rows; in form the field value holds the same words in its options and takes required. Site only; uses the kit’s script, without it form is a plain select and the others choose nothing.',
     looks: [
       look('default', 'Default', tree(false)),
       look('popup', 'Popup', tree(true)),
@@ -197,6 +202,8 @@ export function comboboxKit(style: StyleName): BlockDef {
       look('custom-items', 'Custom items', tree(false, { rows: COUNTRIES, hint: 'Search countries...' })),
       look('multiple', 'Multiple', tree(false, { chips: true, width: 320, hint: 'Add framework' })),
       look('rtl', 'Right to left', tree(false, { chips: true, rtl: true, rows: CATEGORIES, width: 320, hint: 'أضف فئات' })),
+      look('popover', 'Popover', tree(true, { status: 'popover', rows: STATUSES })),
+      look('responsive', 'Responsive', tree(true, { status: 'responsive', rows: STATUSES })),
       look('input-group', 'Input group', tree(false, { groups: TIMEZONES, hint: 'Select a timezone', icon: 'globe', width: 236 })),
       look('clear', 'Clear', tree(false, { clear: true })),
       look('auto-highlight', 'Auto highlight', tree(false, { auto: true })),

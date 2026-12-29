@@ -316,3 +316,42 @@ test('shadcn.combobox multiple: a chip per choice, the list stays, Backspace and
     await removeSite(site)
   }
 })
+
+test('shadcn.combobox popover and responsive: the button takes the choice; on a narrow screen the list is a sheet at the bottom', { timeout: 240_000 }, async () => {
+  const site = await blocksSite([{ block: 'shadcn.combobox', id: 'p1', look: 'popover' }, { block: 'shadcn.combobox', id: 's1', look: 'responsive' }])
+  execFileSync('node', [CULM, 'build'], { cwd: site, stdio: 'pipe' })
+  const server = await serveSite(join(site, 'dist'))
+  const page = await openPage('about:blank', 1280, 900)
+  try {
+    const until = (expression: string) => retryUntil(async () => assert.ok(await page.eval(expression), expression), Date.now() + 10_000, 50)
+    const load = async () => {
+      await page.send('Page.navigate', { url: `http://127.0.0.1:${server.port}/` })
+      await until(`!!document.querySelector('[id$="p1.field"] input') && !!document.querySelector('[id$="s1.field"] input')`)
+    }
+    const rect = (s: string) => page.eval<{ left: number; right: number; top: number; bottom: number; width: number }>(`document.querySelector('[id$="${s}"]').getBoundingClientRect().toJSON()`)
+    const openList = async (id: string) => {
+      await page.eval(`document.querySelector('[id$="${id}.trigger"]').click()`)
+      await until(`document.querySelector('[id$="${id}.list"]').matches(':popover-open') && document.querySelector('[id$="${id}.list"]').getAnimations().length === 0`)
+    }
+    await load()
+    await openList('p1')
+    assert.ok((await rect('p1.list')).left >= (await rect('p1.trigger')).right, 'beside the button')
+    await page.send('Input.insertText', { text: 'prog' })
+    await press(page, 'Enter')
+    assert.equal(await page.eval(`document.querySelector('[id$="p1.trigger"]').textContent.trim()`), 'In Progress')
+
+    await openList('s1')
+    assert.ok((await rect('s1.list')).top >= (await rect('s1.trigger')).bottom, 'wide: under the button')
+    await page.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 700, deviceScaleFactor: 1, mobile: false })
+    await load()
+    await openList('s1')
+    const sheet = await rect('s1.list')
+    assert.deepEqual([Math.round(sheet.left), Math.round(sheet.width), Math.round(sheet.bottom)], [0, 390, 700], 'narrow: a sheet at the bottom edge')
+    await press(page, 'Escape')
+    await until(`!document.querySelector('[id$="s1.list"]').matches(':popover-open')`)
+  } finally {
+    await page.close()
+    await server.close()
+    await removeSite(site)
+  }
+})
