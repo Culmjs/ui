@@ -383,6 +383,8 @@ export function compositionPages(): Record<string, unknown>[][] {
     pages[pages.length - 1].push(entry)
     used += size
   }
+  // a page of one block has nothing side by side, which `culm check` says of the page (all-stacked), not of the block
+  for (const p of pages) if (p.length === 1) p.push({ block: 'shadcn.badge', id: 'beside1' }, { block: 'shadcn.badge', id: 'beside2' })
   return pages
 }
 
