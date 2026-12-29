@@ -14,7 +14,7 @@ import { SETTLE } from './settle.ts'
 export const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 export type Spec = { block: string; look?: string; set?: Record<string, string>; id: string; edit?: (root: Node) => void }
-export type Where = { /** the page as it is loaded (a module run in it) */ finish?: (html: string) => string; width?: number; height?: number; align?: 'start' | 'center' | 'end'; top?: number; padding?: number; row?: boolean }
+export type Where = { /** the page as it is loaded (a module run in it) */ finish?: (html: string) => string; width?: number; height?: number; align?: 'start' | 'center' | 'end'; top?: number; padding?: number; row?: boolean; /** the blocks stand in a form (a field needs one) */ form?: boolean }
 
 /** A page of the given blocks (each in its own wrapper, ids `b1`, `b2`...) at the given window; `run` gets the open page. */
 export async function withBlocks(style: StyleName, specs: Spec[], where: Where, run: (page: Page) => Promise<void>) {
@@ -36,6 +36,7 @@ export async function withBlocks(style: StyleName, specs: Spec[], where: Where, 
     s.edit?.(node)
     return node
   })
+  if (where.form) root.children = [{ id: 'fm1', kind: 'form', name: 'Form', slot: {}, props: { formId: 'f' }, children: [{ id: 'fw1', kind: 'column', name: 'Wrap', slot: {}, style: { base: { width: 'fill' } }, children: root.children }] } as Node]
   const compiled = compilePage(site, 'home', { registry })
   assert.ok(compiled.ok, compiled.ok ? '' : JSON.stringify(compiled.problems))
   const dir = await mkdtemp(join(tmpdir(), 'culm-popup-beh-'))

@@ -159,6 +159,15 @@ for (const style of STYLES as readonly StyleName[]) {
       assert.ok((await rect(page, panel)).w > (await rect(page, trigger)).w)
       assert.ok(await page.eval(`[...document.querySelectorAll('${panel} [role=option]')].every((r) => r.offsetHeight === ${v.item.h} && r.scrollWidth <= r.clientWidth)`))
     })
+    // typing ignores accents
+    await run(style, select('default', { items: 'Ankara\nİzmir\nÉvora' }), {}, async (page) => {
+      await open(page)
+      await page.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'e', text: 'e' })
+      assert.equal(await focused(page), 'Évora')
+      await wait(800)
+      await page.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'i', text: 'i' })
+      assert.equal(await focused(page), 'İzmir')
+    })
     // no label and no placeholder: the button still has a name
     await run(style, select('default', { placeholder: '' }), {}, async (page) => {
       const { nodes } = (await page.send('Accessibility.getFullAXTree')) as { nodes: { role?: { value: string }; name?: { value: string } }[] }
@@ -178,4 +187,43 @@ for (const style of STYLES as readonly StyleName[]) {
       assert.equal(await isOpen(page, list), false)
     })
   })
+  // the four things a control laid over another can lose (the review of Combobox): the ring, the keyboard after a press on the chevron, the red invalid edge, right to left; in both schemes, with and without a `name`
+  for (const scheme of ['light', 'dark']) {
+    for (const [mode, set, where] of [['button', {}, {}], ['field', { name: 'fruit' }, { form: true }], ['right to left', { rtl: true }, {}]] as const) {
+      test(`${style} ${scheme} ${mode}: a ring from the keyboard, the keys work after a press on the chevron, invalid is red`, { timeout: 120_000 }, async () => {
+        const control = mode === 'field' ? 'select' : btn
+        const colours = (page: Page) => page.eval<{ edge: string; red: string; ring: string }>(`(() => { const t = document.querySelector('${trigger}'), c = document.querySelector('${control}'); const e = document.createElement('i'); e.style.color = 'var(--s-c-shadcn-destructive)'; t.append(e); const red = getComputedStyle(e).color; e.remove(); return { edge: getComputedStyle(t).borderTopColor, red, ring: getComputedStyle(c).boxShadow + ' ' + getComputedStyle(t).boxShadow } })()`)
+        const scheme_ = (page: Page) => page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] })
+        await run(style, select('default', { ...set, width: 200 } as unknown as Set), { top: 300, ...where }, async (page) => {
+          await scheme_(page)
+          await page.focusVisible(control)
+          await wait(400)
+          assert.match((await colours(page)).ring, /0px 0px 0px 3px|0px 0px 0px 2px/, 'a ring')
+          await page.eval(`document.activeElement.blur()`)
+          const t = await rect(page, trigger)
+          // where the chevron is drawn
+          await page.click(mode === 'right to left' ? t.x + 18 : t.r - 18, t.y + t.h / 2)
+          await until(() => isOpen(page, list), 'the list opens')
+          await wait(200)
+          await press(page, 'ArrowDown')
+          await press(page, 'Enter')
+          await shut(page)
+          assert.ok(await focusIs(page, control), 'the focus is back on the control')
+          await press(page, 'ArrowDown')
+          await until(() => isOpen(page, list), 'and the keys still open it')
+        })
+        await run(style, select('default', { ...set, invalid: true } as unknown as Set), { top: 300, ...where }, async (page) => {
+          await scheme_(page)
+          await wait(400)
+          const got = await colours(page)
+          // Nova and Rhea draw the dark edge at half strength, as shadcn does
+          const rgb = (c: string) => c.match(/[\d.]+/g)!.slice(0, 3).join()
+          assert.equal(rgb(got.edge), rgb(got.red), `${got.edge} against ${got.red}`)
+          await page.focusVisible(control)
+          await wait(400)
+          assert.match((await colours(page)).ring, /0px 0px 0px 3px|0px 0px 0px 2px/, 'its ring')
+        })
+      })
+    }
+  }
 }

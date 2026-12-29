@@ -13,7 +13,8 @@ const css = (e: Element, styles: Partial<CSSStyleDeclaration>) => Object.assign(
 const px = (v: string) => parseFloat(v)
 const box = (e: Element) => e.getBoundingClientRect()
 const hold = (e: HTMLElement) => e.focus({ preventScroll: true })
-const lower = (v: string) => v.toLocaleLowerCase()
+// without case and accents, so that "s" finds São Paulo and "i" İstanbul
+const lower = (v: string) => v.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 const { max, min, floor, ceil } = Math
 const shows = (e: Element, yes: boolean, as = 'flex') => css(e, { display: yes ? as : 'none' })
 const halt = (e: Event) => e.preventDefault()
@@ -22,7 +23,7 @@ const mount: Mount = (el, settings) => {
   const [list, panel, up, down, label, error, trigger, ph, shownWords] = ['list', 'panel', 'up', 'down', 'lb', 'err', 'trigger', 'ph', 'chosen'].map(q)
   const select = el.querySelector('select')
   const control = (select ?? q('btn')) as HTMLSelectElement
-  if (!list || !control) return
+  if (!list) return
   const rows = [...panel.querySelectorAll<HTMLElement>('[id*=".r"]')].filter((r) => /\.r\d+$/.test(r.id))
   const blank = +!!settings.blank
   // the button's own unseen chevron would show in forced colours

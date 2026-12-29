@@ -89,8 +89,7 @@ test('a built site: a select in a form is a real select, posts what the drawn li
     await click(`[...document.querySelectorAll('[id$="s2.panel"] [role=option]')].find((r) => r.textContent === 'Apple')`)
     assert.equal(await chrome.eval(`${field(1)}.value`), 'apple')
     await chrome.eval(`document.querySelector('form').reset()`)
-    await new Promise((r) => setTimeout(r, 100))
-    assert.deepEqual(await chrome.eval(`[...document.querySelectorAll('select')].map((s) => s.value)`), ['', 'grapes', 'apple'])
+    await until(`[...document.querySelectorAll('select')].map((s) => s.value).join() === ',grapes,apple'`)
     // and the list follows the reset
     await click(field(1))
     assert.equal(await chrome.eval(`document.querySelector('[id$="s2.panel"] [aria-selected=true]').textContent`), 'Grapes')
