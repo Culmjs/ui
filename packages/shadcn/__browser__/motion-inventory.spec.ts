@@ -24,6 +24,7 @@ type Kit = [block: string, set?: Record<string, string | boolean>]
 const attachment: Kit = ['shadcn.attachment', { state: 'uploading' }]
 const KIT: Record<string, Kit> = {
   accordion: ['shadcn.accordion'],
+  combobox: ['shadcn.combobox'],
   alert: ['shadcn.alert'],
   'alert-dialog': ['shadcn.alert-dialog'],
   attachment,
@@ -136,7 +137,7 @@ const KIT: Record<string, Kit> = {
 }
 // a reference page with no kit block: none since the slider (W2 t1)
 const UNPAIRED: string[] = []
-const FORM_BLOCKS = ['shadcn.slider', 'shadcn.checkbox', 'shadcn.field', 'shadcn.input', 'shadcn.input-group', 'shadcn.native-select', 'shadcn.radio-group', 'shadcn.switch', 'shadcn.textarea']
+const FORM_BLOCKS = ['shadcn.combobox', 'shadcn.slider', 'shadcn.checkbox', 'shadcn.field', 'shadcn.input', 'shadcn.input-group', 'shadcn.native-select', 'shadcn.radio-group', 'shadcn.switch', 'shadcn.textarea']
 
 // page -> [gap name, what is missing]. A gap has its todo (here or in the spec that names it), a SOURCE.md bullet, a README mark and a bullet in the stable plan (R1).
 // the tick controls are drawn since W2 t1 (core 1.5): their fade and the switch's slide are measured, so no gap is left here

@@ -76,10 +76,12 @@ const ids = (n: Node): string[] => [n.id, ...(n.children ?? []).flatMap(ids)]
 // Nova's and Rhea's responsive Field look carries a FieldGroup above the Field (`root`), because an `atWidth` follows the `queryWidth` block above it: the Field there is `field`, an id New York's tree (where the Field is the root) does not hold.
 // The one exception: Nova and Rhea have an `xs` item size (`cn-item-size-xs`) that New York's item.tsx does not have, so the size select of shadcn.item and shadcn.item-group has one more option there.
 const NO_XS = new Set(['shadcn.item', 'shadcn.item-group'])
+// Nova's and Rhea's CommandDialog shows no close button (`showCloseButton = false` in bases/base/ui/command.tsx): New York's alone has the node.
+const NY_ONLY: Record<string, string> = { 'shadcn.command': 'close' }
 const shape = (b: BlockDef, st: StyleName) => {
   const only = STYLE_ONLY[b.id]?.[st]
   return {
-    looks: b.looks.map((l) => [l.id, ids(l.tree).filter((i) => !only?.ids.includes(i) && !(b.id === 'shadcn.field-layout' && l.id === 'responsive' && i === 'field'))]),
+    looks: b.looks.map((l) => [l.id, ids(l.tree).filter((i) => !only?.ids.includes(i) && !(b.id === 'shadcn.field-layout' && l.id === 'responsive' && i === 'field') && i !== NY_ONLY[b.id])]),
     settings: (b.settings ?? [])
       .filter((x) => !only?.settings?.includes(x.key))
       .map((x) => [

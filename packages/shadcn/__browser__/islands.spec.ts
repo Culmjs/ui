@@ -5,14 +5,13 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
-import { createServer } from 'node:http'
-import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { openPage, retryUntil } from '@culmjs/ui-base'
 import { buildModule } from '../../../scripts/gen-islands.mts'
 import { CULM } from '../__tests__/fixture.ts'
+import { serveSite } from './serve-site.ts'
 
 // an id is used once in a whole site, so each page's nodes carry its letter
 const box = (id: string) => ({
@@ -53,25 +52,9 @@ async function probeSite() {
   return { dir, site }
 }
 
-// a host that serves `/two` as `/two/index.html`, as a site's host does: a change of page in place fetches the address as linked
-async function serve(dist: string) {
-  const server = createServer(async (req, res) => {
-    const path = new URL(req.url!, 'http://x').pathname
-    const js = path.endsWith('.js')
-    try {
-      const body = await readFile(join(dist, js ? path : join(path, 'index.html')))
-      res.writeHead(200, { 'content-type': js ? 'text/javascript' : 'text/html; charset=utf-8' }).end(body)
-    } catch {
-      res.writeHead(404).end()
-    }
-  })
-  await new Promise<void>((r) => server.listen(0, '127.0.0.1', r))
-  return { port: (server.address() as AddressInfo).port, close: () => new Promise((r) => (server.closeAllConnections(), server.close(r))) }
-}
-
 test('a keep island uses the block’s own nodes and is cleaned up on a change of page in place', { timeout: 120_000 }, async () => {
   const { dir, site } = await probeSite()
-  const server = await serve(join(site, 'dist'))
+  const server = await serveSite(join(site, 'dist'))
   const url = `http://127.0.0.1:${server.port}/`
   const chrome = await openPage('about:blank', 800, 600)
   try {

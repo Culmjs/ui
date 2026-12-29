@@ -225,6 +225,12 @@
   ["transition-all"],
   ["transition-all"]
  ],
+ "combobox": [
+  ["transition-all"]
+ ],
+ "command": [
+  ["transition-colors"]
+ ],
  "dialog": [
   ["transition-all"],
   ["transition-all"],
