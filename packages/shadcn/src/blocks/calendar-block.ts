@@ -246,7 +246,7 @@ export function calendarKit(style: StyleName): BlockDef {
     name: 'Calendar',
     category: 'content',
     guide:
-      'A month to choose one day, several or a range. Island shadcn-calendar: list the kit in the site’s plugins. It needs script to change. A blank month opens on the current one. In a form, posts=yes sends the date (a range as from/to); name it like startDate. Right to left: rtl=mirror on a left-to-right site, rtl=site on a right-to-left one. About 9–11 KB of css; custom days need limits.css 20000 in culm.json. Script: 9,206 of a page’s 12,073 B, so another scripted part needs limits.appScripts.',
+      'A month to choose one day, several or a range. Island shadcn-calendar: list the kit in the site’s plugins. It needs script to change. A blank month opens on the current one. In a form, posts=yes sends the date (a range as from/to); name it like startDate. Right to left: rtl=mirror on a left-to-right site, rtl=site on a right-to-left one. About 9–11 KB of css; custom days need limits.css 20000 in culm.json. Script: 9,207 of a page’s 12,073 B, so another scripted part needs limits.appScripts.',
     looks: LOOKS.map(([id, name, settings]) => ({ id, name, tree: calendarIsland(style, settings), optional: ['date'] })),
     settings: SETTINGS,
   }

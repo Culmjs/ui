@@ -145,7 +145,7 @@ export function calendar(el: HTMLElement, s: Record<string, unknown>): () => voi
           }
           button.disabled = disabled(d) || kind === 'gone'
           button.tabIndex = same(d, tab) && !outside ? 0 : -1
-          button.ariaLabel = (same(d, today) ? `${s.todayWord}, ` : '') + format(d, locale, calendar, { dateStyle: 'full' }) + (/^(on|from|to|mid)/.test(kind) ? `, ${s.selectedWord}` : '')
+          button.ariaLabel = (same(d, today) ? `${s.todayWord}, ` : '') + format(d, locale, calendar, { dateStyle: 'full' }) + (/^(on|from|to$|mid)/.test(kind) ? `, ${s.selectedWord}` : '')
           cell.ariaSelected = String(show && mark(d, mode, chosen) !== 'plain')
           cell.dataset.day = iso(d)
         })

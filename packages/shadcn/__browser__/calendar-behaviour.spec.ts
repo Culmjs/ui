@@ -411,6 +411,17 @@ test('a chosen day says so in its name, and no other day does', { timeout: 60_00
   assert.deepEqual(await chosen(), ['2026-01-20'])
 })
 
+test('today is announced as selected only when it is chosen', { timeout: 60_000 }, async () => {
+  const month = iso(new Date()).slice(0, 7)
+  await mount({ month }, { month })
+  const now = await isoNow()
+  const name = () => page.eval<string>(`document.querySelector('[data-day="${now}"] button').getAttribute('aria-label')`)
+  assert.ok((await name()).startsWith('Today, '))
+  assert.ok(!(await name()).endsWith(', selected'), await name())
+  await press(at(now))
+  assert.ok((await name()).endsWith(', selected'), await name())
+})
+
 test('a preset chooses that many days from today', { timeout: 60_000 }, async () => {
   await mount({ month: '2026-01' }, { month: '2026-01' })
   await page.eval(`document.querySelector('[data-i]').insertAdjacentHTML('beforeend', [0, 1, 2, 3, 4].map((i) => '<button type="button" id="x.pre' + i + '">' + i + '</button>').join('')), true`)
