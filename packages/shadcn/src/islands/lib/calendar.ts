@@ -3,7 +3,7 @@ import { add, addMonths, dayKind, day, digits, format, grid, iso, label, localeO
 
 // true in shadcn-date-picker's build alone (scripts/gen-islands.mts), so shadcn-calendar carries none of its part
 declare const PICKER: boolean
-export type Painted = (picked: string, c: Cal, back: () => void) => void
+export type Painted = (picked: string, c: Cal, back: (typed?: string) => void) => void
 
 /** Returns what takes its listeners back. */
 const colour = (name: string) => `var(--s-c-shadcn-${name})`
@@ -173,7 +173,7 @@ export function calendar(el: HTMLElement, s: Record<string, unknown>): () => voi
     }
     if (posted) posted.value = pickedText(mode, chosen)
     // a date picker (date-picker.ts) writes its button's words here, and is given the way back to the chosen day's month
-    if (typeof PICKER === 'boolean' && PICKER) (s.painted as Painted)(pickedText(mode, chosen), c, () => ((month = monthStart(chosenDay() ?? parseIso(`${s.month}-15`.slice(0, 10)) ?? new Date(), c)), render()))
+    if (typeof PICKER === 'boolean' && PICKER) (s.painted as Painted)(pickedText(mode, chosen), c, (typed) => (typed && (chosen = parsePicked(mode, typed)), (month = monthStart(chosenDay() ?? parseIso(`${s.month}-15`.slice(0, 10)) ?? new Date(), c)), render()))
   }
 
   function choose(p: Picked) {

@@ -11,7 +11,7 @@ const CALENDAR = svg('calendar', '<path d="M8 2v4"/><path d="M16 2v4"/><rect wid
 const EMPTY = 'font-normal data-[empty=true]:text-muted-foreground'
 
 export const datePickerPage: Entry = {
-  note: 'Children of a column, each before a day is chosen: 1 the demo, 2 basic, 3 date of birth, 4 right to left, 5 a range with its days chosen, 6 the presets (New York’s is the demo’s trigger).',
+  note: 'Children of a column, each before a day is chosen: 1 the demo, 2 basic, 3 date of birth, 4 right to left, 5 a range with its days chosen, 6 the presets (New York’s is the demo’s trigger), 7 the time example’s button.',
   from: "shadcn-ui/ui apps/v4/registry ui/button.tsx at c666d3cf934de461faf5ebfb24717cf06ab3bbd5, with the classes of the date picker examples' triggers hand-copied.",
   source: 'button',
   page: (of, head, style) => {
@@ -29,6 +29,7 @@ export const datePickerPage: Entry = {
       .replace(':pr-2', ':pe-2')}
     ${ny ? trigger('w-[300px] justify-start text-left font-normal', `${CALENDAR}Jan 20, 2022 - Feb 09, 2022`) : trigger('w-60 justify-start font-normal', `${CALENDAR}Jan 20, 2026 - Feb 09, 2026`)}
     ${ny ? trigger('w-[240px] justify-start text-left font-normal text-muted-foreground', `${CALENDAR}<span>Pick a date</span>`) : trigger(`w-60 justify-start ${EMPTY}`, `${CALENDAR}<span>Pick a date</span>`, ' data-empty="true"')}
+    ${trigger('w-[185px] justify-between font-normal', `Select date${CHEVRON}`)}
   </div>
 </main>
 `

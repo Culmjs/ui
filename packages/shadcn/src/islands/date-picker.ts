@@ -3,19 +3,20 @@ import { pickerText } from './lib/dates.ts'
 import type { Mount } from './types.ts'
 
 /** The calendar (lib/calendar.ts) in a popover, under a button that says what is chosen. */
-const mount: Mount = (el, settings) => {
+const mount = (el: HTMLElement, settings: Record<string, unknown>, _?: unknown, heard?: (picked: string, choose: (day?: string) => void) => void) => {
   const $ = (part: string) => el.querySelector<HTMLElement>(`[id$=".${part}"]`)!
   const trigger = $('pick')
   const panel = $('panel')
   // the words before a date, the form of a date, whether a chosen day shuts the panel, the words after each day
   const [blank, form, close, ends] = String(settings.pick).split('|')
-  let back: () => void
+  let back: (day?: string) => void
   const painted: Painted = (picked, c, goBack) => {
     back = goBack
     const words = pickerText(picked, c, form, ends)
     // the words only: the button's icon stays
     for (const n of trigger.childNodes) if (n.nodeType === 3) n.textContent = words || blank
     trigger.style.color = words ? 'inherit' : ''
+    heard?.(picked, goBack)
   }
   const off = calendar(el, { ...settings, painted })
   // drawn unseen where only the visitor's clock names the month
@@ -35,4 +36,4 @@ const mount: Mount = (el, settings) => {
   }
   return () => (listening.abort(), off())
 }
-export default mount
+export default mount satisfies Mount

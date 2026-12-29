@@ -183,3 +183,50 @@ test('the presets: the panel opens on the select, a choice picks that day, stays
     await removeSite(own)
   }
 })
+
+test('the looks with a field: typed words choose a day, a day fills the field, and the time field stands beside its button', { timeout: 90_000 }, async () => {
+  // their own page: one more module over the picker's bytes
+  const own = await blocksSite([picker('inp', 'input'), picker('nat', 'natural-language'), picker('tim', 'time')], { css: false, appScripts: 15_000 })
+  try {
+    execFileSync('node', [CULM, 'build'], { cwd: own, stdio: 'pipe' })
+    const served = await serveDir(join(own, 'dist'))
+    try {
+      await page.send('Page.navigate', { url: `http://127.0.0.1:${served.port}/` })
+      await sleep(1500)
+      const value = (id: string) => page.eval<string>(`${q(`${id}.typed`)}.querySelector('input').value`)
+      const note = () => page.eval<string>(`${q('nat.note')}.textContent`)
+      const type = async (id: string, words: string) => {
+        await page.eval(`(()=>{const i=${q(`${id}.typed`)}.querySelector('input');i.focus();i.value=${JSON.stringify(words)};i.dispatchEvent(new Event('input',{bubbles:true}))})()`)
+        await sleep(100)
+      }
+      assert.deepEqual([await value('inp'), await value('nat'), await value('tim'), await note()], ['May 31, 2025', 'In 2 days', '10:30:00', 'Your post will be published on December 17, 2026.'])
+      // the input: typing leaves the words as typed, and the panel opens on the typed month
+      await type('inp', 'March 5, 2027')
+      await page.key('ArrowDown', 'ArrowDown', 40)
+      await sleep(450)
+      let s = await read('inp')
+      assert.deepEqual([await value('inp'), s.open, s.month], ['March 5, 2027', true, 'March 2027'])
+      await press(day('inp', '2027-03-09'))
+      s = await read('inp')
+      assert.deepEqual([await value('inp'), s.open, s.focus], ['March 09, 2027', false, 'trigger'])
+      // natural language: the note follows each keystroke, junk keeps the last date
+      await type('nat', 'next week')
+      assert.equal(await note(), 'Your post will be published on December 22, 2026.')
+      await type('nat', 'next wee')
+      assert.equal(await note(), 'Your post will be published on December 22, 2026.')
+      await press(q('nat.pick'))
+      await press(day('nat', '2026-12-12'))
+      assert.deepEqual([await value('nat'), await note(), await page.eval('document.activeElement.tagName')], ['December 12, 2026', 'Your post will be published on December 12, 2026.', 'INPUT'])
+      // the time look: the button says the day and shuts the panel, the field is the browser's own
+      await press(q('tim.pick'))
+      await press(day('tim', '2026-12-18'))
+      s = await read('tim')
+      assert.deepEqual([s.words, s.open], ['December 18th, 2026', false])
+      assert.equal(await page.eval(`(()=>{const i=${q('tim.typed')}.querySelector('input');return i.type+' '+i.ariaLabel+' '+(i.getBoundingClientRect().left>${q('tim.pick')}.getBoundingClientRect().right)})()`), 'time Time true')
+    } finally {
+      await served.close()
+    }
+  } finally {
+    await removeSite(own)
+  }
+})

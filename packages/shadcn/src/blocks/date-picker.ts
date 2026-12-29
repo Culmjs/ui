@@ -2,7 +2,7 @@
 // The island's settings are the block's whole state, as in shadcn.calendar. Base's examples (date-picker-*.tsx) in nova and rhea; New York's own three are new-york-v4 date-picker-demo, -with-range and -with-presets.
 import type { BlockDef, Node, Setting } from '@culmjs/core'
 import { c, ringOf } from '../palette.ts'
-import { parsePicked, pickedText, pickerText, type Mode } from '../islands/lib/dates.ts'
+import { parseIso, parsePicked, pickedText, pickerText, type Mode } from '../islands/lib/dates.ts'
 import { calendarValues } from '../styles/calendar.ts'
 import { popoverValues } from '../styles/popover.ts'
 import { fieldLayoutValues } from '../styles/field-layout.ts'
@@ -21,7 +21,55 @@ export type DatePickerSettings = CalendarSettings & Partial<{
   muted: boolean
   icon: '' | 'calendar' | 'chevron-down'
   width: number
+  /** The looks with a field of the browser's: shadcn's input, natural-language and time examples. */
+  kind: '' | 'input' | 'natural' | 'time'
+  typed: string
+  note: string
+  timeLabel: string
 }>
+
+/** A field's words over its box, as shadcn's `Field`. */
+const caption = (id: string, words: string): Node => ({ id, kind: 'text', name: 'Label', slot: {}, props: { level: 'span', runs: [{ text: words }] }, style: { base: { margin: 0, size: 14, weight: 500, lineHeight: 1.375 } } }) as Node
+
+/** The nodes over the panel of a look with a field: the field's words drawn, which the module swaps for the browser's own input. */
+function typedOf(style: StyleName, s: DatePickerSettings): Node {
+  const gap = fieldLayoutValues[style].field
+  const button = buttonKit(style).styleOf('ghost')
+  const px = (n: number) => ({ n, unit: 'px' as const })
+  const height = (buttonKit(style).styleOf('outline').base!.height as { n: number }).n
+  // a box as a field: the words, and `edge` px of room at the end
+  const box = (id: string, words: string, edge: number, more: Node[] = []): Node => ({
+    id: `${id}box`,
+    kind: 'box',
+    name: 'Field',
+    slot: {},
+    style: { base: { position: 'relative', height: px(height), padding: [(height - 22) / 2, edge, 0, 10], border: { width: 1, color: c('input') }, radius: style === 'new-york' ? 8 : 10, size: 14, lineHeight: 1.375 } },
+    children: [{ id, kind: 'text', name: 'Words', slot: {}, props: { level: 'span', runs: [{ text: words || '\u00a0' }] }, style: { base: { margin: 0, size: 14 } } } as Node, ...more],
+  }) as Node
+  const column = (id: string, width: number, children: Node[]): Node => ({ id, kind: 'column', name: 'Field', slot: {}, style: { base: { gap, width: px(width) } }, children }) as Node
+  if (s.kind === 'time')
+    return {
+      id: 'typed', kind: 'row', name: 'Fields', slot: {}, style: { base: { gap: 20, align: 'end' }, phone: { direction: 'row' } },
+      children: [column('datecol', s.width!, [caption('cap', s.label!), triggerOf(style, s)]), column('timecol', 115, [caption('timecap', s.timeLabel!), box('timev', s.typed!, 10)])],
+    } as Node
+  const day = parseIso(s.selected)
+  const open: Node = {
+    id: 'pick',
+    kind: 'button',
+    name: 'Trigger',
+    slot: {},
+    props: { label: 'Select date', icon: 'calendar', iconOnly: true, type: 'button', command: 'toggle-popover', opens: 'panel' },
+    style: { ...button, base: { ...button.base, width: px(24), height: px(24), minHeight: px(24), padding: 0, justify: 'center', iconSize: 14, radius: 7 } },
+  } as Node
+  const words = s.typed || (day ? new Date(day).toLocaleDateString('en-US', { day: '2-digit', month: 'long', year: 'numeric' }) : '')
+  return column('typed', s.width!, [
+    caption('cap', s.label!),
+    box('value', words, 40, [{ id: 'open', kind: 'box', name: 'Calendar button', slot: {}, style: { base: { position: 'absolute', inset: { top: px((height - 26) / 2), right: px(7) } } }, children: [open] } as Node]),
+    ...(s.note
+      ? [{ id: 'note', kind: 'text', name: 'Note', slot: {}, props: { level: 'p', runs: [{ text: s.note }, { text: '\u00a0', style: { weight: 500 } }, { text: '.' }] }, style: { base: { margin: 0, padding: [0, 4, 0, 4], size: 14, lineHeight: 1.375, color: c('muted-foreground'), opacity: 0 } } } as Node]
+      : []),
+  ])
+}
 
 /** New York's presets: a select over the month in its own border (`PopoverContent` `p-2`, `space-y-2`). The select is the module's, clear over the drawn face; each choice presses a button nobody sees. */
 function presetsOf(style: StyleName, s: DatePickerSettings): Node {
@@ -58,7 +106,7 @@ function presetsOf(style: StyleName, s: DatePickerSettings): Node {
 /** The panel: the calendar's frame as core's anchored popover, shadcn's `PopoverContent w-auto p-0`. */
 function panelOf(style: StyleName, s: DatePickerSettings): Node {
   const v = popoverValues[style]
-  const at = anchoredPlace('bottom', 'start', 4)
+  const at = anchoredPlace('bottom', s.kind === 'input' || s.kind === 'natural' ? 'end' : 'start', s.kind === 'input' || s.kind === 'natural' ? 10 : 4)
   const rg = ringOf(style === 'rhea' ? 'card-ring-rhea' : 'card-ring')
   const ring = { x: 0, y: 0, blur: 0, spread: 1, color: rg.light }
   const shadow = shadowOf(v.shadow)
@@ -145,8 +193,8 @@ const endsOf = (s: DatePickerSettings) => {
 }
 
 // core takes 32 settings of an island, and the calendar has 30: the module's own stand in `pick` ('|' between), the block's in `own`
-function pack({ placeholder = '', format = '', close, label, ordinals, icon, muted, width, ...s }: DatePickerSettings): Record<string, unknown> {
-  return { ...WORDS, ...s, pick: [placeholder.replaceAll('|', ''), format, close ? 1 : '', endsOf({ ...s, format, ordinals })].join('|'), own: JSON.stringify({ label, ordinals, icon, muted, width }) }
+function pack({ placeholder = '', format = '', close, label, ordinals, icon, muted, width, kind, typed, note, timeLabel, ...s }: DatePickerSettings): Record<string, unknown> {
+  return { ...WORDS, ...s, pick: [placeholder.replaceAll('|', ''), format, close ? 1 : '', endsOf({ ...s, format, ordinals })].join('|'), own: JSON.stringify({ label, ordinals, icon, muted, width, kind, typed, note, timeLabel }) }
 }
 function unpack(packed: CalendarSettings): DatePickerSettings {
   const { pick = '', own = '{}', ...s } = packed as CalendarSettings & { pick?: string; own?: string }
@@ -161,12 +209,13 @@ function childrenOf(style: StyleName, s: DatePickerSettings, date: Node | undefi
     kind: 'island',
     name: 'Picker',
     slot: {},
-    props: { island: s.footer === 'presets' ? 'shadcn-date-presets' : 'shadcn-date-picker', settings: pack(s) },
+    props: { island: s.kind ? 'shadcn-date-input' : s.footer === 'presets' ? 'shadcn-date-presets' : 'shadcn-date-picker', settings: pack(s) },
     style: { base: { width: 'fit', position: 'relative' } },
-    children: [triggerOf(style, s), panelOf(style, s)],
+    children: [s.kind ? typedOf(style, s) : triggerOf(style, s), panelOf(style, s)],
   }
   // ' ' (New York's range, which has none) keeps a hidden node, so the looks have the same ids in every style
-  const label: Node | undefined = s.label ? ({ id: 'label', kind: 'text', name: 'Label', slot: {}, props: { level: 'span', runs: [{ text: s.label }] }, style: { base: { margin: 0, size: 14, weight: 500, lineHeight: 1.375, ...(s.label === ' ' && { hidden: true }) } } } as Node) : undefined
+  // a look with a field has its words inside the island, over the field they name
+  const label: Node | undefined = s.label && !s.kind ? ({ id: 'label', kind: 'text', name: 'Label', slot: {}, props: { level: 'span', runs: [{ text: s.label }] }, style: { base: { margin: 0, size: 14, weight: 500, lineHeight: 1.375, ...(s.label === ' ' && { hidden: true }) } } } as Node) : undefined
   const field = date && { ...date, style: { base: { position: 'absolute' as const, inset: { bottom: { n: 0, unit: 'px' as const }, left: { n: 0, unit: 'px' as const } } } } }
   return [label, field, island].filter(Boolean) as Node[]
 }
@@ -196,6 +245,9 @@ const SETTINGS: Setting[] = [
   field('width', 'Button width in px', 'number'),
   field('presetLabels', 'Preset words, with commas (the presets look)'),
   field('presets', 'Preset days from today, with commas'),
+  field('typed', 'Words in the field at the start (the time and natural-language looks)'),
+  field('note', 'Words before the date under the field (natural language)'),
+  field('timeLabel', 'Label over the time field'),
   field('muted', 'Grey words before a date is chosen', 'switch'),
   select('caption', 'Caption', [['label', 'Month and year'], ['dropdown', 'Dropdowns']]),
   select('calendar', 'Calendar', [['gregory', 'Gregorian'], ['persian', 'Persian']]),
@@ -224,6 +276,9 @@ const looks = (style: StyleName): [string, string, DatePickerSettings][] => {
     ['dob', 'Date of birth', { placeholder: 'Select date', label: 'Date of birth', width: 176, caption: 'dropdown', format: 'numeric', close: true }],
     ['range', 'Range', { placeholder: 'Pick a date', ...(style === 'new-york' ? { label: ' ', width: 300, selected: '2022-01-20/2022-02-09' } : { label: 'Date Picker Range', width: 240, selected: '2026-01-20/2026-02-09' }), mode: 'range', months: '2', format: 'short', icon: 'calendar' }],
     ['presets', 'Presets', { placeholder: 'Pick a date', width: 240, icon: 'calendar', muted: true, footer: 'presets', presets: '0,1,3,7', presetLabels: 'Today, Tomorrow, In 3 days, In a week' }],
+    ['input', 'Input', { label: 'Subscription Date', placeholder: 'June 01, 2025', width: 192, selected: '2025-05-31', kind: 'input', close: true }],
+    ['time', 'Time', { label: 'Date', placeholder: 'Select date', width: 185, icon: 'chevron-down', kind: 'time', typed: '10:30:00', timeLabel: 'Time', close: true }],
+    ['natural-language', 'Natural language', { label: 'Schedule Date', placeholder: 'Tomorrow or next week', width: 320, kind: 'natural', typed: 'In 2 days', note: 'Your post will be published on ', close: true }],
     ['rtl', 'Right to left', { placeholder: 'اختر تاريخًا', width: 212, icon: 'chevron-down', muted: true, locale: 'ar', rtl: 'mirror', cell: calendarValues[style].cell }],
   ]
 }
@@ -235,7 +290,7 @@ export function datePickerKit(style: StyleName): BlockDef {
     name: 'Date Picker',
     category: 'content',
     guide:
-      'A button that opens a month and says the chosen day. Island shadcn-date-picker: list the kit in the site’s plugins. It needs script: its module is 10,276 B, so set limits.appScripts 13200 in culm.json; the presets look has its own module (11,105 B) and needs 14000. In a form, posts=yes sends the date; name it like startDate. close=true shuts the month once a day is chosen. Right to left: rtl=mirror on a left-to-right site, rtl=site on a right-to-left one.',
+      'A button that opens a month and says the chosen day. Island shadcn-date-picker: list the kit in the site’s plugins. It needs script: its module is 10,304 B, so set limits.appScripts 13200 in culm.json; presets has its own module and needs 14000; input, time and natural-language share one (12,087 B) and need 15000. In a form, posts=yes sends the date; name it like startDate. close=true shuts the month once a day is chosen. Right to left: rtl=mirror, or rtl=site on a right-to-left site.',
     looks: looks(style).map(([id, name, settings]) => ({ id, name, tree: datePickerTree(style, settings), optional: ['date'] })),
     settings: SETTINGS,
   }
