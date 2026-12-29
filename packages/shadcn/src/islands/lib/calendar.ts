@@ -1,5 +1,5 @@
 // The behaviour of the calendar the blocks draw (blocks/calendar.ts): it finds the drawn nodes by id and writes their words, classes and `display`. The keyboard is react-day-picker's.
-import { add, addMonths, dayKind, day, format, grid, iso, label, localeOf, mark, monthName, monthStart, parseIso, parsePicked, pick, pickedText, same, shiftMonths, startOfWeek, title, weekNumber, yearName, type Cal, type Mode, type Picked } from './dates.ts'
+import { add, addMonths, dayKind, day, digits, format, grid, iso, label, localeOf, mark, monthName, monthStart, parseIso, parsePicked, pick, pickedText, same, shiftMonths, startOfWeek, title, weekNumber, yearName, type Cal, type Mode, type Picked } from './dates.ts'
 
 /** Returns what takes its listeners back. */
 export function calendar(el: HTMLElement, s: Record<string, unknown>): () => void {
@@ -35,11 +35,16 @@ export function calendar(el: HTMLElement, s: Record<string, unknown>): () => voi
     return d
   }
 
+  // the ring the kit's fields have, on the box drawn around a control of the browser's
+  const ring = (control: HTMLElement, box: HTMLElement) => {
+    control.onfocus = () => control.matches(':focus-visible') && (box.style.boxShadow = '0 0 0 3px color-mix(in oklab, var(--s-c-shadcn-ring) 50%, transparent)')
+    control.onblur = () => (box.style.boxShadow = '')
+  }
   // the dropdowns are the browser's own selects, clear over the drawn words, as shadcn has them
   const selects: HTMLSelectElement[] = []
   if (dropdown)
     for (let i = 0; i < count; i++)
-      for (const [part, name] of [['mm', 'Choose the Month'], ['yy', 'Choose the Year']]) {
+      for (const [part, name] of [['mm', s.monthLabel], ['yy', s.yearLabel]] as [string, string][]) {
         const pill = $(`m${i}${part}`)
         const select = document.createElement('select')
         select.setAttribute('aria-label', name)
@@ -48,8 +53,7 @@ export function calendar(el: HTMLElement, s: Record<string, unknown>): () => voi
           month = addMonths(month, part === 'mm' ? +select.value - monthNumber(addMonths(month, i, c)) : (+select.value - yearNumber(addMonths(month, i, c))) * 12, c)
           render()
         }
-        select.onfocus = () => select.matches(':focus-visible') && (pill.style.boxShadow = '0 0 0 3px color-mix(in oklab, var(--s-c-shadcn-ring) 50%, transparent)')
-        select.onblur = () => (pill.style.boxShadow = '')
+        ring(select, pill)
         pill.append(select)
         selects.push(select)
       }
@@ -88,7 +92,7 @@ export function calendar(el: HTMLElement, s: Record<string, unknown>): () => voi
         const jan = addMonths(start, 1 - monthNumber(start), c)
         options(selects[i * 2], Array.from({ length: 12 }, (_, m) => [m + 1, monthName(addMonths(jan, m, c), c, s.longMonth ? 'long' : 'short')]), monthNumber(start))
         const [a, b] = [yearNumber(min!), yearNumber(max!)]
-        options(selects[i * 2 + 1], Array.from({ length: b - a + 1 }, (_, y) => [a + y, String(a + y)]), yearNumber(start))
+        options(selects[i * 2 + 1], Array.from({ length: b - a + 1 }, (_, y) => [a + y, (a + y).toLocaleString(digits(c), { useGrouping: false })]), yearNumber(start))
       } else $(`m${i}capt`).textContent = text
       // the heads' letters are drawn already; 1 January 2023 was a Sunday
       for (let k = 0; k < 7; k++) $(`m${i}h${k}`).setAttribute('aria-label', format(day(2023, 0, 1 + ((c.weekStart + k) % 7)), locale, calendar, { weekday: 'long' }))
@@ -122,7 +126,7 @@ export function calendar(el: HTMLElement, s: Record<string, unknown>): () => voi
           }
           button.disabled = disabled(d) || kind === 'gone'
           button.tabIndex = same(d, tab) && !outside ? 0 : -1
-          button.setAttribute('aria-label', (same(d, today) ? 'Today, ' : '') + format(d, locale, calendar, { dateStyle: 'full' }) + (kind === 'on' || kind === 'ontoday' || kind === 'from' || kind === 'to' || kind.startsWith('mid') ? ', selected' : ''))
+          button.setAttribute('aria-label', (same(d, today) ? `${s.todayWord}, ` : '') + format(d, locale, calendar, { dateStyle: 'full' }) + (kind === 'on' || kind === 'ontoday' || kind === 'from' || kind === 'to' || kind.startsWith('mid') ? `, ${s.selectedWord}` : ''))
           cell.setAttribute('aria-selected', String(show && mark(d, mode, chosen) !== 'plain'))
           cell.dataset.day = iso(d)
         })
@@ -132,7 +136,7 @@ export function calendar(el: HTMLElement, s: Record<string, unknown>): () => voi
       const b = $<HTMLButtonElement>(part)
       // aria-disabled, not disabled: the button keeps the focus it was pressed with
       b.setAttribute('aria-disabled', String(off))
-      b.style.opacity = off ? '0.5' : ''
+      b.style.opacity = off ? '0.5' : '1'
     }
     nav('m0prev', !!min && iso(add(month, -1)) < iso(min))
     nav(`m${count - 1}next`, !!max && iso(addMonths(month, count, c)) > iso(max))
@@ -171,10 +175,10 @@ export function calendar(el: HTMLElement, s: Record<string, unknown>): () => voi
     // the cell, not the button: the price over a button is pressed too
     const d = parseIso(t.closest<HTMLElement>('td[data-day]')?.dataset.day)
     if (!d || disabled(d)) return
-    active = d
-    if (!visible(d)) month = monthStart(d, c)
+    // a grey day of another month is chosen where it stands: the month does not turn
+    if (visible(d)) active = d
     choose(pick(mode, chosen, d))
-    el.querySelector<HTMLElement>(`[data-day="${iso(d)}"] button[tabindex="0"]`)?.focus()
+    t.closest<HTMLElement>('td[data-day]')!.querySelector('button')!.focus()
   }
 
   const onKey = (e: KeyboardEvent) => {
@@ -206,18 +210,21 @@ export function calendar(el: HTMLElement, s: Record<string, unknown>): () => voi
     if (posted && e.target === posted.form) choose(first)
   }
 
-  if (s.footer === 'time')
-    ['start', 'end'].forEach((end, i) => {
+  // shadcn's time fields have no picker button of the browser's: their own clock stands at the start
+  if (s.footer === 'time') {
+    const sheet = new CSSStyleSheet()
+    sheet.replaceSync('[data-i] [type=time]::-webkit-calendar-picker-indicator{display:none}')
+    document.adoptedStyleSheets.push(sheet)
+    ;['start', 'end'].forEach((end, i) => {
       const drawn = $(`tm${i}v`)
       const input = document.createElement('input')
       Object.assign(input, { type: 'time', step: '1', defaultValue: drawn.textContent!.slice(0, 8), name: posted ? `${posted.name}-${end}` : '' })
       input.setAttribute('aria-label', $(`tl${i}`).textContent!)
       input.style.cssText = 'font:inherit;color:inherit;background:none;border:0;padding:0;outline:none;min-width:0'
-      // the ring the other fields have
-      input.onfocus = () => ($(`tm${i}`).style.boxShadow = '0 0 0 3px color-mix(in oklab, var(--s-c-shadcn-ring) 50%, transparent)')
-      input.onblur = () => ($(`tm${i}`).style.boxShadow = '')
+      ring(input, $(`tm${i}`))
       drawn.replaceWith(input)
     })
+  }
 
   el.addEventListener('click', onClick)
   el.addEventListener('keydown', onKey)

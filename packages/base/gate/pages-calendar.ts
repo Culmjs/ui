@@ -76,7 +76,6 @@ function calendar(of: Of, style: PageStyle, s: Shot): string {
       const at = Math.round((d.getTime() - start.getTime()) / 864e5)
       return fa(at < 0 ? 31 + at + 1 : at >= 31 ? at - 30 : at + 1)
     }
-    const arrow = (at: number, side: string, icon: string) => (i === at ? `<button type="button" data-slot="button" class="${nav}" style="position:absolute;top:0;${s.rtl ? (side === 'left' ? 'right' : 'left') : side}:0">${s.rtl ? (icon === LEFT ? RIGHT : LEFT) : icon}</button>` : '')
     const pill = (words: string) => `<span class="${dropRoot}"><span class="font-medium select-none ${dropLabel}" style="line-height:20px">${words} ${DOWN.replace('class="size-4"', 'class="size-3.5 text-muted-foreground"')}</span></span>`
     const month = s.rtl === 'ar' ? 'يناير' : MONTHS[start.getMonth()]
     const year = String(start.getFullYear())
@@ -111,10 +110,13 @@ function calendar(of: Of, style: PageStyle, s: Shot): string {
       const number = s.numbers ? `<td class="text-[0.8rem] text-muted-foreground select-none"><div class="flex size-(--cell-size) items-center justify-center text-center">${String(w + 1).padStart(2, '0')}</div></td>` : ''
       return `<tr class="mt-2 flex w-full">${number}${cells.join('')}</tr>`
     })
-    return `<div class="flex w-full flex-col gap-4"><div class="flex h-(--cell-size) w-full items-center justify-center px-(--cell-size) relative">${arrow(0, 'left', LEFT)}${caption}${arrow(count - 1, 'right', RIGHT)}</div><table class="w-full border-collapse"><thead>${head}</thead><tbody>${rows.join('')}</tbody></table></div>`
+    return `<div class="flex w-full flex-col gap-4"><div class="flex h-(--cell-size) w-full items-center justify-center px-(--cell-size)">${caption}</div><table class="w-full border-collapse"><thead>${head}</thead><tbody>${rows.join('')}</tbody></table></div>`
   })
+  // live's nav lies over the whole calendar, so on a phone both arrows stand at the first month's caption
+  const arrow = (side: string, icon: string) => `<button type="button" data-slot="button" class="${nav}" style="position:absolute;top:0;${s.rtl ? (side === 'left' ? 'right' : 'left') : side}:0">${s.rtl ? (icon === LEFT ? RIGHT : LEFT) : icon}</button>`
+  const arrows = arrow('left', LEFT) + arrow('right', RIGHT)
   // two months are side by side from 768 up and one over the other below it
-  const body = `<div${s.rtl ? ' dir="rtl"' : ''} class="group/calendar bg-background w-fit ${s.footer ? root.replace(/^p-\S+/, 'p-0') : root}${s.cell ? ` ${s.cell}` : ''}${s.frame === 'border' ? (ny ? ' rounded-md border shadow-sm' : ' rounded-lg border') : ' bg-transparent'}"><div class="relative flex flex-col gap-4 md:flex-row">${months.join('')}</div></div>`
+  const body = `<div${s.rtl ? ' dir="rtl"' : ''} class="group/calendar bg-background w-fit ${s.footer ? root.replace(/^p-\S+/, 'p-0') : root}${s.cell ? ` ${s.cell}` : ''}${s.frame === 'border' ? (ny ? ' rounded-md border shadow-sm' : ' rounded-lg border') : ' bg-transparent'}"><div class="relative flex flex-col gap-4 md:flex-row">${arrows}${months.join('')}</div></div>`
   if (s.frame === 'border') return body
   const card = of('card')
   if (!s.footer) return `<div class="${card.merge(card.slot('card'), 'w-fit p-0')}">${body}</div>`

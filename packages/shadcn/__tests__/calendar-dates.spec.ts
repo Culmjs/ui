@@ -30,7 +30,9 @@ test('the Persian calendar starts its month and week where Intl says', () => {
 test('a range grows from its first day, moves an end, and the only day pressed again clears it', () => {
   let p: Picked = { dates: [] }
   const press = (s: string) => pickedText('range', (p = pick('range', p, d(s))))
-  assert.equal(press('2026-01-12'), '2026-01-12')
+  assert.equal(press('2026-01-12'), '2026-01-12/2026-01-12')
+  assert.equal(press('2026-01-12'), '')
+  assert.equal(press('2026-01-12'), '2026-01-12/2026-01-12')
   assert.equal(press('2026-01-20'), '2026-01-12/2026-01-20')
   assert.equal(press('2026-01-15'), '2026-01-12/2026-01-15')
   assert.equal(press('2026-01-02'), '2026-01-02/2026-01-15')

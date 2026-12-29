@@ -22,8 +22,8 @@ const SHOTS: [string, 'border' | 'card', CalendarPicture][] = [
 // the looks drawn through the block (mirroring, footers), after the shots above
 // The number is the px over that a cell may be: glyph anti-aliasing only (looked at 2026-12-28). A flipped table (rtl) rasterises a few digits half a pixel off; `flex` shares and a text span against shadcn's padded control put a word on another subpixel.
 const BLOCKS: [string, CalendarSettings, number?][] = [
-  ['right to left', { month: '2026-01', selected: '2026-01-12', caption: 'dropdown', locale: 'ar-SA', rtl: true, cell: 36 }, 200],
-  ['Persian', { month: '2025-06', selected: '2025-06-12', calendar: 'persian', rtl: true, cell: 32 }, 200],
+  ['right to left', { month: '2026-01', selected: '2026-01-12', caption: 'dropdown', locale: 'ar-SA', rtl: 'mirror', cell: 36 }, 200],
+  ['Persian', { month: '2025-06', selected: '2025-06-12', calendar: 'persian', rtl: 'mirror', cell: 32 }, 200],
   ['preset buttons', { month: '2026-02', selected: '2026-02-12', fixedWeeks: true, cell: 38, footer: 'presets', frame: 'card' }, 80],
   ['time fields', { month: '2026-01', selected: '2026-01-12', footer: 'time', frame: 'card' }, 60],
 ]

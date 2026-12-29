@@ -52,7 +52,7 @@ async function mount(o: CalendarPicture, settings: Record<string, unknown>) {
     const form = document.createElement('form'); el.before(form); form.append(el)
     // the block's date field, where the calendar has a name
     if (${'name' in settings}) el.insertAdjacentHTML('afterend', '<label><input type="date" name="d"></label>')
-    window.off = M.default(el, ${JSON.stringify(settings)})
+    window.off = M.default(el, ${JSON.stringify({ monthLabel: 'Choose the Month', yearLabel: 'Choose the Year', todayWord: 'Today', selectedWord: 'selected', ...settings })})
     return true })()`)
 }
 const at = (day: string) => `[data-day="${day}"]:has(button:not([disabled])) button`
@@ -121,7 +121,7 @@ test('one day: a press chooses it, moves the fill, posts it, and a second press 
   assert.equal(s.stops, 1)
 })
 
-test('previous and next turn the month; an outside day turns to it; a reset puts the first day back', { timeout: 60_000 }, async () => {
+test('previous and next turn the month; an outside day is chosen where it stands; a reset puts the first day back', { timeout: 60_000 }, async () => {
   await mount({ month: '2026-01' }, { mode: 'single', selected: '2026-01-12', name: 'date' })
   await press('[id$=".m0next"]')
   assert.deepEqual([(await state()).title, (await state()).weeks], ['February 2026', 4])
@@ -132,7 +132,7 @@ test('previous and next turn the month; an outside day turns to it; a reset puts
   assert.equal((await state()).title, 'April 2026')
   await press(at('2026-05-01'))
   let s = await state()
-  assert.deepEqual([s.title, s.value], ['May 2026', '2026-05-01'])
+  assert.deepEqual([s.title, s.value, s.focus], ['April 2026', '2026-05-01', '2026-05-01'])
   await page.eval('document.querySelector("form").reset()')
   s = await state()
   assert.equal(s.value, '2026-01-12')
@@ -181,7 +181,7 @@ test('dropdowns: the selects turn month and year, and the year they end at stops
 })
 
 test('right to left: the left arrow is the next day', { timeout: 60_000 }, async () => {
-  await mount({ month: '2026-01', locale: 'ar-SA', rtl: true }, { locale: 'ar-SA', rtl: 'true', month: '2026-01' })
+  await mount({ month: '2026-01', locale: 'ar-SA', rtl: 'mirror' }, { locale: 'ar-SA', rtl: 'mirror', month: '2026-01' })
   await press(at('2026-01-14'))
   await LEFT()
   assert.equal((await state()).focus, '2026-01-15')
@@ -216,7 +216,7 @@ test('keyboard and screen reader: hidden days and swatches take no focus and are
     assert.equal(focusable, 0)
   }
   await check('as mounted')
-  await press('[id$=".m0next"]')
+  await press('[id$=".m1next"]')
   await press('[id$=".m0prev"]')
   await check('after turning the month and back')
 })
@@ -283,7 +283,7 @@ for (const style of ['new-york', 'nova', 'rhea'] as const)
 
 // right to left is in the tree: the first day stands at the right without script, and is still read first
 test('right to left: drawn mirrored, read in order, the same before and after the module runs', { timeout: 60_000 }, async () => {
-  await mount({ month: '2025-06', calendar: 'persian', rtl: true }, { calendar: 'persian', month: '2025-06', rtl: true })
+  await mount({ month: '2025-06', calendar: 'persian', rtl: 'mirror' }, { calendar: 'persian', month: '2025-06', rtl: 'mirror' })
   const xs = await page.eval<number[]>(`[...document.querySelectorAll('[id$=".m0w0c0"], [id$=".m0w0c6"], [id$=".m0h0"], [id$=".m0h6"]')].map((e) => e.getBoundingClientRect().x)`)
   assert.ok(xs[0] > xs[1] && xs[2] > xs[3], xs.join())
   const tree = ((await page.send('Accessibility.getFullAXTree')) as { nodes: { ignored: boolean; role?: { value: string }; name?: { value: string } }[] }).nodes.filter((n) => !n.ignored)

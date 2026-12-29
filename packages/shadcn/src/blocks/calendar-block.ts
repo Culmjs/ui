@@ -25,26 +25,49 @@ export type CalendarSettings = Partial<{
   calendar: 'gregory' | 'persian'
   locale: string
   weekStart: '' | '0' | '1' | '6'
-  rtl: boolean
+  rtl: 'mirror' | 'site'
+  min: string
+  max: string
+  presets: string
+  presetLabels: string
+  startLabel: string
+  endLabel: string
+  prevLabel: string
+  nextLabel: string
+  monthLabel: string
+  yearLabel: string
+  todayWord: string
+  selectedWord: string
   price: string
   weekendPrice: string
   cell: number
 }>
 
-const PRESETS = ['Today', 'Tomorrow', 'In 3 days', 'In a week', 'In 2 weeks']
+// every word the block and its module write: a blank setting takes these, so the module has none of its own
+const WORDS = {
+  presetLabels: 'Today, Tomorrow, In 3 days, In a week, In 2 weeks',
+  startLabel: 'Start Time',
+  endLabel: 'End Time',
+  prevLabel: 'Go to the Previous Month',
+  nextLabel: 'Go to the Next Month',
+  monthLabel: 'Choose the Month',
+  yearLabel: 'Choose the Year',
+  todayWord: 'Today',
+  selectedWord: 'selected',
+}
 const text = (id: string, words: string, base: Record<string, unknown>): Node => ({ id, kind: 'text', name: 'Label', slot: {}, props: { level: 'span', runs: [{ text: words }] }, style: { base: { margin: 0, ...base } } }) as Node
 
 /** `Card size="sm"`'s spacing (new-york's card has no size: its 24). */
 const SPACE: Record<StyleName, number> = { 'new-york': 24, nova: 12, rhea: 16 }
 
 // CardFooter `border-t`: nova's is a band with its own fill (the time example's `bg-card` takes it off), the others pad the top only and the card keeps its bottom
-function footerOf(style: StyleName, kind: 'presets' | 'time', width: number): Node {
+function footerOf(style: StyleName, kind: 'presets' | 'time', width: number, words: typeof WORDS): Node {
   const p = SPACE[style]
   const base = { gap: 8, width: { n: width, unit: 'px' }, borderTop: { width: 1, color: c('border') }, padding: style === 'nova' ? p : ([p, p, 0, p] as [number, number, number, number]), ...(style === 'nova' && kind === 'presets' && { bg: c('muted-50') }) }
   if (kind === 'presets') {
     const button = buttonKit(style).styleOf('outline', 'sm')
     // shadcn's `flex-wrap` with `flex-1` as the card breaks it: three buttons and two, each row filled
-    const presets = PRESETS.map((label, i): Node => ({ id: `pre${i}`, kind: 'button', name: label, slot: {}, props: { label, type: 'button' }, style: { ...button, base: { ...button.base, width: 'fill', minWidth: 'fit' } } }))
+    const presets = words.presetLabels.split(',').map((l) => l.trim()).map((label, i): Node => ({ id: `pre${i}`, kind: 'button', name: label, slot: {}, props: { label, type: 'button' }, style: { ...button, base: { ...button.base, width: 'fill', minWidth: 'fit' } } }))
     const line = (id: string, children: Node[]): Node => ({ id, kind: 'row', name: 'Presets', slot: {}, style: { base: { gap: 8 }, phone: { direction: 'row' } }, children })
     return { id: 'foot', kind: 'column', name: 'Presets', slot: {}, style: { base }, children: [line('foot1', presets.slice(0, 3)), line('foot2', presets.slice(3))] } as Node
   }
@@ -68,7 +91,7 @@ function footerOf(style: StyleName, kind: 'presets' | 'time', width: number): No
       },
     ],
   })
-  return { id: 'foot', kind: 'column', name: 'Times', slot: {}, style: { base: { ...base, gap: fieldLayoutValues[style].group } }, children: [field(0, 'Start Time', '10:30:00 AM'), field(1, 'End Time', '12:30:00 PM')] } as Node
+  return { id: 'foot', kind: 'column', name: 'Times', slot: {}, style: { base: { ...base, gap: fieldLayoutValues[style].group } }, children: [field(0, words.startLabel, '10:30:00 AM'), field(1, words.endLabel, '12:30:00 PM')] } as Node
 }
 
 /** The month the settings name (itself, else the first chosen day's); none: the visitor's own, which only the module knows. */
@@ -98,23 +121,25 @@ function pictureOf(style: StyleName, s: CalendarSettings): CalendarPicture {
     locale: s.locale || undefined,
     weekStart: s.weekStart ? Number(s.weekStart) : undefined,
     rtl: s.rtl,
+    min: s.min,
+    max: s.max,
+    words: { ...WORDS, ...s },
     // a Nova or Rhea Card sets text-sm, which the weekday heads inherit
     weekdayLine: s.frame === 'card' && style !== 'new-york' ? 20 / 14 : undefined,
   }
 }
 
 export const frameOf = (style: StyleName, s: CalendarSettings): Node => {
-  const picture = calendarPicture(style, pictureOf(style, s))
   const footer = s.footer && s.footer !== 'none' ? s.footer : undefined
-  if (!footer) return { ...calendarFrame(style, s.frame ?? 'border', [picture]), id: 'frame' }
-  // a footer sits in a card: CardContent pads the calendar, which has no padding of its own
+  // a footer sits in a card: CardContent pads the calendar's sides, which has no padding of its own. The presets card is `max-w-[300px]`, and its buttons fill that
   const p = SPACE[style]
   const inner = (s.cell ?? calendarValues[style].cell) * (s.weekNumbers ? 8 : 7)
-  // the presets card is `max-w-[300px]`, and its buttons fill that
   const width = footer === 'presets' && style !== 'new-york' ? 300 : inner + p * 2
-  // CardContent's padding goes on the picture itself: a box around it would nest a form's calendar past core's 12 levels
-  picture.style!.base = { ...picture.style!.base, padding: [0, p, 0, p], width: { n: width, unit: 'px' } }
-  const frame = calendarFrame(style, s.frame ?? 'border', [picture, footerOf(style, footer, width)])
+  const picture = calendarPicture(style, { ...pictureOf(style, s), ...(footer && { pad: { top: 0, left: p, right: width - p - inner } }) })
+  if (!footer) return { ...calendarFrame(style, s.frame ?? 'border', [picture]), id: 'frame' }
+  // CardContent's padding is the picture's own: a box around it would nest a form's calendar past core's 12 levels
+  picture.style!.base = { ...picture.style!.base, width: { n: width, unit: 'px' } }
+  const frame = calendarFrame(style, s.frame ?? 'border', [picture, footerOf(style, footer, width, { ...WORDS, ...s })])
   frame.style!.base = { ...frame.style!.base, padding: [p, 0, style === 'nova' ? 0 : p, 0], gap: p }
   return { ...frame, id: 'frame' }
 }
@@ -123,7 +148,7 @@ export const frameOf = (style: StyleName, s: CalendarSettings): Node => {
 function childrenOf(style: StyleName, s: CalendarSettings, date: Node | undefined): Node[] {
   const frame = frameOf(style, s)
   if (!monthOf(s)) frame.style!.base = { ...frame.style!.base, opacity: 0 }
-  const island: Node = { id: 'isl', kind: 'island', name: 'Month', slot: {}, props: { island: 'shadcn-calendar', settings: s }, style: { base: { width: 'fit', position: 'relative' } }, children: [frame] }
+  const island: Node = { id: 'isl', kind: 'island', name: 'Month', slot: {}, props: { island: 'shadcn-calendar', settings: { ...WORDS, ...s } }, style: { base: { width: 'fit', position: 'relative' } }, children: [frame] }
   if (!date) return [island]
   return monthOf(s) ? [date, island] : [island, date]
 }
@@ -133,7 +158,7 @@ export const calendarIsland = (style: StyleName, settings: CalendarSettings): No
   id: 'root', kind: 'column', name: 'Calendar', slot: {}, style: { base: { width: 'fit', position: 'relative', gap: 0 } }, children: childrenOf(style, settings, dateField(settings)),
 })
 
-const YES = ['weekNumbers', 'fixedWeeks', 'rtl', 'longMonth']
+const YES = ['weekNumbers', 'fixedWeeks', 'longMonth']
 const isField = (n: Node) => n.kind === 'field'
 const settingsOf = (root: Node) => root.children!.find((n) => n.kind === 'island')!.props!.settings as CalendarSettings
 const fnOf = (style: StyleName, key: keyof CalendarSettings): SettingFn => ({
@@ -177,7 +202,19 @@ const SETTINGS: Setting[] = [
   select('calendar', 'Calendar', [['gregory', 'Gregorian'], ['persian', 'Persian']]),
   field('locale', 'Language (en-US, ar-SA, fa-IR)'),
   select('weekStart', 'Week starts', [['', 'By calendar'], ['0', 'Sunday'], ['1', 'Monday'], ['6', 'Saturday']]),
-  field('rtl', 'Right to left', 'switch'),
+  select('rtl', 'Right to left', [['', 'No'], ['mirror', 'Yes, on a left-to-right site'], ['site', 'The site is right to left']]),
+  field('min', 'First day that can be chosen (2026-01-12)'),
+  field('max', 'Last day that can be chosen'),
+  field('presets', 'Preset buttons: days from today (0,1,3,7,14)'),
+  field('presetLabels', 'Preset buttons: their words, with commas'),
+  field('startLabel', 'Start time label'),
+  field('endLabel', 'End time label'),
+  field('prevLabel', 'Previous month button, spoken'),
+  field('nextLabel', 'Next month button, spoken'),
+  field('monthLabel', 'Month dropdown, spoken'),
+  field('yearLabel', 'Year dropdown, spoken'),
+  field('todayWord', 'Spoken before today'),
+  field('selectedWord', 'Spoken after a chosen day'),
   field('price', 'Price under each day'),
   field('weekendPrice', 'Weekend price'),
 ]
@@ -196,8 +233,8 @@ const LOOKS: [string, string, CalendarSettings][] = [
   ['week-numbers', 'Week numbers', { month: '2026-01', selected: '2026-01-12', weekNumbers: true, frame: 'card' }],
   ['presets', 'Presets', { month: '2026-02', selected: '2026-02-12', fixedWeeks: true, cell: 38, footer: 'presets', frame: 'card' }],
   ['time', 'Date and time', { month: '2026-01', selected: '2026-01-12', footer: 'time', frame: 'card' }],
-  ['rtl', 'Right to left', { month: '2026-01', selected: '2026-01-12', caption: 'dropdown', locale: 'ar-SA', rtl: true, cell: 36 }],
-  ['hijri', 'Persian', { month: '2025-06', selected: '2025-06-12', calendar: 'persian', rtl: true, cell: 32 }],
+  ['rtl', 'Right to left', { month: '2026-01', selected: '2026-01-12', caption: 'dropdown', locale: 'ar-SA', rtl: 'mirror', cell: 36 }],
+  ['hijri', 'Persian', { month: '2025-06', selected: '2025-06-12', calendar: 'persian', rtl: 'mirror', cell: 32 }],
 ]
 
 export function calendarKit(style: StyleName): BlockDef {
@@ -207,7 +244,7 @@ export function calendarKit(style: StyleName): BlockDef {
     name: 'Calendar',
     category: 'content',
     guide:
-      'A month to choose a date in: one day, several or a range. Island shadcn-calendar: list the kit in the site’s plugins. Without script it cannot change. A blank month opens on the current one. In a form, set posts=yes to send the date (a range from/to). About 9–11 KB of css (a second calendar adds next to none). Its script is 8,937 of a page’s 12,073 B: another scripted component needs a raised limits.appScripts.',
+      'A month to choose a date in: one day, several or a range. Island shadcn-calendar: list the kit in the site’s plugins. Without script it cannot change. A blank month opens on the current one. In a form, set posts=yes to send the date (a range from/to). Right to left: rtl=mirror on a left-to-right site, rtl=site on a right-to-left one. About 9–11 KB of css (a second calendar adds next to none). Its script is 8,937 of a page’s 12,073 B: another scripted component needs a raised limits.appScripts.',
     looks: LOOKS.map(([id, name, settings]) => ({ id, name, tree: calendarIsland(style, settings), optional: ['date'] })),
     settings: SETTINGS,
   }

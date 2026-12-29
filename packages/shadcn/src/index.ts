@@ -238,6 +238,8 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       ...allowParts('overlap', 'shadcn.calendar', ...Array.from({ length: 35 }, (_, i) => i).slice(1, 32).flatMap((i) => [`m0w${Math.floor(i / 7)}d${i % 7}`, `m0w${Math.floor(i / 7)}p${i % 7}`])),
       // the date field a form posts lies behind the month on purpose (core refuses a hidden one)
       ...allowParts('overlap', 'shadcn.calendar', 'date', 'isl'),
+      // the month buttons lie over the ends of the heading, as shadcn's nav does
+      ...allowParts('overlap', 'shadcn.calendar', 'm0prevb', 'm0nextb', 'm1nextb', 'm0nav'),
       // custom days keep 48 px cells on a phone, 4 px past a 390 px screen's column (gap calendar-phone-cells)
       { rule: 'overflow', block: 'shadcn.calendar', part: 'frame' },
       // no entry for the badge's link (22 px), the marker's link (20 px) and the breadcrumb's links (20 px): shadcn's own sizes, under the 24 px floor (FLOOR.tapSide) an allow cannot lower, so culm check reports them (gap tap-floor)

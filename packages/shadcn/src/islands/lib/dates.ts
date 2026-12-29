@@ -62,7 +62,7 @@ export function grid(start: Date, c: Cal): { weeks: Date[][]; used: number } {
 // react-day-picker writes two letters in English, the Arabic name without its article, and in Persian one letter, with a digit before it (Saturday first here)
 const PERSIAN = ['ش', '۱ش', '۲ش', '۳ش', '۴ش', '۵ش', 'ج']
 /** Arabic words with Latin digits, as react-day-picker writes them. */
-const digits = (c: Cal) => (c.locale.startsWith('ar') ? `${c.locale}-u-nu-latn` : c.locale)
+export const digits = (c: Cal) => (c.locale.startsWith('ar') ? `${c.locale}-u-nu-latn` : c.locale)
 /** The seven column heads, from the week's first day. */
 export function heads(c: Cal): { short: string; long: string }[] {
   return Array.from({ length: 7 }, (_, i) => {
@@ -88,7 +88,8 @@ export function pick(mode: Mode, p: Picked, d: Date): Picked {
   if (mode === 'single') return { dates: same(p.dates[0], d) ? [] : [d] }
   if (mode === 'multiple') return { dates: p.dates.some((x) => same(x, d)) ? p.dates.filter((x) => !same(x, d)) : [...p.dates, d].sort((a, b) => +a - +b) }
   const { from, to } = p
-  if (!from) return { dates: [], from: d }
+  // the first press is a range of one day, as shadcn's: pressed again it clears
+  if (!from) return { dates: [], from: d, to: d }
   if (!to) return d < from ? { dates: [], from: d, to: from } : { dates: [], from, to: d }
   if (same(d, from) && same(d, to)) return { dates: [] }
   if (same(d, from) || same(d, to)) return { dates: [], from: d, to: d }
