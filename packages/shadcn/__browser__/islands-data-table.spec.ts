@@ -364,6 +364,24 @@ for (const dir of ['ltr', 'rtl'] as const)
         await page.click(x, y)
         await page.eval(SETTLE)
       }
+      // a low window, the last row's button at its bottom edge: no room under it, so the menu opens over it and is all on the screen (the second table needs the page scrolled)
+      await page.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 500, deviceScaleFactor: 1, mobile: false })
+      let scrolled = 0
+      for (const t of ['ldefault', 'lrtl']) {
+        const [x, y] = await page.eval<number[]>(`(()=>{const e=${q(`${t}.more5`)};e.scrollIntoView({block:'end'});const r=e.getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]})()`)
+        scrolled = await page.eval<number>('scrollY')
+        await page.click(x, y)
+        await page.eval(SETTLE)
+        await retryUntil(async () => {
+          const [open, top, bottom, high] = await page.eval<number[]>(`(()=>{const m=${q(`${t}.rowmenu`)},r=m.getBoundingClientRect();return[m.matches(':popover-open')?1:0,r.top,r.bottom,innerHeight]})()`)
+          assert.ok(open && top >= 0 && bottom <= high, `${t}: open ${open}, menu ${top} to ${bottom} in ${high}`)
+        }, Date.now() + 5_000, 50)
+        await page.key('Escape', 'Escape', 27)
+        await page.eval(SETTLE)
+      }
+      assert.ok(scrolled > 0, 'the page was scrolled')
+      await page.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false })
+      await page.eval('scrollTo(0, 0)')
       for (const t of ['ldefault', 'lrtl']) {
         await click(`${t}.box1`)
         assert.match(await page.eval<string>(`${q(`${t}.count`)}.textContent`), /^\D*[1١]/, `${t}: one row counted`)

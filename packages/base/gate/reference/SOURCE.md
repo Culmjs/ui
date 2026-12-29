@@ -1467,6 +1467,18 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | overlap | shadcn.chart-line-dots | plotgr | allowed | 252 x 125 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-line-dots | plotov | allowed | 252 x 125 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-line-dots | plotpl | allowed | 252 x 125 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-line-dots | hx0 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
+| overlap | shadcn.chart-line-dots | plotd0 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
+| overlap | shadcn.chart-line-dots | hx1 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
+| overlap | shadcn.chart-line-dots | plotd1 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
+| overlap | shadcn.chart-line-dots | hx2 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
+| overlap | shadcn.chart-line-dots | plotd2 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
+| overlap | shadcn.chart-line-dots | hx3 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
+| overlap | shadcn.chart-line-dots | plotd3 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
+| overlap | shadcn.chart-line-dots | hx4 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
+| overlap | shadcn.chart-line-dots | plotd4 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
+| overlap | shadcn.chart-line-dots | hx5 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
+| overlap | shadcn.chart-line-dots | plotd5 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
 | overflow | shadcn.chart-line-dots-colors | hrw | allowed | 29 px past the chart |
 | overflow | shadcn.chart-line-dots-colors | plote0 | allowed | 6 px past the chart |
 | overflow | shadcn.chart-line-dots-colors | plote1 | allowed | 6 px past the chart |
@@ -1476,6 +1488,16 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | overlap | shadcn.chart-line-dots-colors | plotgr | allowed | 228 x 131 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-line-dots-colors | plotov | allowed | 228 x 131 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-line-dots-colors | plotpl | allowed | 228 x 131 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-line-dots-colors | hx0 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
+| overlap | shadcn.chart-line-dots-colors | plotd0 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
+| overlap | shadcn.chart-line-dots-colors | hx1 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
+| overlap | shadcn.chart-line-dots-colors | plotd1 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
+| overlap | shadcn.chart-line-dots-colors | hx2 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
+| overlap | shadcn.chart-line-dots-colors | plotd2 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
+| overlap | shadcn.chart-line-dots-colors | hx3 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
+| overlap | shadcn.chart-line-dots-colors | plotd3 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
+| overlap | shadcn.chart-line-dots-colors | hx4 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
+| overlap | shadcn.chart-line-dots-colors | plotd4 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
 | contrast | shadcn.chart-line-label | plott0 | allowed | 3.1:1 (dark) |
 | contrast | shadcn.chart-line-label | plott1 | allowed | 3.1:1 (dark) |
 | contrast | shadcn.chart-line-label | plott2 | allowed | 3.1:1 (dark) |
@@ -1502,6 +1524,18 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | overlap | shadcn.chart-line-label | plotgr | allowed | 252 x 105 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-line-label | plotov | allowed | 252 x 105 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-line-label | plotpl | allowed | 252 x 105 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-line-label | hx0 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
+| overlap | shadcn.chart-line-label | plotd0 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
+| overlap | shadcn.chart-line-label | hx1 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
+| overlap | shadcn.chart-line-label | plotd1 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
+| overlap | shadcn.chart-line-label | hx2 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
+| overlap | shadcn.chart-line-label | plotd2 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
+| overlap | shadcn.chart-line-label | hx3 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
+| overlap | shadcn.chart-line-label | plotd3 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
+| overlap | shadcn.chart-line-label | hx4 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
+| overlap | shadcn.chart-line-label | plotd4 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
+| overlap | shadcn.chart-line-label | hx5 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
+| overlap | shadcn.chart-line-label | plotd5 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
 | overlap | shadcn.chart-line-label | plotvl | allowed | 252 x 105 px covered (layers drawn in one box on purpose) |
 | overflow | shadcn.chart-line-label-custom | hrw | allowed | 29 px past the chart |
 | overflow | shadcn.chart-line-label-custom | plote0 | allowed | 4 px past the chart |
@@ -1514,6 +1548,16 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | overlap | shadcn.chart-line-label-custom | plotgr | allowed | 228 x 131 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-line-label-custom | plotov | allowed | 228 x 131 px covered (layers drawn in one box on purpose) |
 | overlap | shadcn.chart-line-label-custom | plotpl | allowed | 228 x 131 px covered (layers drawn in one box on purpose) |
+| overlap | shadcn.chart-line-label-custom | hx0 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
+| overlap | shadcn.chart-line-label-custom | plotd0 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
+| overlap | shadcn.chart-line-label-custom | hx1 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
+| overlap | shadcn.chart-line-label-custom | plotd1 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
+| overlap | shadcn.chart-line-label-custom | hx2 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
+| overlap | shadcn.chart-line-label-custom | plotd2 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
+| overlap | shadcn.chart-line-label-custom | hx3 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
+| overlap | shadcn.chart-line-label-custom | plotd3 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
+| overlap | shadcn.chart-line-label-custom | hx4 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
+| overlap | shadcn.chart-line-label-custom | plotd4 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
 | overlap | shadcn.chart-line-label-custom | plotvl | allowed | 228 x 131 px covered (layers drawn in one box on purpose) |
 | contrast | shadcn.chart-line-linear | plott0 | allowed | 3.1:1 (dark) |
 | contrast | shadcn.chart-line-linear | plott1 | allowed | 3.1:1 (dark) |
@@ -1897,6 +1941,18 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | overlap | shadcn.chart-line-dots-custom | plotgr | allowed | drawn over each other by design |
 | overlap | shadcn.chart-line-dots-custom | plotov | allowed | drawn over each other by design |
 | overlap | shadcn.chart-line-dots-custom | plotpl | allowed | drawn over each other by design |
+| overlap | shadcn.chart-line-dots-custom | hx0 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
+| overlap | shadcn.chart-line-dots-custom | plotd0 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
+| overlap | shadcn.chart-line-dots-custom | hx1 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
+| overlap | shadcn.chart-line-dots-custom | plotd1 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
+| overlap | shadcn.chart-line-dots-custom | hx2 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
+| overlap | shadcn.chart-line-dots-custom | plotd2 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
+| overlap | shadcn.chart-line-dots-custom | hx3 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
+| overlap | shadcn.chart-line-dots-custom | plotd3 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
+| overlap | shadcn.chart-line-dots-custom | hx4 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
+| overlap | shadcn.chart-line-dots-custom | plotd4 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
+| overlap | shadcn.chart-line-dots-custom | hx5 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
+| overlap | shadcn.chart-line-dots-custom | plotd5 | allowed | 8 x 8 px: the hit box lies over the dot on purpose |
 | overlap | shadcn.chart-pie-donut-active | ring | allowed | drawn over each other by design |
 | overlap | shadcn.chart-pie-donut-active | w0uc | allowed | drawn over each other by design |
 | overlap | shadcn.chart-pie-donut-active | w1lc | allowed | drawn over each other by design |
