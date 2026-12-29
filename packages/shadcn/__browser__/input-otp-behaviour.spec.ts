@@ -180,6 +180,13 @@ for (const style of STYLES) {
     }, { label: 'Code', layout: '4+4', invalid: true as never })
   })
 
+  test(`${style}: the form look's links are muted and underlined, not the site's link colour`, { timeout: 120_000 }, async () => {
+    await mounted(style, 'form', async (page) => {
+      const [links, around] = await page.eval<[string[][], string]>(`[[...document.querySelectorAll('form p a')].map((a) => { const s = getComputedStyle(a); return [s.color, s.textDecorationLine] }), getComputedStyle(document.querySelector('form p a:last-of-type').parentElement).color]`)
+      assert.deepEqual(links, [[around, 'underline'], [around, 'underline']])
+    })
+  })
+
   test(`${style}: a form's reset empties the slots`, { timeout: 120_000 }, async () => {
     await mounted(style, 'controlled', async (page) => {
       await slotAt(page, 1)

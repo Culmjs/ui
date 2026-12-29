@@ -170,7 +170,8 @@ export function inputOtpKit(style: StyleName): BlockDef {
     const sides: [number, number, number, number] = [0, card.pad, 0, card.pad]
     const shell = cardKit(style).looks[0].tree.style as { base: Record<string, unknown>; dark?: unknown }
     const muted = { margin: 0, size: 14, lineHeight: 20 / 14, color: c('muted-foreground') }
-    const linked = (words: string) => ({ text: words, link: { page: '/' } })
+    // as shadcn's FieldDescription link: muted and underlined, so the site's link colour stays out; no hover on a run (gap run-link-hover)
+    const linked = (words: string) => ({ text: words, link: { page: '/' }, style: { underline: true, underlineOffset: 4, color: c('muted-foreground') } })
     description.props = { level: 'p', runs: [linked('I no longer have access to this email address.')] } as never
     Object.assign((description.style as { base: object }).base, { color: c('muted-foreground') })
     const resend: Node = {
