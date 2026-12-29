@@ -2,7 +2,7 @@
 const norm = (s: string) => s.toLocaleLowerCase().replace(/\s+/g, ' ').trim()
 
 // Base UI compares with a collator that ignores accents and punctuation: "nuxt js" finds Nuxt.js, "zur" Zürich
-const plain = (s: string) => s.normalize('NFD').replace(/[\p{M}\p{P}\s]/gu, '').toLocaleLowerCase()
+export const plain = (s: string) => s.normalize('NFD').replace(/[\p{M}\p{P}\s]/gu, '').toLocaleLowerCase()
 
 export const contains = (text: string, query: string) => plain(text).includes(plain(query))
 

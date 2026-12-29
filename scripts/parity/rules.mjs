@@ -284,7 +284,7 @@ export const PREVIEWS = {
   'command-shortcuts': have('shadcn.command', 'shortcuts', 'none', 'shadcn.command is an island: without the script the list is whole and cannot be searched'),
   'command-groups': have('shadcn.command', 'groups', 'none', 'shadcn.command is an island: without the script the list is whole and cannot be searched'),
   'command-scrollable': have('shadcn.command', 'scrollable', 'none', 'shadcn.command is an island: without the script the list is whole and cannot be searched'),
-  'command-rtl': partial('shadcn.command', 'right-to-left Arabic demo: the words are item text a site writes; the kit has no look that holds them and it was not measured'),
+  'command-rtl': have('shadcn.command', 'rtl', 'none', 'for a left-to-right page; a right-to-left site uses look default (gap command-rtl-twice); not measured against shadcn'),
   // collapsible
   'collapsible-demo': partial('shadcn.collapsible', 'the kit draws the old demo (a heading, a chevrons button, an always-visible first item and two more); this preview has a heading, a bordered Status row and two bordered two-line panels'),
 

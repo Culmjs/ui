@@ -25,7 +25,7 @@ import { chartAllows } from './blocks/chart-allows.ts'
 import { chartRtlMeasure } from './blocks/chart-rtl.ts'
 import { collapsible, collapsibleKit } from './blocks/collapsible.ts'
 import { combobox, comboboxKit } from './blocks/combobox.ts'
-import { command, commandKit } from './blocks/command.ts'
+import { command, commandKit, commandSettingFns } from './blocks/command.ts'
 import { dialog, dialogKit } from './blocks/dialog.ts'
 import { drawer, drawerKit } from './blocks/drawer.ts'
 import { sheet, sheetKit } from './blocks/sheet.ts'
@@ -228,7 +228,7 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
     runs: ['load', 'edit', 'build'],
     trust: 'in-page',
     islands: ISLANDS,
-    settingFns: { ...toggleSettingFns(style), ...badgeSettingFns(style), ...groupSettingFns(style), ...screenSettingFns(), ...sidebarSettingFns(style), ...chartSettingFns() },
+    settingFns: { ...toggleSettingFns(style), ...badgeSettingFns(style), ...groupSettingFns(style), ...screenSettingFns(), ...sidebarSettingFns(style), ...chartSettingFns(), ...commandSettingFns(style) },
     styles: palette,
     measure: chartRtlMeasure,
     looks,
@@ -356,6 +356,8 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       ...allowParts('tap-target', 'shadcn.command', 'trigger'),
       ...allowParts('tap-target', 'shadcn.combobox', 'trigger', 'clear'),
       ...allowParts('contrast', 'shadcn.combobox', 'ph'),
+      // the placeholder at half the foreground (nova, rhea), shadcn's own colour: 3.6:1
+      ...(style === 'new-york' ? [] : allowParts('contrast', 'shadcn.command', 'ph')),
       // popover, hover-card, tooltip and dropdown-menu (W2 n2): the demo triggers are 36 px outline buttons (shadcn's own size). Their panels are anchored popover layers, closed as inserted, so check does not read them.
       ...allowParts('tap-target', 'shadcn.popover', 'trigger'),
       ...allowParts('tap-target', 'shadcn.hover-card', 'trigger'),

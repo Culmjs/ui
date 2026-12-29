@@ -1,7 +1,7 @@
 // shadcn.command's behaviour (cmdk's documented model) on the block's own nodes: `.field` (with its placeholder text `.ph`), `.list` of `.empty`, groups
 // (a heading, then items) and separators. The input is the one node it adds: core draws a field only inside a form, which would post without script.
 import { activeList, off } from './lib/active.ts'
-import { contains, inOrder } from './lib/match.ts'
+import { contains, inOrder, plain } from './lib/match.ts'
 import type { Mount } from './types.ts'
 
 const mount: Mount = (el, settings) => {
@@ -21,6 +21,14 @@ const mount: Mount = (el, settings) => {
   for (const [k, v] of Object.entries(attrs)) input.setAttribute(k, v)
   Object.assign(input.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', border: '0', padding: '0', margin: '0', background: 'transparent', color: 'inherit', outline: 'none' })
   input.style.font = getComputedStyle(ph).font
+  input.dir = ph.dir
+  // Nova's and Rhea's dialog stands a third down, as shadcn's: the field stays where it is while the list shortens. Set while the dialog is closed, so nothing moves.
+  const modal = el.querySelector('dialog')
+  if (modal && settings.top) {
+    // shortcut: 400 px is the tallest palette (44 px of search, 300 of list, its padding), so a low window keeps all of it
+    const top = 'max(16px, min(33.333dvh, 100dvh - 400px))'
+    Object.assign(modal.style, { marginTop: top, marginBottom: 'auto', maxHeight: `calc(100dvh - ${top} - 16px)` })
+  }
   field.append(input)
 
   list.setAttribute('role', 'listbox')
@@ -62,9 +70,11 @@ const mount: Mount = (el, settings) => {
     for (const s of separators) s.style.display = q ? 'none' : ''
     empty.style.display = found ? '' : 'block'
     list.scrollTop = 0
-    // Enter runs the marked row: one that holds the words as typed before one that only has their letters in order
-    const whole = q && items().find((i) => !off(i) && i.style.display !== 'none' && contains(i.textContent!, q))
-    if (whole) active.set(whole)
+    // Enter runs the marked row: one where a word starts with what was typed, else one that holds it whole, else the first with its letters in order
+    const can = q ? items().filter((i) => !off(i) && i.style.display !== 'none') : []
+    const starts = (i: HTMLElement) => i.textContent!.split(/\s+/).some((_, n, words) => plain(words.slice(n).join('')).startsWith(plain(q)))
+    const best = can.find(starts) ?? can.find((i) => contains(i.textContent!, q))
+    if (best) active.set(best)
     else active.first()
   }
   // the tree draws the first item as active, as cmdk marks it on mount

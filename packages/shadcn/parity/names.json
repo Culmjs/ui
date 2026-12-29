@@ -14,15 +14,15 @@
    "icon-library": 5
   },
   "byStatus": {
-   "have": 286,
-   "partial": 458,
+   "have": 287,
+   "partial": 457,
    "missing": 155,
    "not-applicable": 36
   },
   "byKindStatus": {
    "preview": {
-    "have": 167,
-    "partial": 381,
+    "have": 168,
+    "partial": 380,
     "missing": 104
    },
    "component": {
@@ -5737,11 +5737,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.command",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "right-to-left Arabic demo: the words are item text a site writes; the kit has no look that holds them and it was not measured",
-   "style": "nova"
+   "status": "have",
+   "look": "rtl",
+   "settings": "none",
+   "note": "for a left-to-right page; a right-to-left site uses look default (gap command-rtl-twice); not measured against shadcn",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "command",
@@ -5761,7 +5766,7 @@
    "status": "have",
    "look": null,
    "settings": null,
-   "note": "shadcn.command; 5 of 6 previews drawn today; its first preview, command-demo, is built",
+   "note": "shadcn.command; 6 of 6 previews drawn today; its first preview, command-demo, is built",
    "style": "nova",
    "builtIn": [
     "nova",

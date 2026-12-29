@@ -1,6 +1,7 @@
-import type { BlockDef, Color, Node, Setting } from '@culmjs/core'
+import type { BlockDef, Color, Node, Setting, SettingFn } from '@culmjs/core'
 import { alpha, c, ringOf } from '../palette.ts'
 import { commandValues } from '../styles/command.ts'
+import { inputGroupValues } from '../styles/input-group.ts'
 import type { StyleName } from '../styles/index.ts'
 import { buttonKit } from './button.ts'
 import { dialogParts } from './dialog.ts'
@@ -10,9 +11,14 @@ import { shadowOf } from './popup.ts'
 // shadcn.command: shadcn v4 command.tsx (cmdk) with the docs' demos. The tree is the whole list; the island `shadcn-command` (islands/command.ts) adds the input, the filter and the keyboard.
 // Without script: the list, whole and readable, a link item followed and a dialog opened by its button; the search row is drawn and cannot be typed in.
 // An item is a row: give it a `link` and Enter and a click follow it. To set a state, make its label a button with the trigger (core puts a click only on a button or a link). `disabled` makes it unreachable.
+// shadcn's command-rtl example, its Arabic words
+const ARABIC: Group[] = [
+  { heading: 'اقتراحات', items: [{ text: 'التقويم', icon: 'calendar-4' }, { text: 'البحث عن الرموز التعبيرية', icon: 'smile' }, { text: 'الآلة الحاسبة', icon: 'calculator', disabled: true }] },
+  { heading: 'الإعدادات', items: [{ text: 'الملف الشخصي', icon: 'user', keys: '⌘P' }, { text: 'الفوترة', icon: 'credit-card', keys: '⌘B' }, { text: 'الإعدادات', icon: 'settings', keys: '⌘S' }] },
+]
 const px = (n: number) => ({ n, unit: 'px' as const })
 type Decl = Record<string, unknown>
-type Item = { text: string; icon?: LucideName; keys?: string; disabled?: boolean }
+type Item = { text: string; icon?: LucideName; keys?: string; disabled?: boolean; link?: string }
 type Group = { heading: string; items: Item[] }
 
 const SUGGESTIONS: Item[] = [{ text: 'Calendar', icon: 'calendar-4' }, { text: 'Search Emoji', icon: 'smile' }, { text: 'Calculator', icon: 'calculator' }]
@@ -26,7 +32,8 @@ const MANY: Group[] = [
   { heading: 'Tools', items: [{ text: 'Calculator', icon: 'calculator' }, { text: 'Calendar', icon: 'calendar-4' }, { text: 'Image Editor', icon: 'image' }, { text: 'Code Editor', icon: 'code' }] },
 ]
 
-export function commandKit(style: StyleName): BlockDef {
+/** The nodes of a command in a style: its builders, which the block's looks and its `items` setting share. */
+function commandParts(style: StyleName) {
   const v = commandValues[style]
   const { styleOf } = buttonKit(style)
   const dialog = dialogParts(style)
@@ -38,15 +45,15 @@ export function commandKit(style: StyleName): BlockDef {
     ({ id, kind: 'shape', name: 'Icon', slot: {}, props: { geometry: { type: 'path', d: toPath(LUCIDE_SVG[name]), view: [24, 24] }, fill: 'none', stroke: { color, width: 2 } }, style: { base: { width: px(size), height: px(size), minWidth: px(size), ...extra } } }) as never
 
   /** `.field` holds the placeholder and, once the module runs, the input laid over it */
-  const search = (inDialog: boolean): Node => {
+  const search = (inDialog: boolean, placeholder: string): Node => {
     // the input's own height: the row's less its border
     const h = (inDialog ? v.dialog.inputH : v.input === 'row' ? 36 : 32) - (v.input === 'row' ? 1 : 2)
-    const field: Node = { id: 'field', kind: 'box', name: 'Search field', slot: {}, style: { base: { position: 'relative', width: 'fill', height: px(h), color: c(v.selected.fg === 'foreground' ? 'foreground' : 'popover-foreground') } } as never, children: [text('ph', 'Placeholder', 'Type a command or search...', { size: 14, lineHeight: h / 14, color: v.input === 'row' ? c('muted-foreground') : alpha('foreground', 0.5), nowrap: true })] }
+    const field: Node = { id: 'field', kind: 'box', name: 'Search field', slot: {}, style: { base: { position: 'relative', width: 'fill', height: px(h), color: c(v.selected.fg === 'foreground' ? 'foreground' : 'popover-foreground') } } as never, children: [text('ph', 'Placeholder', placeholder, { size: 14, lineHeight: h / 14, color: v.input === 'row' ? c('muted-foreground') : alpha('foreground', 0.5), nowrap: true })] }
     const glass = icon('glass', 'search', inDialog ? v.dialog.icon : 16, c(v.input === 'row' ? 'foreground' : 'muted-foreground'), { opacity: 0.5 })
     const base: Decl =
       v.input === 'row'
         ? { align: 'center', gap: 8, padding: [0, 12, 0, 12], borderBottom: { width: 1, color: c('border') } }
-        : { align: 'center', gap: 6, padding: [0, 8, 0, 8], radius: v.inputRadius, bg: c(v.inputBg), border: { width: 1, color: v.inputBorder ? c(v.inputBg) : '#00000000' } }
+        : { align: 'center', gap: 6, padding: [0, 8, 0, 8], radius: v.inputRadius, bg: c(v.inputBg), border: { width: 1, color: v.inputBorder ? c(v.inputBg) : '#00000000' }, transition: { ...inputGroupValues[style].focus.transition, ease: 'smooth' } }
     // no ring on focus: shadcn's rule asks for `data-slot=input-group-control`, and cmdk's input is `command-input`
     const row: Node = { id: 'search', kind: 'row', name: 'Search', slot: {}, style: { base, phone: { direction: 'row' } } as never, children: [glass, field] }
     // the box round it is there in every style, so a setting's node is the same node
@@ -78,8 +85,8 @@ export function commandKit(style: StyleName): BlockDef {
   }
 
   /** the input row and the list: what a command is, inline or in a dialog */
-  const command = (groups: Group[], inDialog: boolean): Node[] => {
-    const list: Node[] = [text('empty', 'Empty', 'No results found.', { hidden: true, size: 14, lineHeight: 20 / 14, textAlign: 'center', padding: [24, 0, 24, 0] })]
+  const command = (groups: Group[], inDialog: boolean, [placeholder, none] = ['Type a command or search...', 'No results found.']): Node[] => {
+    const list: Node[] = [text('empty', 'Empty', none, { hidden: true, size: 14, lineHeight: 20 / 14, textAlign: 'center', padding: [24, 0, 24, 0] })]
     groups.forEach((g, n) => {
       if (n) list.push({ id: `sep${n}`, kind: 'box', name: 'Separator', slot: {}, style: { base: { height: px(1), minHeight: px(1), bg: v.sep.my ? alpha('border', 0.5) : c('border'), ...(v.sep.my ? { margin: [v.sep.my, 0, v.sep.my, 0] } : {}) } } as never, children: [] })
       list.push({
@@ -91,8 +98,113 @@ export function commandKit(style: StyleName): BlockDef {
         children: [text(`g${n + 1}h`, 'Heading', g.heading, { size: 12, lineHeight: 16 / 12, weight: 500, padding: [6, 8, 6, 8], color: c('muted-foreground') }), ...g.items.map((it, i) => item(`g${n + 1}i${i + 1}`, it, inDialog, !n && !i))],
       })
     })
-    return [search(inDialog), { id: 'list', kind: 'column', name: 'List', slot: {}, style: { base: { maxHeight: px(v.list), overflow: 'scroll-y', color: c('popover-foreground') } }, children: list }]
+    return [search(inDialog, placeholder), { id: 'list', kind: 'column', name: 'List', slot: {}, style: { base: { maxHeight: px(v.list), overflow: 'scroll-y', color: c('popover-foreground') } }, children: list }]
   }
+
+  return { v, styleOf, dialog, text, icon, search, item, command }
+}
+
+// A right-to-left block on a left-to-right page: its rows run backwards and its words say their direction. On a right-to-left site core mirrors every row itself, so the look that is drawn for this would turn twice (gap command-rtl-twice).
+const mirrored = (n: Node): Node => {
+  const children = n.children?.map(mirrored)
+  if (n.kind === 'text') return { ...n, props: { ...n.props, ...(n.name === 'Shortcut' ? {} : { dir: 'rtl' }) } } as Node
+  if (n.kind !== 'row') return children ? { ...n, children } : n
+  return { ...n, children: children?.map((c, i) => ({ ...c, style: { ...c.style, base: { ...c.style?.base, order: -i } } }) as Node) }
+}
+
+const walk = (n: Node): Node[] => [n, ...(n.children ?? []).flatMap(walk)]
+const local = (root: Node, id: string) => walk(root).find((n) => n.id === `${root.id}.${id}`)
+const wordsOf = (n: Node | undefined) => ((n?.props as { runs?: { text: string }[] })?.runs ?? []).map((r) => r.text).join('')
+const labelOf = (item: Node) => {
+  const l = item.children!.find((c) => c.id === `${item.id}t`)!
+  return l.kind === 'button' ? String((l.props as { label: string }).label) : wordsOf(l)
+}
+const linkOf = (n: Node) => (n.props as { link?: { url?: string } } | undefined)?.link?.url
+
+/** `items`: the list as lines, `# Heading` and then `Label | shortcut | link | disabled`. */
+function itemsFn(style: StyleName): SettingFn {
+  const groupsOf = (list: Node) => list.children!.filter((c) => c.kind === 'column')
+  return {
+    read: (root) =>
+      groupsOf(local(root, 'list')!)
+        .flatMap((g) => {
+          const [head, ...items] = g.children!
+          return [`# ${wordsOf(head)}`, ...items.map((i) => [labelOf(i), wordsOf(i.children!.find((c) => c.id === `${i.id}k`)), linkOf(i), (i.props as { disabled?: boolean } | undefined)?.disabled ? 'disabled' : ''].filter(Boolean).join(' | '))]
+        })
+        .join('\n'),
+    apply: (root, value) => {
+      const lines = (Array.isArray(value) ? (value as ({ text: string } | { br: true })[]).map((r) => ('br' in r ? '\n' : r.text)).join('') : String(value)).split('\n').map((l) => l.trim()).filter(Boolean)
+      const groups: Group[] = []
+      for (const line of lines) {
+        if (line.startsWith('#')) groups.push({ heading: line.replace(/^#+\s*/, ''), items: [] })
+        else {
+          if (!groups.length) throw new Error('Start with a heading line, such as "# Suggestions".')
+          const [words, ...more] = line.split('|').map((s) => s.trim())
+          const it: Item = { text: words }
+          for (const m of more) {
+            if (m === 'disabled') it.disabled = true
+            else if (/^(https?:|mailto:|\/|#)/.test(m)) it.link = m
+            else if (m) it.keys = m
+          }
+          groups[groups.length - 1].items.push(it)
+        }
+      }
+      if (groups.some((g) => !g.heading || !g.items.length)) throw new Error('Every group needs a heading and at least one item.')
+      const list = local(root, 'list')!
+      const panel = local(root, 'panel')
+      // what a line cannot say stays with the item of the same words: its icon, and a label made into a button
+      const old = new Map(groupsOf(list).flatMap((g) => g.children!.slice(1)).map((i) => [labelOf(i), i]))
+      const rtl = (local(root, 'ph')!.props as { dir?: string }).dir === 'rtl'
+      const built = commandParts(style).command(groups, !!panel)[1]
+      const named = (n: Node): Node => ({ ...n, id: `${root.id}.${n.id}`, ...(n.children ? { children: n.children.map(named) } : {}) })
+      let fresh = named(built).children!.slice(1)
+      for (const g of fresh.filter((n) => n.kind === 'column'))
+        g.children!.slice(1).forEach((item, n) => {
+          const it = groups[Number(g.id.split('.g').pop()) - 1].items[n]
+          if (it.link) item.props = { ...item.props, link: { url: it.link } } as never
+          const before = old.get(it.text)
+          if (!before) return
+          const icon = before.children!.find((c) => c.id === `${before.id}c`)
+          if (icon) item.children!.unshift({ ...structuredClone(icon), id: `${item.id}c` })
+          const label = before.children!.find((c) => c.id === `${before.id}t`)!
+          if (label.kind === 'button') item.children![icon ? 1 : 0] = { ...structuredClone(label), id: `${item.id}t` }
+        })
+      // mirrored last: the icon and label taken over are in the order too
+      if (rtl) fresh = fresh.map(mirrored)
+      list.children = [list.children![0], ...fresh]
+      return root
+    },
+  }
+}
+
+/** Words of a node that only the dialog looks have. */
+const dialogOnly = (root: Node): Node => {
+  const panel = local(root, 'panel')
+  if (!panel) throw new Error('This look has no dialog.')
+  return panel
+}
+const titleFn: SettingFn = {
+  read: (root) => wordsOf(local(root, 'title')),
+  apply: (root, value) => {
+    dialogOnly(root)
+    local(root, 'title')!.props = { level: 'h2', runs: [{ text: String(value) }] } as never
+    return root
+  },
+}
+const hotkeyFn: SettingFn = {
+  read: (root) => String((root.props as { settings?: { hotkey?: string } }).settings?.hotkey ?? ''),
+  apply: (root, value) => {
+    dialogOnly(root)
+    const { hotkey: _, ...rest } = ((root.props as { settings?: Record<string, unknown> }).settings ?? {})
+    const key = String(value).trim()
+    root.props = { ...root.props, settings: { ...rest, ...(key ? { hotkey: key } : {}) } } as never
+    return root
+  },
+}
+export const commandSettingFns = (style: StyleName): Record<string, SettingFn> => ({ 'shadcn.command.items': itemsFn(style), 'shadcn.command.title': titleFn, 'shadcn.command.hotkey': hotkeyFn })
+
+export function commandKit(style: StyleName): BlockDef {
+  const { v, styleOf, dialog, text, command } = commandParts(style)
 
   const state = [{ name: 'cmd', values: ['off', 'on', 'no'], initial: 'off' }]
   const island = (children: Node[], base: Decl, settings?: Record<string, unknown>, extra: Decl = {}): Node =>
@@ -101,10 +213,10 @@ export function commandKit(style: StyleName): BlockDef {
   // rhea's card also has shadow-sm
   const ringShadow = (color: Color) => [{ x: 0, y: 0, blur: 0, spread: 1, color }, ...(v.edge === 'ring-rhea' ? [{ style: 'shadcn-shadow-sm' }] : [])]
 
-  const inline = (groups: Group[]): Node => {
+  const inline = (groups: Group[], said?: [string, string]): Node => {
     const ring = v.edge === 'border' ? undefined : ringOf(v.edge === 'ring' ? 'card-ring' : 'card-ring-rhea')
     const edge: Decl = ring ? { shadow: ringShadow(ring.light) } : { border: { width: 1, color: c('border') }, shadow: shadowOf('md') }
-    return island(command(groups, false), { width: 'fill', maxWidth: px(v.width), overflow: 'clip', radius: v.radius, padding: v.pad, bg: c('popover'), ...edge }, undefined, ring?.dark ? { dark: { shadow: ringShadow(ring.dark) } } : {})
+    return island(command(groups, false, said), { width: 'fill', maxWidth: px(v.width), overflow: 'clip', radius: v.radius, padding: v.pad, bg: c('popover'), ...edge }, undefined, ring?.dark ? { dark: { shadow: ringShadow(ring.dark) } } : {})
   }
 
   // a button in a form posts it unless it says it is a button
@@ -124,7 +236,8 @@ export function commandKit(style: StyleName): BlockDef {
     ], 'any', d.width)
     panel.style!.base = { ...panel.style!.base, padding: v.pad, gap: 0, radius: d.radius, bg: c('popover'), color: c('popover-foreground'), overflow: 'clip' } as never
     panel.slot = {}
-    return island([trigger, panel], { width: 'fit' }, hotkey ? { hotkey } : undefined)
+    const settings = { ...(hotkey ? { hotkey } : {}), ...(style === 'new-york' ? {} : { top: true }) }
+    return island([trigger, panel], { width: 'fit' }, Object.keys(settings).length ? settings : undefined)
   }
 
   const open: Node = { id: 'trigger', kind: 'button', name: 'Trigger', slot: {}, props: { label: 'Open Menu', command: 'show-modal', opens: 'panel', type: 'button' }, style: styleOf('outline') }
@@ -140,7 +253,7 @@ export function commandKit(style: StyleName): BlockDef {
     name: 'Command',
     category: 'navigation',
     guide:
-      'A list of commands to search: type to filter, arrows, Home, End and Enter. Looks: default (inline), basic, shortcuts, groups, scrollable (a button opens a dialog), dialog (also ⌘J or Ctrl+J). An item row takes a link; to set a state, make its label a button with on. Site only; uses the kit’s script, without it the list is whole. Settings: placeholder, empty.',
+      'A list of commands to search: type to filter, arrows, Home, End and Enter. Looks: default (inline), basic, shortcuts, groups, scrollable (a button opens a dialog), dialog (also ⌘J or Ctrl+J), rtl (on a left-to-right page; a right-to-left site uses default). An item row takes a link; to set a state, make its label a button with on. Site only; uses the kit’s script, without it the list is whole. Settings: placeholder, empty, items, title, hotkey.',
     looks: [
       look('default', 'Default', inline([{ heading: 'Suggestions', items: [SUGGESTIONS[0], SUGGESTIONS[1], { ...SUGGESTIONS[2], disabled: true }] }, DEMO[1]])),
       look('basic', 'Basic', inDialog(open, [{ heading: 'Suggestions', items: SUGGESTIONS.map(({ text: t }) => ({ text: t })) }])),
@@ -148,8 +261,15 @@ export function commandKit(style: StyleName): BlockDef {
       look('groups', 'Groups', inDialog(open, DEMO)),
       look('scrollable', 'Scrollable', inDialog(open, MANY)),
       look('dialog', 'Dialog', inDialog(hint, DEMO, 'j')),
+      look('rtl', 'Right to left', mirrored(inline(ARABIC, ['اكتب أمرًا أو ابحث...', 'لم يتم العثور على نتائج.']))),
     ],
-    settings: [words('placeholder', 'Placeholder', 'ph.props.runs'), words('empty', 'No results', 'empty.props.runs')],
+    settings: [
+      words('placeholder', 'Placeholder', 'ph.props.runs'),
+      words('empty', 'No results', 'empty.props.runs'),
+      { key: 'items', label: 'Items: "# Heading" lines, then "Label | shortcut | link | disabled"', type: 'textarea', fn: 'shadcn.command.items' },
+      { key: 'title', label: 'Dialog’s title (a screen reader’s)', type: 'text', fn: 'shadcn.command.title' },
+      { key: 'hotkey', label: 'Key that opens the dialog, with ⌘ or Ctrl (empty: none)', type: 'text', fn: 'shadcn.command.hotkey' },
+    ],
   }
 }
 

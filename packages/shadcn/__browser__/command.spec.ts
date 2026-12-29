@@ -186,3 +186,65 @@ test('shadcn.command filters, moves and runs as cmdk does; culm check is clean',
     await removeSite(site)
   }
 })
+
+test('shadcn.command in Nova: the dialog’s field stands still, a low window keeps it whole, rtl reads from the right', { timeout: 240_000 }, async () => {
+  const site = await blocksSite([{ block: 'shadcn.command', id: 'x1', look: 'scrollable' }, { block: 'shadcn.command', id: 'x2', look: 'rtl' }])
+  await writeFile(join(site, 'culm.json'), JSON.stringify({ plugins: ['@culmjs/ui-shadcn/nova'], out: 'dist', limits: { css: 24000 } }))
+  execFileSync('node', [CULM, 'build'], { cwd: site, stdio: 'pipe' })
+  const server = await serveSite(join(site, 'dist'))
+  const url = `http://127.0.0.1:${server.port}/`
+  const page = await openPage('about:blank', 1280, 900)
+  try {
+    const until = (expression: string) => retryUntil(async () => assert.ok(await page.eval(expression), expression), Date.now() + 10_000, 50)
+    const load = async () => {
+      await page.send('Page.navigate', { url })
+      await until(`!!document.querySelector('[id$="x1.field"] input') && !!document.querySelector('[id$="x2.field"] input')`)
+    }
+    const openDialog = async () => {
+      await page.eval(`document.querySelector('[id$="x1.trigger"]').click()`)
+      await until(`document.querySelector('[id$="x1.panel"]').open && document.querySelector('[id$="x1.panel"]').getAnimations().length === 0`)
+    }
+    const rect = (s: string) => page.eval<{ top: number; bottom: number; left: number; right: number }>(`document.querySelector('${s}').getBoundingClientRect().toJSON()`)
+    await load()
+    await openDialog()
+    const panel = '[id$="x1.panel"]'
+    assert.equal(Math.round((await rect(panel)).top), 300, 'a third down')
+    const field = (await rect('[id$="x1.field"] input')).top
+    for (const letter of 'set') {
+      await type(page, letter)
+      assert.equal((await rect('[id$="x1.field"] input')).top, field, `the field stands still after "${letter}"`)
+    }
+    assert.equal((await read(page, 'x1')).active, 'Settings', 'a word that starts so, before letters in order')
+
+    await page.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 400, deviceScaleFactor: 1, mobile: false })
+    await load()
+    await openDialog()
+    const low = await rect(panel)
+    assert.ok(low.top >= 15 && low.bottom <= 400, `whole in a low window: ${low.top} to ${low.bottom}`)
+    await press(page, 'End')
+    await until(`(() => { const i = document.querySelector('[id$="x1.field"] input'), a = document.getElementById(i.getAttribute('aria-activedescendant')).getBoundingClientRect(); return a.bottom <= ${low.bottom} + 1 })()`)
+    await page.send('Emulation.clearDeviceMetricsOverride')
+
+    await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }, { name: 'forced-colors', value: 'active' }] })
+    await load()
+    await page.eval(`document.querySelector('[id$="x1.trigger"]').click()`)
+    assert.equal(await page.eval(`document.querySelector('[id$="x1.panel"]').getAnimations({ subtree: true }).length`), 0, 'no movement under reduced motion')
+    assert.equal(await page.eval(`getComputedStyle(document.querySelector('[id$="x1.g1i1"]')).outlineStyle`), 'solid', 'the marked row is seen under forced colours')
+    await page.send('Emulation.setEmulatedMedia', { features: [] })
+
+    // the rtl look on a left-to-right page: the magnifier and the icons at the right, the words said to be right-to-left
+    await load()
+    const input = '[id$="x2.field"] input'
+    assert.ok((await rect('[id$="x2.glass"]')).left >= (await rect(input)).right - 1)
+    assert.ok((await rect('[id$="x2.g2i1c"]')).left >= (await rect('[id$="x2.g2i1t"]')).right - 1)
+    assert.ok((await rect('[id$="x2.g2i1k"]')).right <= (await rect('[id$="x2.g2i1t"]')).left + 1)
+    assert.equal(await page.eval(`document.querySelector('${input}').dir`), 'rtl')
+    await page.eval(`document.querySelector('${input}').focus()`)
+    await type(page, 'الفو')
+    assert.deepEqual((await read(page, 'x2')).shown, ['الفوترة'])
+  } finally {
+    await page.close()
+    await server.close()
+    await removeSite(site)
+  }
+})
