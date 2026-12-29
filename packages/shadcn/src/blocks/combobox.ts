@@ -122,7 +122,7 @@ export function comboboxKit(style: StyleName): BlockDef {
             text('task', 'Task', 'Create a new project', { weight: 500, color: c('muted-foreground') }),
           ],
         } as never,
-        { id: 'more', kind: 'button', name: 'More', slot: {}, props: { label: '⋯', command: 'toggle-popover', opens: 'panel', type: 'button' }, style: { ...ghost, base: { ...ghost.base, width: px(36), minHeight: px(32) } } } as never,
+        { id: 'more', kind: 'button', name: 'More', slot: {}, props: { label: '⋯', command: 'toggle-popover', opens: 'panel', type: 'button' }, style: { ...ghost, base: { ...ghost.base, width: px(36), height: px(32), minHeight: px(32) } } } as never,
       ],
     }
     return [card, panel]

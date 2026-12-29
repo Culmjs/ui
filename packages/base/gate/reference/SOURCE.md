@@ -1047,7 +1047,9 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | tap-target | shadcn.card | cardaction | allowed | 82 x 36 px |
 | tap-target | shadcn.collapsible | toggle | allowed | 32 x 32 px |
 | contrast | shadcn.combobox | ph | allowed | the disabled look's words at half opacity, in the foreground colour (shadcn's muted ones are under the 3:1 floor) |
+| tap-target | shadcn.combobox | chip1x | allowed | 24 x 24 px (a chip's remove button, shadcn's `icon-xs`; measured 24 x 24 on the live page on a phone) |
 | tap-target | shadcn.combobox | clear | allowed | 24 x 24 px (the clear button inside the control, shadcn's `size-6`) |
+| tap-target | shadcn.combobox | more | allowed | 36 x 32 px (the dropdown-menu look's button, shadcn's ghost `sm`; measured 36 x 32 on the live demo on a phone) |
 | tap-target | shadcn.combobox | trigger | allowed | 24 x 24 px (the chevron inside the control, shadcn's `size-6`); 200 x 36 px (the popup look's button) |
 | tap-target | shadcn.command | trigger | allowed | 93 x 36 px (Open Menu, the outline button) |
 | tap-target | shadcn.dialog | close | gap tap-floor, not read | 16 x 16 px (`[&_svg]:size-4`, no padding); closed |
