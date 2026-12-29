@@ -12,6 +12,11 @@ const mount: Mount = (el, settings) => {
   const popup = list.contains(field)
   const select = el.querySelector('select')
   const off = (trigger as HTMLButtonElement).disabled || !!select?.disabled
+  // Base UI's `multiple`: a chip for each row, shown while chosen
+  const chips = [...box.querySelectorAll<HTMLElement>('[id*=".chip"]')].filter((c) => /\.chip\d+$/.test(c.id))
+  const many = chips.length > 0
+  const chipWords = (c: HTMLElement) => c.querySelector('[id$="t"]')!.textContent!
+  let values = chips.filter((c) => getComputedStyle(c).display !== 'none').map(chipWords)
   // the words of the button (its icon stays); the typed control's chevron holds them for a screen reader
   const words = [...trigger.querySelectorAll('span'), trigger].flatMap((e) => [...e.childNodes]).find((n) => n.nodeType === 3 && n.textContent!.trim())!
   const placeholder = words.textContent!
@@ -38,6 +43,8 @@ const mount: Mount = (el, settings) => {
   input.style.font = getComputedStyle(ph).font
   input.style.paddingInlineStart = getComputedStyle(field).paddingInlineStart
   field.append(input)
+  // beside the chips the input takes the rest of the line
+  if (many) field.style.flex = '1 1 50px'
   if (popup) {
     trigger.setAttribute('role', 'combobox')
     trigger.setAttribute('aria-label', placeholder)
@@ -47,10 +54,11 @@ const mount: Mount = (el, settings) => {
     box.style.setProperty('anchor-name', getComputedStyle(list).getPropertyValue('position-anchor'))
     trigger.style.setProperty('anchor-name', 'none')
   }
+  if (many) options.setAttribute('aria-multiselectable', 'true')
   if (!popup && !off) {
     // disabled keeps the tree's words: at half opacity a placeholder's muted colour is under check's 3:1 floor
     ph.style.visibility = 'hidden'
-    input.placeholder = placeholder
+    input.placeholder = many ? '' : placeholder
   }
 
   items.forEach((item) => item.setAttribute('role', 'option'))
@@ -73,15 +81,19 @@ const mount: Mount = (el, settings) => {
     empty.style.display = shown().length ? 'none' : 'block'
     // the chosen one is marked on opening; the first match only when asked (Base UI's `autoHighlight`), and always as a Command
     const first = settings.command || (settings.auto && query) ? shown()[0] : undefined
-    active.set((!query && value && shown().find((i) => wordsOf(i) === value)) || first, true)
+    const at = many ? values[0] : value
+    active.set((!query && at && shown().find((i) => wordsOf(i) === at)) || first, true)
   }
   const sync = () => {
     for (const i of items) {
-      const on = wordsOf(i) === value
+      const on = many ? values.includes(wordsOf(i)) : wordsOf(i) === value
       i.setAttribute('aria-selected', String(on))
       ;(i.lastElementChild as HTMLElement).style.opacity = on ? '1' : '0'
     }
+    for (const c of chips) c.style.display = values.includes(chipWords(c)) ? 'flex' : 'none'
+    for (const v of values) box.insertBefore(chips.find((c) => chipWords(c) === v)!, field)
     if (popup) words.textContent = value || placeholder
+    else if (many) input.value = ''
     else input.value = value
     // the X stands in the chevron's place while something is chosen
     if (clear) {
@@ -89,7 +101,19 @@ const mount: Mount = (el, settings) => {
       trigger.style.display = value ? 'none' : 'inline-flex'
     }
   }
+  const drop = (words: string) => {
+    values = values.filter((v) => v !== words)
+    sync()
+  }
   const choose = (next: string) => {
+    // with chips a choice is added or taken back, and the list stays
+    if (many) {
+      if (values.includes(next)) values = values.filter((v) => v !== next)
+      else values.push(next)
+      sync()
+      filter('')
+      return
+    }
     value = next
     if (select) {
       select.value = optionOf(next)?.value ?? ''
@@ -118,7 +142,7 @@ const mount: Mount = (el, settings) => {
   input.addEventListener('input', () => {
     show()
     // emptying the typed control clears the choice, as Base UI does
-    if (!popup && !input.value) choose('')
+    if (!popup && !many && !input.value) choose('')
     filter(popup || input.value !== value ? input.value : '')
   })
   if (!popup) input.addEventListener('click', show)
@@ -141,9 +165,10 @@ const mount: Mount = (el, settings) => {
       const item = active.get()
       if (item) {
         choose(wordsOf(item))
-        list.hidePopover()
+        if (!many) list.hidePopover()
       }
     } else if (e.key === 'Tab' && open()) list.hidePopover()
+    else if (e.key === 'Backspace' && many && !input.value && values.length) drop(values[values.length - 1])
     else if (open()) active.key(e)
   })
   options.addEventListener('pointermove', (e) => {
@@ -155,8 +180,13 @@ const mount: Mount = (el, settings) => {
     const item = items.find((i) => i.contains(e.target as Node))
     if (!item) return
     choose(wordsOf(item))
-    list.hidePopover()
+    if (!many) list.hidePopover()
   })
+  for (const c of chips)
+    c.querySelector('button')!.addEventListener('click', () => {
+      drop(chipWords(c))
+      input.focus()
+    })
   clear?.addEventListener('click', () => {
     choose('')
     input.focus()

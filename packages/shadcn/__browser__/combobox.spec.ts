@@ -265,3 +265,45 @@ test('shadcn.combobox form look posts, is required and resets; nothing moves whe
     await removeSite(site)
   }
 })
+
+test('shadcn.combobox multiple: a chip per choice, the list stays, Backspace and the chip’s button take it back', { timeout: 240_000 }, async () => {
+  const site = await blocksSite([{ block: 'shadcn.combobox', id: 'm1', look: 'multiple' }])
+  execFileSync('node', [CULM, 'build'], { cwd: site, stdio: 'pipe' })
+  const server = await serveSite(join(site, 'dist'))
+  const page = await openPage('about:blank', 1280, 900)
+  try {
+    await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__bad=[];addEventListener('error',e=>__bad.push(String(e.message)),true)` })
+    const until = (expression: string) => retryUntil(async () => assert.ok(await page.eval(expression), expression), Date.now() + 10_000, 50)
+    await page.send('Page.navigate', { url: `http://127.0.0.1:${server.port}/` })
+    await until(`!!document.querySelector('[id$="m1.box"] input')`)
+    const state = () => page.eval<{ chips: string[]; selected: string[]; open: boolean }>(`({
+      chips: [...document.querySelectorAll('[id*="m1.chip"]')].filter((e) => /chip\\d+$/.test(e.id) && e.getClientRects().length).map((e) => e.querySelector("p").textContent),
+      selected: [...document.querySelectorAll('[id$="m1.options"] [aria-selected=true]')].map((e) => e.textContent),
+      open: document.querySelector('[id$="m1.list"]').matches(':popover-open'),
+    })`)
+    const click = async (s: string) => {
+      const at = await page.eval<{ x: number; y: number }>(`(() => { const r = document.querySelector('${s}').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } })()`)
+      await page.click(at.x, at.y)
+    }
+    assert.deepEqual(await state(), { chips: ['Next.js'], selected: ['Next.js'], open: false })
+    const tall = `document.querySelector('[id$="m1.box"]').getBoundingClientRect().height`
+    assert.ok((await page.eval<number>(tall)) <= 37, 'the chip and the input share the line')
+    await click('[id$="m1.box"] input')
+    await until(`document.querySelector('[id$="m1.list"]').matches(':popover-open') && document.querySelector('[id$="m1.list"]').getAnimations().length === 0`)
+    // the list is as wide as the control
+    assert.ok(await page.eval(`Math.abs(document.querySelector('[id$="m1.list"]').getBoundingClientRect().width - document.querySelector('[id$="m1.box"]').getBoundingClientRect().width) <= 1`))
+    await click('[id$="m1.item4"]')
+    await click('[id$="m1.item2"]')
+    assert.deepEqual(await state(), { chips: ['Next.js', 'Remix', 'SvelteKit'], selected: ['Next.js', 'SvelteKit', 'Remix'], open: true })
+    await press(page, 'Backspace')
+    assert.deepEqual((await state()).chips, ['Next.js', 'Remix'])
+    await click('[id$="m1.chip1x"]')
+    assert.deepEqual(await state(), { chips: ['Remix'], selected: ['Remix'], open: false })
+    assert.ok(await page.eval(`document.activeElement === document.querySelector('[id$="m1.box"] input')`))
+    assert.deepEqual(await page.eval('window.__bad'), [])
+  } finally {
+    await page.close()
+    await server.close()
+    await removeSite(site)
+  }
+})

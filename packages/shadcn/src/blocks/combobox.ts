@@ -41,12 +41,12 @@ export function comboboxKit(style: StyleName): BlockDef {
   // the typed control is shadcn's InputGroup: its box, its ring while anything in it has focus, its invalid and disabled looks
   const g = inputGroupValues[style]
   const ringed = (color: unknown) => [{ x: 0, y: 0, blur: 0, spread: 3, color }, ...(g.xs ? [{ style: 'shadcn-shadow-xs' }] : [])]
-  const group = (o: { disabled?: boolean; invalid?: boolean; width?: number }): Node['style'] => {
+  const group = (o: { disabled?: boolean; invalid?: boolean; width?: number; chips?: boolean }): Node['style'] => {
     const fill = (o.disabled && g.disabledFill?.light) || g.fill.light || TRANSPARENT
     const dark = (o.disabled && g.disabledFill?.dark) || g.fill.dark
     return {
       base: {
-        align: 'center', gap: 4, width: 'fill', maxWidth: px(o.width ?? v.width), minHeight: px(v.h), radius: v.radius, bg: fill,
+        align: 'center', gap: 4, ...(o.chips ? { wrap: true, padding: [4, 4, 4, 4] } : {}), width: 'fill', maxWidth: px(o.width ?? v.width), minHeight: px(v.h), radius: v.radius, bg: fill,
         border: { width: 1, color: o.invalid ? c('destructive') : g.border },
         ...(g.xs ? { shadow: [{ style: 'shadcn-shadow-xs' }] } : {}),
         ...(o.invalid && g.invalidRing ? { shadow: [{ x: 0, y: 0, blur: 0, spread: 3, color: DESTRUCTIVE_TINT[20].light }] } : {}),
@@ -63,7 +63,7 @@ export function comboboxKit(style: StyleName): BlockDef {
     return { id, kind: 'button', name, slot: {}, props: { label, icon, iconOnly: true, type: 'button', ...props }, style: { ...ghost, base: { ...ghost.base, width: px(24), height: px(24), minWidth: px(24), minHeight: px(24), padding: 0, color: c('muted-foreground'), ...extra } } } as never
   }
 
-  type Options = { disabled?: boolean; invalid?: boolean; clear?: boolean; auto?: boolean; form?: boolean; rows?: Row[]; groups?: Group[]; hint?: string; icon?: 'globe'; width?: number }
+  type Options = { disabled?: boolean; invalid?: boolean; clear?: boolean; auto?: boolean; form?: boolean; rows?: Row[]; groups?: Group[]; hint?: string; icon?: 'globe'; width?: number; chips?: boolean }
   /** `popup`: a button, and the search in the list; else the control is typed in itself */
   const tree = (popup: boolean, o: Options = {}): Node => {
     // the popup preview lists countries under the button's own words, chosen from the start
@@ -84,6 +84,11 @@ export function comboboxKit(style: StyleName): BlockDef {
     }
     // the chosen words stand in the tree, so the control looks the same before the module runs (the `clear` look starts chosen)
     const words = o.clear ? FRAMEWORKS[0] : hint
+    // shadcn's chips: one for every row, drawn only for a chosen one (the first starts chosen); the module shows, orders and drops them
+    const chip = (row: Row, i: number): Node => {
+      const label = typeof row === 'string' ? row : row[0]
+      return { id: `chip${i + 1}`, kind: 'row', name: 'Chip', slot: {}, style: { base: { align: 'center', height: px(21), radius: 6, padding: [0, 0, 0, 6], bg: c('muted'), color: c('foreground'), ...(i ? { hidden: true } : {}) }, phone: { direction: 'row' } }, children: [text(`chip${i + 1}t`, 'Label', label, { size: 12, lineHeight: 16 / 12, weight: 500, nowrap: true }), small(`chip${i + 1}x`, 'Remove', `Remove ${label}`, 'close')] } as never
+    }
     const typed: Node = {
       id: 'box',
       kind: 'row',
@@ -91,11 +96,12 @@ export function comboboxKit(style: StyleName): BlockDef {
       slot: {},
       style: group({ ...o, width }),
       children: [
+        ...(o.chips ? data.map(chip) : []),
         ...(o.icon ? [{ id: 'icon', kind: 'shape', name: 'Icon', slot: {}, props: { geometry: { type: 'path', d: toPath(LUCIDE_SVG[o.icon]), view: [24, 24] }, fill: 'none', stroke: { color: c('muted-foreground'), width: 2 } }, style: { base: { width: px(16), height: px(16), minWidth: px(16), margin: [0, 0, 0, 8] } } } as never] : []),
-        { id: 'field', kind: 'box', name: 'Field', slot: {}, style: { base: { position: 'relative', width: 'fill', padding: [0, 0, 0, o.icon ? 2 : 10] } }, children: [text('ph', 'Placeholder', words, { color: c(o.clear || o.disabled ? 'foreground' : 'muted-foreground'), nowrap: true })] },
+        { id: 'field', kind: 'box', name: 'Field', slot: {}, style: { base: { position: 'relative', width: o.chips ? 'fit' : 'fill', padding: [0, 0, 0, o.icon ? 2 : o.chips ? 6 : 10], ...(o.chips ? { minWidth: px(50) } : {}) } }, children: [text('ph', 'Placeholder', words, { ...(o.chips ? { opacity: 0 } : {}), color: c(o.clear || o.disabled ? 'foreground' : 'muted-foreground'), nowrap: true })] },
         ...(o.clear ? [small('clear', 'Clear', 'Clear', 'close', { margin: [0, 4, 0, 0] })] : []),
         // the clear look shows the X in the chevron's place while something is chosen
-        small('trigger', 'Trigger', hint, 'chevron-down', { margin: [0, 4, 0, 0], ...(o.clear ? { hidden: true } : {}) }, { command: 'toggle-popover', opens: 'list', ...(o.disabled ? { disabled: true } : {}) }),
+        small('trigger', 'Trigger', hint, 'chevron-down', { margin: [0, 4, 0, 0], ...(o.clear || o.chips ? { hidden: true } : {}) }, { command: 'toggle-popover', opens: 'list', ...(o.disabled ? { disabled: true } : {}) }),
       ],
     }
     const box: Node = popup ? { id: 'box', kind: 'box', name: 'Control', slot: {}, style: { base: { width: 'fill', maxWidth: px(width) } }, children: [button] } : typed
@@ -179,12 +185,13 @@ export function comboboxKit(style: StyleName): BlockDef {
     name: 'Combobox',
     category: 'navigation',
     guide:
-      'A choice from a list, typed to filter. Looks: default, popup (search inside), groups, custom-items, input-group, clear, auto-highlight, disabled, invalid, form (in a shadcn.form, posts). The choices are the item rows; in form the field value holds the same words in its options and takes required. Site only; uses the kit’s script, without it form is a plain select and the others choose nothing.',
+      'A choice from a list, typed to filter. Looks: default, popup (search inside), groups, custom-items, multiple, input-group, clear, auto-highlight, disabled, invalid, form (in a shadcn.form, posts). The choices are the item rows; in form the field value holds the same words in its options and takes required. Site only; uses the kit’s script, without it form is a plain select and the others choose nothing.',
     looks: [
       look('default', 'Default', tree(false)),
       look('popup', 'Popup', tree(true)),
       look('groups', 'Groups', tree(false, { groups: TIMEZONES, hint: 'Select a timezone' })),
       look('custom-items', 'Custom items', tree(false, { rows: COUNTRIES, hint: 'Search countries...' })),
+      look('multiple', 'Multiple', tree(false, { chips: true, width: 320, hint: 'Add framework' })),
       look('input-group', 'Input group', tree(false, { groups: TIMEZONES, hint: 'Select a timezone', icon: 'globe', width: 236 })),
       look('clear', 'Clear', tree(false, { clear: true })),
       look('auto-highlight', 'Auto highlight', tree(false, { auto: true })),
