@@ -15,7 +15,23 @@ const mount: Mount = (el, settings) => {
   // Base UI's `multiple`: a chip for each row, shown while chosen
   const chips = [...box.querySelectorAll<HTMLElement>('[id*=".chip"]')].filter((c) => /\.chip\d+$/.test(c.id))
   const many = chips.length > 0
-  const chipWords = (c: HTMLElement) => c.querySelector('[id$="t"]')!.textContent!
+  const chipWords = (c: HTMLElement) => c.querySelector('p')!.textContent!
+  // a row an owner added or renamed has no chip of its own: the first one's shape, with the row's words
+  const chipOf = (words: string) => {
+    let c = chips.find((c) => chipWords(c) === words)
+    if (c) return c
+    c = chips[0].cloneNode(true) as HTMLElement
+    for (const e of c.querySelectorAll('[id]')) e.removeAttribute('id')
+    const cross = c.querySelector('button')!
+    const name = cross.querySelector('span')!
+    name.textContent = name.textContent!.replace(chipWords(c), () => words)
+    c.querySelector('p')!.textContent = words
+    c.id = `${chips[0].id}-${chips.length}`
+    cross.id = `${c.id}x`
+    cross.dataset.added = ''
+    chips.push(c)
+    return c
+  }
   let values = chips.filter((c) => getComputedStyle(c).display !== 'none').map(chipWords)
   // the words of the button (its icon stays); the typed control's chevron holds them for a screen reader
   const words = [...trigger.querySelectorAll('span'), trigger].flatMap((e) => [...e.childNodes]).find((n) => n.nodeType === 3 && n.textContent!.trim())!
@@ -25,11 +41,12 @@ const mount: Mount = (el, settings) => {
   const menu = badge && list.parentElement!.closest<HTMLElement>('[popover]')
   // rows stand in the list or in its groups (a heading, then rows); a rule holds nothing
   const parts = [...options.children].filter((c) => c !== empty) as HTMLElement[]
-  const groups = parts.filter((c) => /\.group\d+$/.test(c.id))
-  const rules = parts.filter((c) => /\.sep\d+$/.test(c.id))
+  // a group is a heading and then rows, whatever its id
+  const groups = parts.filter((c) => c.querySelector(':scope > p:first-child + div'))
+  const rules = parts.filter((c) => !c.textContent!.trim())
   const items = parts.filter((c) => !rules.includes(c)).flatMap((c) => (groups.includes(c) ? ([...c.children].slice(1) as HTMLElement[]) : [c]))
   // a row's words are its title: a description under it is not searched or chosen
-  const wordsOf = (i: HTMLElement) => (i.querySelector('[id$="t"]') ?? i).textContent!
+  const wordsOf = (i: HTMLElement) => (i.querySelector('p') ?? i).textContent!
   const optionOf = (words: string) => [...(select?.options ?? [])].find((o) => o.value && o.textContent === words)
   const chosen = () => (select!.value ? select!.selectedOptions[0].textContent! : '')
   // what the tree shows as chosen, when its words are a row's
@@ -70,12 +87,16 @@ const mount: Mount = (el, settings) => {
     trigger.style.setProperty('anchor-name', 'none')
   }
   if (many) options.setAttribute('aria-multiselectable', 'true')
+  // the placeholder is the tree's own words under the input, so nothing changes as the script starts
   if (!popup && !off) {
-    // disabled keeps the tree's words: at half opacity a placeholder's muted colour is under check's 3:1 floor
-    ph.style.visibility = 'hidden'
-    // beside chips the words show only where the tree shows them
-    input.placeholder = many ? (getComputedStyle(ph).opacity === '0' ? '' : ph.textContent!) : placeholder
+    input.setAttribute('aria-placeholder', placeholder)
+    if (!many) {
+      // the `clear` look's tree says its chosen words there, in their colour
+      if (value) ph.style.color = 'var(--s-c-shadcn-muted-foreground)'
+      ph.textContent = placeholder
+    }
   }
+  const hint = () => (ph.style.visibility = input.value ? 'hidden' : '')
 
   items.forEach((item) => item.setAttribute('role', 'option'))
   for (const g of groups) {
@@ -90,7 +111,7 @@ const mount: Mount = (el, settings) => {
   const active = activeList(input, shown, 'data-s-cbx')
   const open = () => list.matches(':popover-open')
   const match = settings.command ? inOrder : contains
-  const filter = (query: string) => {
+  const filter = (query: string, keep?: HTMLElement) => {
     for (const i of items) i.style.display = (!select || optionOf(wordsOf(i))) && match(wordsOf(i), query) ? 'flex' : 'none'
     for (const g of groups) g.style.display = ([...g.children].slice(1) as HTMLElement[]).some((i) => i.style.display !== 'none') ? '' : 'none'
     for (const r of rules) r.style.display = query ? 'none' : ''
@@ -98,13 +119,15 @@ const mount: Mount = (el, settings) => {
     // the chosen one is marked on opening; the first match only when asked (Base UI's `autoHighlight`), and always as a Command
     const first = settings.command || (settings.auto && query) ? shown()[0] : undefined
     const at = many ? values[0] : value
-    active.set((!query && at && shown().find((i) => wordsOf(i) === at)) || first, true)
+    // a Command marks its first row on opening, a combobox the chosen one
+    active.set(keep ?? ((!query && !settings.command && at && shown().find((i) => wordsOf(i) === at)) || first), true)
   }
   const sync = () => {
     for (const i of items) {
       const on = many ? values.includes(wordsOf(i)) : wordsOf(i) === value
       i.setAttribute('aria-selected', String(on))
-      ;(i.lastElementChild as HTMLElement).style.opacity = on ? '1' : '0'
+      const check = i.querySelector<SVGElement>(':scope > svg')
+      if (check) check.style.opacity = on ? '1' : '0'
     }
     // after a chip the words start at the input's edge, as shadcn's
     if (many) {
@@ -112,8 +135,8 @@ const mount: Mount = (el, settings) => {
       const side = ph.dir === 'rtl' ? 'paddingRight' : 'paddingLeft'
       field.style[side] = input.style[side] = values.length ? '0' : '6px'
     }
+    if (many) for (const v of values) box.insertBefore(chipOf(v), field)
     for (const c of chips) c.style.display = values.includes(chipWords(c)) ? 'flex' : 'none'
-    for (const v of values) box.insertBefore(chips.find((c) => chipWords(c) === v)!, field)
     if (badge) badge.textContent = value
     else if (popup) words.textContent = value || placeholder
     else if (many) input.value = ''
@@ -123,23 +146,26 @@ const mount: Mount = (el, settings) => {
       clear.style.display = value ? 'inline-flex' : 'none'
       trigger.style.display = value ? 'none' : 'inline-flex'
     }
+    hint()
   }
   const drop = (words: string) => {
     values = values.filter((v) => v !== words)
     sync()
   }
-  const choose = (next: string) => {
+  const choose = (next: string, row?: HTMLElement) => {
     // with chips a choice is added or taken back, and the list stays
     if (many) {
       if (values.includes(next)) values = values.filter((v) => v !== next)
       else values.push(next)
       sync()
-      filter('')
+      // the mark and the list stay on the row just chosen
+      filter('', row)
       return
     }
-    value = next
+    // New York's Command takes the choice back when the chosen row is chosen again
+    value = settings.toggle && next === value ? '' : next
     if (select) {
-      select.value = optionOf(next)?.value ?? ''
+      select.value = optionOf(value)?.value ?? ''
       select.dispatchEvent(new Event('input', { bubbles: true }))
       select.dispatchEvent(new Event('change', { bubbles: true }))
     }
@@ -152,16 +178,17 @@ const mount: Mount = (el, settings) => {
   const show = () => {
     if (!open() && !off) list.showPopover({ source: popup ? trigger : box } as never)
   }
+  // a choice after typing closes even with chips, as Base UI's
+  const pick = (row: HTMLElement) => {
+    const typed = !!input.value
+    choose(wordsOf(row), row)
+    if (!many || (typed && !popup)) close()
+  }
 
   list.addEventListener('toggle', () => {
     // the menu's row stays lit while the focus is in the list (`:focus-within` stops at a popover)
     if (menu) trigger.parentElement!.setAttribute('data-s-cbx', list.matches(':popover-open') ? 'on' : 'off')
     input.setAttribute('aria-expanded', String(open()))
-    // shadcn's responsive demo is a Drawer under 768 px: the same list, at the bottom edge over a dimmed page
-    if (settings.sheet) {
-      list.style.cssText = ''
-      if (open() && matchMedia('(max-width: 767px)').matches) Object.assign(list.style, { position: 'fixed', positionArea: 'none', inset: 'auto 0 0 0', margin: '0', width: '100%', borderRadius: '10px 10px 0 0', boxShadow: '0 0 0 100vmax rgb(0 0 0 / 0.5)' })
-    }
     if (open()) {
       if (popup) input.value = ''
       input.focus()
@@ -173,7 +200,36 @@ const mount: Mount = (el, settings) => {
       if (popup && list.contains(document.activeElement)) trigger.focus()
     }
   })
+  // shadcn's responsive demo is a Drawer under 768 px: the same list, at the bottom edge over a dimmed page, sliding up and down.
+  // Placed before it shows, and the place is cleared only when the way down has ended.
+  if (settings.sheet) {
+    const shade = (a: number) => `0 0 0 100vmax rgb(0 0 0 / ${a})`
+    const down = { translate: '0 100%', transform: 'none', scale: '1', opacity: 1, boxShadow: shade(0) }
+    const up = { translate: '0 0', transform: 'none', scale: '1', opacity: 1, boxShadow: shade(0.5) }
+    const slide = (from: Keyframe, to: Keyframe) => list.animate([from, to], { duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 500, easing: 'cubic-bezier(.32,.72,0,1)' })
+    list.addEventListener('beforetoggle', (e) => {
+      if ((e as ToggleEvent).newState === 'open') {
+        for (const a of list.getAnimations()) a.cancel()
+        list.style.cssText = ''
+        if (!matchMedia('(max-width: 767px)').matches) return
+        Object.assign(list.style, { position: 'fixed', positionArea: 'none', inset: 'auto 0 0 0', margin: '0', width: '100%', borderRadius: '10px 10px 0 0', boxShadow: shade(0.5), transition: 'overlay .5s allow-discrete, display .5s allow-discrete' })
+        slide(down, up)
+      } else if (list.style.position) slide(up, down).onfinish = () => !open() && (list.style.cssText = '')
+    })
+  }
+  // in a low window the list is as high as the room above or below the control, so it never lies over it
+  if (!menu && !el.querySelector('[id$=".status"]')) {
+    const fit = () => {
+      if (!open() || list.style.position === 'fixed') return
+      const r = (popup ? trigger : box).getBoundingClientRect()
+      list.style.maxHeight = `${Math.max(r.top, innerHeight - r.bottom) - 10}px`
+    }
+    list.addEventListener('toggle', fit)
+    addEventListener('resize', fit)
+    addEventListener('scroll', fit, { capture: true, passive: true })
+  }
   input.addEventListener('input', () => {
+    hint()
     show()
     // emptying the typed control clears the choice, as Base UI does
     if (!popup && !many && !input.value) choose('')
@@ -197,10 +253,12 @@ const mount: Mount = (el, settings) => {
     if (e.key === 'Enter' && open()) {
       e.preventDefault()
       const item = active.get()
-      if (item) {
-        choose(wordsOf(item))
-        if (!many) close()
-      }
+      if (item) pick(item)
+      else if (!many) close()
+    } else if (e.key === 'Escape' && !open() && !popup && !many && input.value) {
+      // Base UI: Escape on a closed control empties it
+      e.preventDefault()
+      choose('')
     } else if (e.key === 'Tab' && open()) list.hidePopover()
     else if (e.key === 'Backspace' && many && !input.value && values.length) drop(values[values.length - 1])
     else if (open()) active.key(e)
@@ -212,15 +270,17 @@ const mount: Mount = (el, settings) => {
   options.addEventListener('mousedown', (e) => e.preventDefault())
   options.addEventListener('click', (e) => {
     const item = items.find((i) => i.contains(e.target as Node))
-    if (!item) return
-    choose(wordsOf(item))
-    if (!many) close()
+    if (item) pick(item)
   })
-  for (const c of chips)
-    c.querySelector('button')!.addEventListener('click', () => {
-      drop(chipWords(c))
+  // the chips' crosses, those made later too
+  if (many)
+    box.addEventListener('click', (e) => {
+      const chip = chips.find((c) => c.querySelector('button')!.contains(e.target as Node))
+      if (!chip) return
+      drop(chipWords(chip))
       input.focus()
     })
+  q('more')?.setAttribute('aria-label', 'Open menu')
   clear?.addEventListener('click', () => {
     choose('')
     input.focus()
@@ -247,6 +307,9 @@ const mount: Mount = (el, settings) => {
       sync()
     }
     select.addEventListener('change', read)
+    // a refused empty form puts the focus on the unseen select: the control shows the ring for it
+    select.addEventListener('focus', () => Object.assign(box.style, { outline: '1px solid transparent', boxShadow: '0 0 0 3px color-mix(in oklab, var(--s-c-shadcn-ring) 50%, transparent)' }))
+    select.addEventListener('blur', () => Object.assign(box.style, { outline: '', boxShadow: '' }))
     select.form?.addEventListener('reset', () => setTimeout(read))
     // the label's words put the focus in the control, not in the select under it
     select.labels?.[0]?.addEventListener('click', (e) => {
