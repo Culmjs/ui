@@ -144,6 +144,9 @@ function styleAllows(style: StyleName, shared: Allow[]): Allow[] {
   ]
 }
 
+/** A tap target of shadcn's own under 24 px: covered at `floor` px of its smaller side and above. */
+const tapFloor = (floor: number, block: string, ...parts: string[]): Allow[] => parts.map((part) => ({ rule: 'tap-target', block, part, floor }))
+
 const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, calendarBlock, cardBlock, carousel, ...chartBlocks(), checkboxBlock, collapsible, combobox, command, dialog, drawer, sheet, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, menubar, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, scrollAreaBlock, selectBlock, navigationMenu, paginationBlock, sliderBlock, switchBlock, sonner, table, dataTableBlock, messageScrollerBlock, textareaBlock, toast, typography, tabs, toggle, toggleGroup, traceBlock, codeBlockBlock, questionnaireBlock, dropdownMenuBlock, contextMenuBlock, resizableBlock, inputOtpBlock, hoverCardBlock, popoverBlock, tooltipBlock, ...SCREEN_BLOCKS, sidebarBlock, sidebar01Kit('new-york'), sidebar02Kit('new-york'), sidebar03Kit('new-york'), sidebar04Kit('new-york'), sidebar05Kit('new-york'), sidebar06Kit('new-york'), sidebar07Kit('new-york'), sidebar08Kit('new-york'), sidebar14Kit('new-york'), sidebar13Kit('new-york'), sidebar10Kit('new-york'), sidebar09Kit('new-york'), sidebar11Kit('new-york'), sidebar16Kit('new-york'), checkpointBlock, confirmationBlock, reasoningBlock, sourcesBlock, suggestionBlock, toolBlock, fileTreeBlock, contextBlock, inlineCitationBlock, planBlock, taskBlock, queueBlock, chainOfThoughtBlock, terminalBlock, stackTraceBlock, testResultsBlock, subagentBlock, modelSelectorBlock, promptInputBlock, chatBlock]
 
 /** A block in a style: the converted blocks are built from the style's table, the others are New York's. This is the one list of converted blocks: converting a block adds a line here (STYLES.md). */
@@ -295,7 +298,23 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       ...allowParts('overlap', 'shadcn.calendar', 'date', 'isl'),
       // the month buttons lie over the ends of the heading, as shadcn's nav does
       ...allowParts('overlap', 'shadcn.calendar', 'm0prevb', 'm0nextb', 'm1nextb', 'm0nav', 'm1nav'),
-      // no entry for the badge's link (22 px), the marker's link (20 px) and the breadcrumb's links (20 px): shadcn's own sizes, under the 24 px floor (FLOOR.tapSide) an allow cannot lower, so culm check reports them (gap tap-floor)
+      // shadcn's own targets under 24 px, each covered down to its exact size and no lower (`floor`, core's least is 16), so a smaller one is still reported: the badge as a link (22 px in New York, 20 in Nova and Rhea), the marker's and the breadcrumb's links, the trace's rows and link, the AI elements' rows and "Forgot your password?" (a text-sm line, 20 px), and the data table's ticks (16 px)
+      ...tapFloor(style === 'new-york' ? 22 : 20, 'shadcn.badge', 'link'),
+      ...tapFloor(20, 'shadcn.marker', 'link'),
+      ...tapFloor(20, 'shadcn.breadcrumb', 'l1a', 'l2a'),
+      ...tapFloor(16, 'shadcn.data-table', 'boxall', 'box1', 'box2', 'box3', 'box4', 'box5'),
+      ...tapFloor(20, 'shadcn.trace', 'trigger', 'link'),
+      ...['01', '02', '03', '04'].flatMap((n) => tapFloor(20, `shadcn.login-${n}`, 'forgot')),
+      ...['reasoning', 'sources', 'tool'].flatMap((b) => tapFloor(20, `shadcn.ai.${b}`, 'trigger')),
+      ...tapFloor(20, 'shadcn.ai.chain-of-thought', 'k7', 'k8', 'r1trigger', 'r3trigger', 'r5trigger', 'r9trigger'),
+      ...tapFloor(20, 'shadcn.ai.chat', 'r1trigger', 'r3trigger'),
+      ...tapFloor(20, 'shadcn.ai.plan', 'r1trigger'),
+      ...tapFloor(20, 'shadcn.ai.queue', 'r1trigger', 'r3trigger', 'r6trigger', 'r8trigger', 'r10trigger'),
+      ...tapFloor(20, 'shadcn.ai.stack-trace', 'k4', 'k5', 'k6', 'k7', 'r1trigger', 'r3trigger', 'r6trigger', 'r8trigger'),
+      ...tapFloor(20, 'shadcn.ai.subagent', 'r1trigger', 'r3trigger', 'r5trigger', 'r7trigger'),
+      ...tapFloor(20, 'shadcn.ai.task', 'r1trigger', 'r6trigger'),
+      ...tapFloor(20, 'shadcn.ai.terminal', 'r1trigger', 'r2trigger', 'r3trigger', 'r5trigger'),
+      ...tapFloor(20, 'shadcn.ai.test-results', 'r1trigger', 'r3trigger', 'r8trigger', 'r11trigger', 'r14trigger', 'r17trigger'),
       // the bubble's link content is 40.75 px tall (text-sm over 22.75, py-2, border 1); the confirm look's button is shadcn's ghost xs, 24 px
       { rule: 'tap-target', block: 'shadcn.bubble', part: 'link' },
       { rule: 'tap-target', block: 'shadcn.bubble', part: 'action' },
@@ -309,7 +328,6 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       { rule: 'tap-target', block: 'shadcn.attachment', part: 'trigger' },
       // the group's cards carry the same buttons with their ids numbered: the group look draws the three cards' ghost icon-xs buttons (a21 to a23, 24 px); every other button of the block (a11 to a15, a24, a25, trigger1 to trigger5) is hidden in both looks, so none is ever read
       ...allowParts('tap-target', 'shadcn.attachment-group', 'a21', 'a22', 'a23'),
-      // the ticks are shadcn's 16 px, under the floor (gap tap-floor): no entry
       ...allowParts('tap-target', 'shadcn.message-scroller', 'reload', 'plus', 'send', 'act', 'jump', 'preset', 'rail', 'role2', 'pos1', 'pos2', 'role1on', 'pos3on'),
       ...allowParts('contrast', 'shadcn.message-scroller', 'pos1', 'pos2'),
       // previous-context's slider: the filled part and the thumb lie on the rail
@@ -331,7 +349,7 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       { rule: 'tap-target', block: 'shadcn.item-group', part: 'i2action' },
       { rule: 'tap-target', block: 'shadcn.item-group', part: 'i3action' },
       { rule: 'tap-target', block: 'shadcn.form', part: 'submit' },
-      // the screens (login-01 to signup-05): the submit and the provider buttons are shadcn's default size (36 px); the logo link is a 24 px mark; "Forgot your password?" is a 20 px line, under the 24 px floor (gap tap-floor)
+      // the screens (login-01 to signup-05): the submit and the provider buttons are shadcn's default size (36 px); the logo link is a 24 px mark
       ...allowParts('tap-target', 'shadcn.login-01', 'submit', 'provider'),
       ...allowParts('tap-target', 'shadcn.login-02', 'submit', 'github', 'logo'),
       ...allowParts('tap-target', 'shadcn.login-03', 'submit', 'apple', 'google', 'logo'),
@@ -348,16 +366,18 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       { rule: 'tap-target', block: 'shadcn.field-layout', part: 'action' },
       // the input group's button is 24 px tall (h-6): shadcn's own size, at the 24 px floor of an exception
       { rule: 'tap-target', block: 'shadcn.input-group', part: 'action' },
-      // a tab is 29 px tall (the list's h-9 less its 3 px padding and 1 px). The toggle (32, 36 and 40 px tall) and the group's items (24 to 42 px wide, 36 px tall) are shadcn's own sizes too. The toggle's and the group's entries, and the tabs' in the icons look, take effect when core fixes allow-has-layer: a block with a `has` layer is never as inserted to check (core ask allow-has-layer)
+      // a tab is 29 px tall (the list's h-9 less its 3 px padding and 1 px). The toggle (32, 36 and 40 px tall) and the group's items (24 to 42 px wide, 36 px tall) are shadcn's own sizes too. The toggle's and the group's entries, and the tabs' in the icons look, hold on the blocks as inserted (a setting written by a function, like the toggle's size, makes a block not as inserted: gap edited-allows)
       ...allowParts('tap-target', 'shadcn.tabs', 't1', 't2', 't3'),
       { rule: 'tap-target', block: 'shadcn.toggle', part: '$root' },
       ...allowParts('tap-target', 'shadcn.toggle-group', 'i1', 'i2', 'i3'),
-      // the dialog's trigger is shadcn's outline button, 36 px. The closed dialog's other buttons (Cancel, Save changes, Close, Continue: 36 px) are not drawn, so check never reads them and they have no entry; the close X is a 16 px square, under the 24 px floor (gap tap-floor)
+      // the dialog's trigger is shadcn's outline button, 36 px. The closed dialog's other buttons (Cancel, Save changes, Close, Continue: 36 px) are not drawn, so check never reads them and they have no entry
       { rule: 'tap-target', block: 'shadcn.dialog', part: 'trigger' },
-      // the sheet's trigger is the outline button, 36 px (the footer's buttons and the close X are in the closed sheet, never read)
+      // the sheet's trigger is the outline button, 36 px (the footer's buttons are in the closed sheet, never read)
       { rule: 'tap-target', block: 'shadcn.sheet', part: 'trigger' },
       // the drawer's trigger is the outline button, 36 px (the stepper's 32 px buttons and the footer's are in the closed drawer, never read)
       { rule: 'tap-target', block: 'shadcn.drawer', part: 'trigger' },
+      // New York's close X is 16 px (Nova's and Rhea's is the 28 or 32 px ghost button). Check reads the page closed, so it never sees it
+      ...(style === 'new-york' ? [...tapFloor(16, 'shadcn.dialog', 'close'), ...tapFloor(16, 'shadcn.sheet', 'close')] : []),
       // the drawer demo's bar chart is painted #000000 in both schemes: shadcn's own `hsl(var(--foreground))` is invalid over the v4 oklch variables, so its page draws it black (the drawer's exact spec compares both schemes)
       { rule: 'raw-colour', block: 'shadcn.drawer', part: 'chart' },
       // the menubar's triggers are shadcn's own: py-1 around text-sm in new-york (28 px), py-[2px] in nova and rhea (24 px, at the 24 px floor)
@@ -385,9 +405,9 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       ...allowParts('contrast', 'shadcn.avatar-group', 'a1t', 'a2t', 'a3t', 'countt'),
       ...allowParts('contrast', 'shadcn.bubble', 'content', 'content2', 'content3', 'link'),
       ...['field', 'label', 'native-select'].flatMap((b) => allowParts('contrast', `shadcn.${b}`, '$root')),
-      // the pressed toggle's text, muted-foreground on its pill, is 3.6:1 (takes effect when core fixes allow-has-layer)
+      // the pressed toggle's text, muted-foreground on its pill, is 3.6:1
       { rule: 'contrast', block: 'shadcn.toggle', part: '$root' },
-      // New York's filled icon is Tailwind's blue-500 as a hex (docs: `fill-blue-500 stroke-blue-500`), the same in light and dark: the palette has no blue token (takes effect when core fixes allow-has-layer)
+      // New York's filled icon is Tailwind's blue-500 as a hex (docs: `fill-blue-500 stroke-blue-500`), the same in light and dark: the palette has no blue token
       { rule: 'raw-colour', block: 'shadcn.toggle', part: 'icf' },
       ...allowParts('contrast', 'shadcn.item', 'description'),
       ...allowParts('contrast', 'shadcn.item-group', 'i1description', 'i2description', 'i3description'),
@@ -449,7 +469,7 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       ...allowParts('stretched-button', 'shadcn.attachment', 'trigger'),
       ...allowParts('stretched-button', 'shadcn.item', 'cover'),
       ...allowParts('stretched-button', 'shadcn.marker', 'link'),
-      // n5: trace, code-block and questionnaire. Contrast: the code block's text and line numbers are muted-foreground and its highlighted fill (3.6 to 4.3:1, shadcn's own colours); the trace's title and description are under 3:1 when pending (opacity-60) and have no entry (gap contrast-pending-step); the trace's trigger and link are 20 px tall, shadcn's own, under the 24 px floor (gap tap-floor)
+      // n5: trace, code-block and questionnaire. Contrast: the code block's text and line numbers are muted-foreground and its highlighted fill (3.6 to 4.3:1, shadcn's own colours); the trace's title and description are under 3:1 when pending (opacity-60) and have no entry (gap contrast-pending-step); 
       ...allowParts('contrast', 'shadcn.code-block', 'code', 'label', 'mark2', 'mark3', ...Array.from({ length: 12 }, (_, i) => `num${i + 1}`)),
       ...allowParts('tap-target', 'shadcn.code-block', 'copy'),
       // the code block's floating actions lie over its content; the trace's trigger and link, and the questionnaire's choice button, are transparent hit areas over their row (shadcn's `absolute inset-0` button and link), so they overlap what they cover and the choice is as wide as its parent

@@ -27,17 +27,18 @@ test('folder site: culm check measures the page with the button and the card and
 
 // The display blocks (every badge and alert variant) are on a page of their own: the kit page has no room for them under core's 16,000 byte css ceiling.
 // culm check reads each fill and its text there: the contrast of destructive text on the card, and of the description at destructive/90, finds nothing.
-// The six badges as an <a> are 22 px tall (shadcn's own size). A tap-target allow cannot cover a target under 24 px (core's floor), so check reports them: the one finding, six times.
-test('folder site: culm check on the display page finds only the 22 px badge links (gap tap-floor)', async () => {
+// The six badges as an <a> are 22 px tall (shadcn's own size), which the plug-in's entry covers with `floor: 22`: the one finding, six times.
+test('folder site: culm check on the display page finds only the allowed 22 px badge links', async () => {
   const site = await kitSite(undefined, false, true)
   try {
     const r = spawnSync('node', [CULM, 'check'], { cwd: site, encoding: 'utf8', timeout: 120_000 })
     console.log(`SPIKE culm check (display): exit ${r.status}; stdout ${JSON.stringify(r.stdout)}`)
     // the findings are on stderr, the count on stdout
     const findings = r.stderr.split('\n').filter((l) => l.startsWith('pages/'))
+    assert.equal(r.status, 0, r.stdout + r.stderr)
     assert.equal(findings.length, 6, r.stdout + r.stderr)
-    for (const f of findings) assert.match(f, /tap-target Button "Badge link" is \d+ x 22 px on phone/)
-    assert.match(r.stdout, /: 6 findings, 0 not measured\./)
+    for (const f of findings) assert.match(f, /tap-target Button "Badge link" is \d+ x 22 px on phone.*\(allowed by/)
+    assert.match(r.stdout, /: 6 findings \(6 allowed\), 0 not measured\./)
   } finally {
     await removeSite(site)
   }
@@ -75,14 +76,13 @@ test('folder site: culm check on the ticks page finds nothing: the radio group, 
   }
 })
 // The navigation blocks are on a page of their own too: the button group and the breadcrumb. culm check reads their contrast and tap targets: the group's 36 px buttons are allowed by name,
-// and the breadcrumb's two links are 20 px tall (text-sm over 20, shadcn's own size), under the 24 px floor of an allow, so check reports them (gap tap-floor).
-test('folder site: culm check on the navigation page finds only the allowed 36 px group buttons and the 20 px breadcrumb links (gap tap-floor)', async () => {
+// and the breadcrumb's two links are 20 px tall (text-sm over 20, shadcn's own size), allowed with `floor: 20`.
+test('folder site: culm check on the navigation page finds nothing but the allowed 36 px group buttons and 20 px breadcrumb links', async () => {
   const site = await kitSite(undefined, false, false, false, true)
   try {
     const r = spawnSync('node', [CULM, 'check'], { cwd: site, encoding: 'utf8', timeout: 120_000 })
-    const findings = r.stderr.split('\n').filter((l) => l.startsWith('pages/') && !l.includes('(allowed by'))
-    assert.equal(findings.length, 2, r.stdout + r.stderr)
-    for (const f of findings) assert.match(f, /tap-target Button "Link" is \d+ x 20 px on phone/)
+    assert.equal(r.status, 0, r.stdout + r.stderr)
+    assert.equal(r.stderr.split('\n').filter((l) => /tap-target Button "Link" is \d+ x 20 px on phone.*\(allowed by/.test(l)).length, 2, r.stderr)
     assert.match(r.stdout, /: (\d+) findings \((\d+) allowed\), 0 not measured\./)
   } finally {
     await removeSite(site)
@@ -100,7 +100,7 @@ test('folder site: culm check on the pagination page finds nothing but the allow
   }
 })
 // The overlays are on pages of their own, one each (their css together is over the ceiling): the dialog is closed, and culm check measures what is drawn, so it reads the one trigger (the outline button, 36 px, allowed by name) and not the closed dialog's buttons.
-// The 16 px close X is under the 24 px floor of an allow, so check would report it if it were drawn (gap tap-floor); the page is measured closed, which is how a visitor first sees it.
+// The 16 px close X has an entry too (`floor: 16`); the page is measured closed, which is how a visitor first sees it, so check does not read it.
 for (const [overlays, trigger] of [[true, /Button "Trigger" is 115 x 36 px on phone/], ['alert', /Button "Trigger" is 116 x 36 px on phone/]] as const)
   test(`folder site: culm check on the ${overlays === true ? 'dialog' : 'alert dialog'} page measures the closed dialog's trigger only, allowed (the close X is not drawn)`, async () => {
     const site = await kitSite(undefined, false, false, false, false, false, overlays)
@@ -113,7 +113,6 @@ for (const [overlays, trigger] of [[true, /Button "Trigger" is 115 x 36 px on ph
       await removeSite(site)
     }
   })
-test.todo('gap tap-floor: the badge as an <a> is 22 px tall, under the 24 px floor of a tap-target allow, so culm check reports it')
 
 let dir: string
 let page: Page

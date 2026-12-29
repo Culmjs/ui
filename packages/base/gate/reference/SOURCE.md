@@ -579,7 +579,7 @@ What `culm check` finds on shadcn's own blocks as inserted, and which findings t
 
 **Method.** `compositionPages()` in `packages/shadcn/__tests__/fixture.ts` places every `shadcn.*` block in every composition with the short form `{block}` (so each root has its `origin`), on six pages of at most 1,900 elements (core's ceiling is 2,000, `compile/budgets.ts`), each with the css ceiling lifted by the site's own `limits.css: false` (only the css ceiling is a site's to move, `compile/budgets.ts`: the pages' css is 13,358 to 76,341 bytes (re-measured 2026-12-17 on the built pages' style, 6 pages of 82, 235, 315, 109, 96 and 124 compositions) against the 16,000 B ceiling, so no folder site could hold them as they are). A composition is a look with its settings: every look at its defaults; each option of each select and each switch on, alone; the link settings set together; every shown part and link on together; and in that arrangement each other option of each select. Number and text settings keep their defaults. 961 compositions (787 at Task 11; the fixture grew with each later task's settings and looks, and Task 8 of plan 3 added `cancelVariant`, `actionVariant` and `fields`; re-counted with `compositionPages()` on 2026-12-17), 6 cells each (1280, 834, 390 px, light and dark). `culm check` ran with every class (the CLI's default 1 and 2; class 3 is advice and fails nothing). Run with no `allow`, then with the entries below. Every finding is class 2: there is no class 1 finding on any page.
 
-**Rules.** An allow matches the finding's block and part exactly, and only while the block's root is as inserted (`measure/checks.ts:1386-1391`; `isAsInserted`, `registry/block.ts:340`). A finding that names two nodes (an overlap) needs an entry for each. Two floors no entry lowers (`measure/checks.ts:79`, `:84-100`): a contrast under 3:1 and a tap target whose smaller side is under 24 px. Those are the `gap` rows: no entry, and `culm check` reports each; they are listed under Gaps below with all four parts. `tap-target` is read on a phone only (`measure/checks.ts:667`), and only for an `<a>` or `<button>` (`measure/probe.ts:98-99`): a checkbox, a radio and a switch are `<input>`s, so check reads no tap target for them and there is no gap for their 16 px and 32 x 18 px sizes. `contrast` skips a `:disabled` control (tools `measure/contrast.ts:171-172`); the 3.3:1 of a disabled field, label, checkbox, radio group, select and switch is shadcn's `opacity-50` on an element that is not `:disabled`, over the floor, so allowed.
+**Rules.** An allow matches the finding's block and part exactly, and only while the block's root is as inserted (`measure/checks.ts:1386-1391`; `isAsInserted`, `registry/block.ts:340`). A finding that names two nodes (an overlap) needs an entry for each. Two floors no entry lowers (`measure/checks.ts`, `meetsFloor`): a contrast under 3:1 and a tap target whose smaller side is under 16 px. An entry keeps a tap target at 24 px unless it carries `floor` (16 to 24); the kit gives `floor` only to shadcn's own smaller targets, at the exact size read, so a smaller one is still reported (`check.spec.ts`'s last test holds each floor to the size). Findings under a floor are the `gap` rows: no entry, and `culm check` reports each; they are listed under Gaps below with all four parts. `tap-target` is read on a phone only (`measure/checks.ts:667`), and only for an `<a>` or `<button>` (`measure/probe.ts:98-99`): a checkbox, a radio and a switch are `<input>`s, so check reads no tap target for them and there is no gap for their 16 px and 32 x 18 px sizes. `contrast` skips a `:disabled` control (tools `measure/contrast.ts:171-172`); the 3.3:1 of a disabled field, label, checkbox, radio group, select and switch is shadcn's `opacity-50` on an element that is not `:disabled`, over the floor, so allowed.
 
 Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries because its cover link was ours and a kit design without it existed; the item's cover below has none, see item-link-focus):
 
@@ -587,7 +587,7 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 - `overflow` and `off-screen` on the carousel's Previous and Next (W2 n4): shadcn places them outside the carousel (`-left-12`, `-right-12`), so their wrappers reach 48 px past it and, on a phone, Next's 32 px past the screen, as shadcn's own do (parts `nxw`, `pvoff`).
 - The hover card's and the tooltip's panels no longer have `overflow`, `off-screen` or `overlap` entries: they are anchored popover layers closed as inserted, so check does not read them (beta.10 swap of hover card and tooltip; before it, their open state panels reached past the block and, on a phone, past the screen). Their triggers' `tap-target` entries stay (shadcn's own 36 px outline button).
 - `overflow` on the vertical tabs' indicators (parts `ul1` to `ul3`): shadcn's `after:-right-1` puts the 2 px bar 3 px past its tab.
-- `contrast` and `raw-colour` on the toggle: a pressed toggle's muted text on its pill is 3.6:1, shadcn's own; New York's docs fill the pressed bookmark with Tailwind's blue-500 (`#2b7fff`, part `icf`), which no palette slot holds. The toggle's and the group's entries take effect only once core fixes `allow-has-layer` (a block with a `has` layer is never read as inserted).
+- `contrast` and `raw-colour` on the toggle: a pressed toggle's muted text on its pill is 3.6:1, shadcn's own; New York's docs fill the pressed bookmark with Tailwind's blue-500 (`#2b7fff`, part `icf`), which no palette slot holds.
 - `emoji-icon` on the bubble's reactions: shadcn's reaction is an emoji character in a ghost button (`shadcn.bubble`, parts `r1`, `r2`).
 - `overflow` on the typography list's bullet: `list-disc` in a `ul` with `ml-6`, the bullet is a 5 px dot placed 17 px left of its item, in the list's own padding (`typography.ts`, parts `i1d` to `i3d`).
 - `overlap`, each by design in shadcn: the attachment's `AttachmentTrigger` is `absolute inset-0 z-10` over the card (parts `trigger`, `hbox`, `content`, `actions`, `vbox`); the item's cover link is the kit's own device for gap item-link-focus, not shadcn's structure (shadcn's Item is itself the `a`, so nothing overlaps; core's containers take no link, and three designs were tried), laid over its media, header, content and footer; the avatar group is `-space-x-2` (8 px) and the avatar's badge is `absolute right-0 bottom-0`; the bubble's reactions are `absolute bottom-0 ... translate-y-3/4` under the bubble (6 px of the content); the typography's inline code sits in a paragraph's line.
@@ -778,44 +778,44 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | overlap | shadcn.select | btn | allowed | the trigger's button over the value |
 | overlap | shadcn.select | val | allowed | 82 x 20 px |
 | overlap | shadcn.select | chevron | allowed | 16 x 16 px, the Right to left look's chevron under the button |
-| tap-target | shadcn.ai.chain-of-thought | k7 | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
-| tap-target | shadcn.ai.chain-of-thought | k8 | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
-| tap-target | shadcn.ai.chain-of-thought | r1trigger | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
-| tap-target | shadcn.ai.chain-of-thought | r3trigger | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
-| tap-target | shadcn.ai.chain-of-thought | r5trigger | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
-| tap-target | shadcn.ai.chain-of-thought | r9trigger | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
+| tap-target | shadcn.ai.chain-of-thought | k7 | allowed | a row or link, 20 px tall (as shadcn.trace); floor 20 |
+| tap-target | shadcn.ai.chain-of-thought | k8 | allowed | a row or link, 20 px tall (as shadcn.trace); floor 20 |
+| tap-target | shadcn.ai.chain-of-thought | r1trigger | allowed | a row or link, 20 px tall (as shadcn.trace); floor 20 |
+| tap-target | shadcn.ai.chain-of-thought | r3trigger | allowed | a row or link, 20 px tall (as shadcn.trace); floor 20 |
+| tap-target | shadcn.ai.chain-of-thought | r5trigger | allowed | a row or link, 20 px tall (as shadcn.trace); floor 20 |
+| tap-target | shadcn.ai.chain-of-thought | r9trigger | allowed | a row or link, 20 px tall (as shadcn.trace); floor 20 |
 | tap-target | shadcn.ai.checkpoint | restore | allowed | 63 x 24 px |
 | tap-target | shadcn.ai.confirmation | approve | allowed | 74 x 32 px |
 | tap-target | shadcn.ai.confirmation | deny | allowed | 52 x 32 px |
-| tap-target | shadcn.ai.plan | r1trigger | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
-| tap-target | shadcn.ai.queue | r10trigger | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
-| tap-target | shadcn.ai.queue | r1trigger | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
-| tap-target | shadcn.ai.queue | r3trigger | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
-| tap-target | shadcn.ai.queue | r6trigger | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
-| tap-target | shadcn.ai.queue | r8trigger | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
-| tap-target | shadcn.ai.reasoning | trigger | gap tap-floor | as shadcn.trace trigger: the row, 20 px tall |
-| tap-target | shadcn.ai.sources | trigger | gap tap-floor | as shadcn.trace trigger: the row, 20 px tall |
-| tap-target | shadcn.ai.stack-trace | k4 | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
-| tap-target | shadcn.ai.stack-trace | k5 | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
-| tap-target | shadcn.ai.stack-trace | k6 | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
-| tap-target | shadcn.ai.stack-trace | k7 | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
-| tap-target | shadcn.ai.stack-trace | r1trigger | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
-| tap-target | shadcn.ai.stack-trace | r3trigger | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
-| tap-target | shadcn.ai.stack-trace | r6trigger | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
-| tap-target | shadcn.ai.stack-trace | r8trigger | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
+| tap-target | shadcn.ai.plan | r1trigger | allowed | a row or link, 20 px tall (as shadcn.trace); floor 20 |
+| tap-target | shadcn.ai.queue | r10trigger | allowed | a row or link, 20 px tall (as shadcn.trace); floor 20 |
+| tap-target | shadcn.ai.queue | r1trigger | allowed | a row or link, 20 px tall (as shadcn.trace); floor 20 |
+| tap-target | shadcn.ai.queue | r3trigger | allowed | a row or link, 20 px tall (as shadcn.trace); floor 20 |
+| tap-target | shadcn.ai.queue | r6trigger | allowed | a row or link, 20 px tall (as shadcn.trace); floor 20 |
+| tap-target | shadcn.ai.queue | r8trigger | allowed | a row or link, 20 px tall (as shadcn.trace); floor 20 |
+| tap-target | shadcn.ai.reasoning | trigger | allowed | as shadcn.trace trigger: the row, 20 px tall; floor 20 |
+| tap-target | shadcn.ai.sources | trigger | allowed | as shadcn.trace trigger: the row, 20 px tall; floor 20 |
+| tap-target | shadcn.ai.stack-trace | k4 | allowed | a row or link, 20 px tall (as shadcn.trace); floor 20 |
+| tap-target | shadcn.ai.stack-trace | k5 | allowed | a row or link, 20 px tall (as shadcn.trace); floor 20 |
+| tap-target | shadcn.ai.stack-trace | k6 | allowed | a row or link, 20 px tall (as shadcn.trace); floor 20 |
+| tap-target | shadcn.ai.stack-trace | k7 | allowed | a row or link, 20 px tall (as shadcn.trace); floor 20 |
+| tap-target | shadcn.ai.stack-trace | r1trigger | allowed | a row or link, 20 px tall (as shadcn.trace); floor 20 |
+| tap-target | shadcn.ai.stack-trace | r3trigger | allowed | a row or link, 20 px tall (as shadcn.trace); floor 20 |
+| tap-target | shadcn.ai.stack-trace | r6trigger | allowed | a row or link, 20 px tall (as shadcn.trace); floor 20 |
+| tap-target | shadcn.ai.stack-trace | r8trigger | allowed | a row or link, 20 px tall (as shadcn.trace); floor 20 |
 | tap-target | shadcn.ai.suggestion | s1 | allowed | 150 x 32 px |
 | tap-target | shadcn.ai.suggestion | s2 | allowed | 150 x 32 px |
 | tap-target | shadcn.ai.suggestion | s3 | allowed | 150 x 32 px |
 | tap-target | shadcn.ai.suggestion | s4 | allowed | 150 x 32 px |
 | tap-target | shadcn.ai.suggestion | s5 | allowed | 150 x 32 px |
 | tap-target | shadcn.ai.suggestion | s6 | allowed | 150 x 32 px |
-| tap-target | shadcn.ai.task | r1trigger | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
-| tap-target | shadcn.ai.task | r6trigger | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
-| tap-target | shadcn.ai.terminal | r1trigger | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
-| tap-target | shadcn.ai.terminal | r2trigger | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
-| tap-target | shadcn.ai.terminal | r3trigger | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
-| tap-target | shadcn.ai.terminal | r5trigger | gap tap-floor | a row or link, 20 px tall (as shadcn.trace) |
-| tap-target | shadcn.ai.tool | trigger | gap tap-floor | as shadcn.trace trigger: the row, 20 px tall |
+| tap-target | shadcn.ai.task | r1trigger | allowed | a row or link, 20 px tall (as shadcn.trace); floor 20 |
+| tap-target | shadcn.ai.task | r6trigger | allowed | a row or link, 20 px tall (as shadcn.trace); floor 20 |
+| tap-target | shadcn.ai.terminal | r1trigger | allowed | a row or link, 20 px tall (as shadcn.trace); floor 20 |
+| tap-target | shadcn.ai.terminal | r2trigger | allowed | a row or link, 20 px tall (as shadcn.trace); floor 20 |
+| tap-target | shadcn.ai.terminal | r3trigger | allowed | a row or link, 20 px tall (as shadcn.trace); floor 20 |
+| tap-target | shadcn.ai.terminal | r5trigger | allowed | a row or link, 20 px tall (as shadcn.trace); floor 20 |
+| tap-target | shadcn.ai.tool | trigger | allowed | as shadcn.trace trigger: the row, 20 px tall; floor 20 |
 | tap-target | shadcn.carousel | nx | allowed | 32 x 32 |
 | tap-target | shadcn.context-menu | more | allowed | 84 x 36 |
 | tap-target | shadcn.message-scroller | reload | allowed | 32 x 32 |
@@ -844,28 +844,28 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | tap-target | shadcn.data-table | more5 | allowed | 32 x 32 |
 | tap-target | shadcn.data-table | prev | allowed | 83 x 32 |
 | tap-target | shadcn.data-table | next | allowed | 57 x 32 |
-| tap-target | shadcn.data-table | boxall | gap tap-floor | 16 x 16 |
-| tap-target | shadcn.data-table | box1 | gap tap-floor | 16 x 16 |
-| tap-target | shadcn.data-table | box2 | gap tap-floor | 16 x 16 |
-| tap-target | shadcn.data-table | box3 | gap tap-floor | 16 x 16 |
-| tap-target | shadcn.data-table | box4 | gap tap-floor | 16 x 16 |
-| tap-target | shadcn.data-table | box5 | gap tap-floor | 16 x 16 |
+| tap-target | shadcn.data-table | boxall | allowed | 16 x 16; floor 16 |
+| tap-target | shadcn.data-table | box1 | allowed | 16 x 16; floor 16 |
+| tap-target | shadcn.data-table | box2 | allowed | 16 x 16; floor 16 |
+| tap-target | shadcn.data-table | box3 | allowed | 16 x 16; floor 16 |
+| tap-target | shadcn.data-table | box4 | allowed | 16 x 16; floor 16 |
+| tap-target | shadcn.data-table | box5 | allowed | 16 x 16; floor 16 |
 | tap-target | shadcn.dropdown-menu | trigger | allowed | 70 x 36 |
 | tap-target | shadcn.hover-card | trigger | allowed | 84 x 36 |
-| tap-target | shadcn.login-01 | forgot | gap tap-floor | 148 x 20 px |
+| tap-target | shadcn.login-01 | forgot | allowed | 148 x 20 px; floor 20 |
 | tap-target | shadcn.login-01 | provider | allowed | 334 x 36 px |
 | tap-target | shadcn.login-01 | submit | allowed | 334 x 36 px |
-| tap-target | shadcn.login-02 | forgot | gap tap-floor | 148 x 20 px |
+| tap-target | shadcn.login-02 | forgot | allowed | 148 x 20 px; floor 20 |
 | tap-target | shadcn.login-02 | github | allowed | 320 x 36 px |
 | tap-target | shadcn.login-02 | logo | allowed | 98 x 24 px |
 | tap-target | shadcn.login-02 | submit | allowed | 320 x 36 px |
 | tap-target | shadcn.login-03 | apple | allowed | 334 x 36 px |
-| tap-target | shadcn.login-03 | forgot | gap tap-floor | 148 x 20 px |
+| tap-target | shadcn.login-03 | forgot | allowed | 148 x 20 px; floor 20 |
 | tap-target | shadcn.login-03 | google | allowed | 334 x 36 px |
 | tap-target | shadcn.login-03 | logo | allowed | 98 x 24 px |
 | tap-target | shadcn.login-03 | submit | allowed | 334 x 36 px |
 | tap-target | shadcn.login-04 | apple | allowed | 117 x 36 px |
-| tap-target | shadcn.login-04 | forgot | gap tap-floor | 148 x 20 px |
+| tap-target | shadcn.login-04 | forgot | allowed | 148 x 20 px; floor 20 |
 | tap-target | shadcn.login-04 | google | allowed | 117 x 36 px |
 | tap-target | shadcn.login-04 | meta | allowed | 117 x 36 px |
 | tap-target | shadcn.login-04 | submit | allowed | 384 x 36 px |
@@ -1143,8 +1143,8 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | stretched-button | shadcn.questionnaire | c12b | allowed | 510 px wide |
 | stretched-button | shadcn.questionnaire | c13b | allowed | 510 px wide |
 | tap-target | shadcn.code-block | copy | allowed | 24 x 24 px |
-| tap-target | shadcn.trace | link | gap tap-floor | 96 x 20 px |
-| tap-target | shadcn.trace | trigger | gap tap-floor | 168 x 20 px |
+| tap-target | shadcn.trace | link | allowed | 96 x 20 px; floor 20 |
+| tap-target | shadcn.trace | trigger | allowed | 168 x 20 px; floor 20 |
 | tap-target | shadcn.tabs | t1 | allowed | 73 x 29 to 95 x 29 px |
 | tap-target | shadcn.tabs | t2 | allowed | 75 x 29 to 104 x 29 px |
 | tap-target | shadcn.tabs | t3 | allowed | 54 x 29 to 82 x 30 px |
@@ -1223,9 +1223,9 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | tap-target | shadcn.attachment-group | a21 | allowed | 24 x 24 px |
 | tap-target | shadcn.attachment-group | a22 | allowed | 24 x 24 px |
 | tap-target | shadcn.attachment-group | a23 | allowed | 24 x 24 px |
-| tap-target | shadcn.badge | link | gap tap-floor | 55 x 22 px |
-| tap-target | shadcn.breadcrumb | l1a | gap tap-floor | 38 x 20 px |
-| tap-target | shadcn.breadcrumb | l2a | gap tap-floor | 82 x 20 px |
+| tap-target | shadcn.badge | link | allowed | 55 x 22 px; floor 22 |
+| tap-target | shadcn.breadcrumb | l1a | allowed | 38 x 20 px; floor 20 |
+| tap-target | shadcn.breadcrumb | l2a | allowed | 82 x 20 px; floor 20 |
 | tap-target | shadcn.bubble | action | allowed | 74 x 24 px |
 | tap-target | shadcn.bubble | link | allowed | 212 x 25 px |
 | tap-target | shadcn.button | $root | allowed | 24 to 92 x 24 to 40 px |
@@ -1239,7 +1239,8 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | tap-target | shadcn.combobox | clear | allowed | 24 x 24 px (the clear button inside the control, shadcn's `size-6`) |
 | tap-target | shadcn.combobox | trigger | allowed | 24 x 24 px (the chevron inside the control, shadcn's `size-6`); 200 x 36 px (the popup look's button) |
 | tap-target | shadcn.command | trigger | allowed | 93 x 36 px (Open Menu, the outline button) |
-| tap-target | shadcn.dialog | close | gap tap-floor, not read | 16 x 16 px (`[&_svg]:size-4`, no padding); closed |
+| tap-target | shadcn.dialog | close | allowed, not read | 16 x 16 px (`[&_svg]:size-4`, no padding); closed; floor 16 |
+| tap-target | shadcn.sheet | close | allowed, not read | 16 x 16 px (`[&_svg]:size-4`, no padding); closed; floor 16 |
 | tap-target | shadcn.dialog | trigger | allowed | 115 x 36 px |
 | tap-target | shadcn.empty | action | allowed | 129 x 36 px |
 | tap-target | shadcn.field-layout | action | allowed | 64 to 358 x 36 px |
@@ -1249,7 +1250,7 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | tap-target | shadcn.item-group | i1action | allowed | 68 x 36 px |
 | tap-target | shadcn.item-group | i2action | allowed | 68 x 36 px |
 | tap-target | shadcn.item-group | i3action | allowed | 68 x 36 px |
-| tap-target | shadcn.marker | link | gap tap-floor | 358 x 20 px |
+| tap-target | shadcn.marker | link | allowed | 358 x 20 px; floor 20 |
 | tap-target | shadcn.message | a1 | allowed | 36 x 36 px |
 | tap-target | shadcn.message | a2 | allowed | 36 x 36 px |
 | tap-target | shadcn.message | a3 | allowed | 36 x 36 px |
@@ -1281,16 +1282,16 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | stretched-button | shadcn.ai.file-tree | r6 | allowed | 770 px wide (the full-width row) |
 | stretched-button | shadcn.ai.file-tree | r7 | allowed | 786 px wide (the full-width row) |
 | contrast | shadcn.ai.subagent | r1description | gap contrast-pending-step | 2.6:1 |
-| tap-target | shadcn.ai.test-results | r1trigger | gap tap-floor | 170 x 20 px |
-| tap-target | shadcn.ai.test-results | r3trigger | gap tap-floor | 166 x 20 px |
-| tap-target | shadcn.ai.test-results | r8trigger | gap tap-floor | 249 x 20 px |
-| tap-target | shadcn.ai.test-results | r11trigger | gap tap-floor | 188 x 20 px |
-| tap-target | shadcn.ai.test-results | r14trigger | gap tap-floor | 210 x 20 px |
-| tap-target | shadcn.ai.test-results | r17trigger | gap tap-floor | 189 x 20 px |
-| tap-target | shadcn.ai.subagent | r1trigger | gap tap-floor | 217 x 20 px |
-| tap-target | shadcn.ai.subagent | r3trigger | gap tap-floor | 239 x 20 px |
-| tap-target | shadcn.ai.subagent | r5trigger | gap tap-floor | 330 x 20 px |
-| tap-target | shadcn.ai.subagent | r7trigger | gap tap-floor | 219 x 20 px |
+| tap-target | shadcn.ai.test-results | r1trigger | allowed | 170 x 20 px; floor 20 |
+| tap-target | shadcn.ai.test-results | r3trigger | allowed | 166 x 20 px; floor 20 |
+| tap-target | shadcn.ai.test-results | r8trigger | allowed | 249 x 20 px; floor 20 |
+| tap-target | shadcn.ai.test-results | r11trigger | allowed | 188 x 20 px; floor 20 |
+| tap-target | shadcn.ai.test-results | r14trigger | allowed | 210 x 20 px; floor 20 |
+| tap-target | shadcn.ai.test-results | r17trigger | allowed | 189 x 20 px; floor 20 |
+| tap-target | shadcn.ai.subagent | r1trigger | allowed | 217 x 20 px; floor 20 |
+| tap-target | shadcn.ai.subagent | r3trigger | allowed | 239 x 20 px; floor 20 |
+| tap-target | shadcn.ai.subagent | r5trigger | allowed | 330 x 20 px; floor 20 |
+| tap-target | shadcn.ai.subagent | r7trigger | allowed | 219 x 20 px; floor 20 |
 | overlap | shadcn.ai.test-results | r1line | allowed | 150 x 20 px (the transparent trigger over its row) |
 | overlap | shadcn.ai.test-results | r1trigger | allowed | 150 x 20 px (the transparent trigger over its row) |
 | overlap | shadcn.ai.test-results | r1chevron | allowed | 16 x 16 px (the transparent trigger over its row) |
@@ -1340,8 +1341,8 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 | tap-target | shadcn.ai.chat | reset | allowed | 32 x 32 px |
 | tap-target | shadcn.ai.chat | context | allowed | 32 x 32 px |
 | tap-target | shadcn.ai.chat | send | allowed | 32 x 32 px |
-| tap-target | shadcn.ai.chat | r1trigger | gap tap-floor | 98 x 20 px |
-| tap-target | shadcn.ai.chat | r3trigger | gap tap-floor | 230 x 20 px |
+| tap-target | shadcn.ai.chat | r1trigger | allowed | 98 x 20 px; floor 20 |
+| tap-target | shadcn.ai.chat | r3trigger | allowed | 230 x 20 px; floor 20 |
 | tap-target | shadcn.ai.chat | kcopy | allowed | 24 x 24 px |
 | tap-target | shadcn.ai.chat | xqcopy | allowed | 28 x 28 px |
 | tap-target | shadcn.ai.chat | xedit | allowed | 28 x 28 px |
@@ -2601,6 +2602,9 @@ Rows that differ from the table above in Nova (`@culmjs/ui-shadcn/nova`); every 
 | contrast | shadcn.input-group | action | gap contrast-disabled-addon | 1.3 to 1.5:1 |
 | contrast | shadcn.input-group | addon | gap contrast-disabled-addon | 1.3 to 1.5:1 |
 | contrast | shadcn.ai.chat | knum1 | not here | New York only |
+| tap-target | shadcn.badge | link | allowed | 55 x 20 px; floor 20 |
+| tap-target | shadcn.dialog | close | not here | New York only (28 or 32 px here) |
+| tap-target | shadcn.sheet | close | not here | New York only (28 or 32 px here) |
 
 ### Rhea
 
@@ -2635,6 +2639,9 @@ Rows that differ from the table above in Rhea (`@culmjs/ui-shadcn/rhea`); every 
 | overlap | shadcn.sidebar-07 | usercl | allowed | 239 x 48 px |
 | overlap | shadcn.sidebar-07 | userbx | not here | New York only |
 | raw-colour | shadcn.toggle | icf | not here | New York only |
+| tap-target | shadcn.badge | link | allowed | 55 x 20 px; floor 20 |
+| tap-target | shadcn.dialog | close | not here | New York only (28 or 32 px here) |
+| tap-target | shadcn.sheet | close | not here | New York only (28 or 32 px here) |
 
 ## Charts
 
@@ -2644,7 +2651,7 @@ The 70 chart demos (`new-york-v4/charts/*.tsx`), one kit block each of shadcn's 
 
 ## Gaps
 
-Core (beta10 952ca886) cannot express the cells below. Each keeps the block at its closest form, has a `test.todo` named `gap <name>` in its `packages/shadcn/__browser__/exact-<component>.spec.ts` (`kit.spec.ts` for tap-floor, `check.spec.ts` for the contrast-* gaps, `weight.spec.ts` for page-css-ceiling), and a line under "Core next steps carried from the UI kit" in the stable plan. Counts are pixels over the noise floor (Δ > 2) at 1280, 834 and 390 px alike, `shadcn.button` at size default.
+Core (beta10 952ca886) cannot express the cells below. Each keeps the block at its closest form, has a `test.todo` named `gap <name>` in its `packages/shadcn/__browser__/exact-<component>.spec.ts` (`check.spec.ts` for edited-allows and the contrast-* gaps, `weight.spec.ts` for page-css-ceiling), and a line under "Core next steps carried from the UI kit" in the stable plan. Counts are pixels over the noise floor (Δ > 2) at 1280, 834 and 390 px alike, `shadcn.button` at size default.
 
 - **theme-brand-contrast.** core paints a plain link and a button's 2 px focus outline in the Look's brand; shadcn paints a link in the foreground colour and a focused button has no outline (its ring only). That is so in all 26 Looks (under shadcn-blue: a `#1447e6` link, and a 2 px `#1447e6` outline over the 3 px ring on a focused button). The outline half is closed: a focused control takes `outline: 'none'` (gap `outline-none` names what is left). Besides, core's `checkLook` refuses a brand under 4.5:1 on the Look's background; shadcn's primary is under it in dark for 15 colour themes and in light for lime and yellow, so those 17 Looks set the brand to the first colour of the theme that passes (`THEME_BRANDS`, `THEME_BRAND_FROM`; not the nearest) while `shadcn-primary` stays shadcn's: a button, badge, checkbox and switch are exact. Closes when core lets a Look set the link colour and the focus outline apart from brand. `test.todo` in `__tests__/themes.spec.ts`.
 - **theme-base-colour.** shadcn's create page lets each of the 17 colour themes sit on any of the 7 base colours (`getThemesForBaseColor`, `buildRegistryTheme`, `registry/config.ts`; 119 combinations). The kit has the 17 on neutral only. `menuAccent` bold and `chartColor` are not Looks either. `test.todo` in `__tests__/themes.spec.ts`.
@@ -2721,11 +2728,7 @@ Core (beta10 952ca886) cannot express the cells below. Each keeps the block at i
 - **textarea-transition-all.** (New York and Rhea) shadcn's text controls are `transition-[color,box-shadow]`; core's transitions have no box-shadow but `all`, which the kit takes so the focus ring fades as shadcn's does. So Rhea's font size also eases for 150 ms when the window crosses 768 px.
 - **has-[>svg].** (Nova and Rhea: `has-data-[icon=inline-start]:pl-2` and `inline-end:pr-2`, `pl-2.5` and `pr-2.5` in Rhea, the same gap, with a `test.todo` in each of their button specs.) shadcn's `has-[>svg]:px-3`, `[&_svg]:size-4` and `gap-2` mean a button holding an icon and a label has `px-3`, a 16 px icon and 8 px between. A beta.9 button draws its icon at `1em`, with its own `0.5em` margin besides the node's `gap`, and its padding does not follow a child. A default button with an icon and a label differs from shadcn's by the whole clip (5328 px: the widths differ). The icon sizes (`icon`, `icon-xs`, `icon-sm`, `icon-lg`) are exact because they hold only the svg: the block sets the font size to the icon's size (16, or 12 for `icon-xs`). Previous and Next of `shadcn.pagination` meet it (a 16 px chevron beside a 14 px word, `has-[>svg]:px-3`, `gap-1`) and are drawn without a button icon: two exact ghost buttons shown by layer, the word's with a 16 px chevron `shape` behind it and padding written for it, and the phone's icon-only at `size` 16 (pagination (not a gap) above gives both designs and their figures). What remains is a named gap of that design, not this one: pagination-chevron-hover. (Next's chevron is placed for the word "Next", which is not a setting, so it is exact.)
 - **form submit.** Not a gap: core's base rule `form button[type=submit]` gives a form's submit a 44 px minimum height and a `currentColor` border, which the button's class does not unset. `shadcn.form` sets `minHeight` 0 and `borderWidth` 0 on its submit, so it is 36 px like the button (tested at 390).
-- **tap-floor.** (also the transparent row triggers of `shadcn.ai.reasoning`, `.tool` and `.sources`, 20 px tall like `shadcn.trace`'s) The badge as an `<a>` is 22 px tall (`text-xs` line 16, `py-0.5` 2, border 1, shadcn's own numbers): measured at 38 to 83 px wide, 22 px tall. Core's `tap-target` allow covers a target only when its smaller side is 24 px or more (`measure/checks.js`: `FLOOR.tapSide`, WCAG 2.2 AA), so the plug-in declares no entry for `shadcn.badge` part `link` (Task 11 removed the one that did nothing) and `culm check` reports each link badge ("Button \"Badge link\" is 59 x 22 px on phone; a tap target needs 44 x 44"). Not a pixel gap: every link-badge cell passes except the two dark ones above. Pinned by `packages/shadcn/__browser__/kit.spec.ts` (the display page: six findings, all of one kind) with a `test.todo('gap tap-floor ...')`. Closest form: the exact 22 px badge. Core change: an allow that can go below 24 px for a plug-in's own drawn size, or a link badge with an invisible larger hit area (a `hit` decl). The breadcrumb's links are the same case: text-sm over 20, so 20 px tall (shadcn's own size), 38 and 82 px wide in the ellipsis trail on the navigation page (`kit.spec.ts`: two findings, `tap-target Button "Link" is 38 x 20 px on phone`), and the plug-in has no entries for `shadcn.breadcrumb` parts `l1a` and `l2a`; `exact-breadcrumb.spec.ts` carries `test.todo('gap tap-floor ...')`. `shadcn.dialog`'s close X is a 16 px square (shadcn's `[&_svg]:size-4` with no padding), under the 24 px floor, so it has no entry; `culm check` does not report it because it measures the closed page, where the dialog is not drawn (`kit.spec.ts`, the overlays page finds the trigger only, allowed). The whole set is the `tap-floor` and `tap-floor, not read` rows of Check exceptions: `check.spec.ts` reads all the others of that table on every composition (the badge link 22 px, the breadcrumb links 20 and 20, the marker link 20 px: 38 to 358 px wide). In Nova and Rhea the badge link is `h-5`, so 20 px tall (shadcn's own size), like the breadcrumb links; `kit.spec.ts` runs New York only, so nothing pins the 20 px. The sheet's close X (New York) is a 16 px square, as the dialog's.
-  - marker, as an `<a>`: 20 px tall (`text-sm` line 20; `min-h-4` is a minimum), the same under-the-floor case, with no entry for `shadcn.marker` part `link`. Every link-marker cell passes; `culm check` reports it on the page of every composition (`check.spec.ts`: 358 x 20 px on a phone), and the gap `tap-floor` todo in `exact-marker.spec.ts` names it.
-  - trace, as a `<button>` (the transparent trigger) or an `<a>` (the link): 20 px tall (`text-sm` line 20), 168 x 20 and 96 x 20 px on a phone, the same under-the-floor case, with no entry for `shadcn.trace` parts `trigger` and `link` (`check.spec.ts`'s `GAPS` names `Trigger`).
-  - dialog close X: a 16 px square (`[&_svg]:size-4`, no padding; shadcn's own size), so it has no entry either (Task 11 removed the one that did nothing; the every-button-has-an-allow test names the X as a gap). Every close-X cell passes. `culm check` measures the closed page only, so it never reads the X (its row in Check exceptions is `gap tap-floor, not read`), and the gap `tap-floor` todo in `exact-dialog.spec.ts` names it.
-  - the screens' (login-01 to login-04) "Forgot your password?": an `<a>` of one text-sm line, 148 x 20 px (shadcn's own size; the link of `ml-auto inline-block text-sm`), a `button` node with a link in the kit, so `culm check` reports it (`tap-target Button "Forgot link" is 148 x 20 px on phone`) and the plug-in has no entry for `shadcn.login-01` to `shadcn.login-04` part `forgot` (its rows in Check exceptions are `gap tap-floor`). The "Sign up" link is a run of a text, which check does not read as a target.
+- **edited-allows.** A setting written by a function (not by core's `choose`) leaves a block not "as inserted" (`registry/block.ts`, `isAsInserted`), so no `allow` covers it and `culm check` reports what shadcn draws: the size, variant and icons of `shadcn.toggle` and `shadcn.toggle-group`, the icon of `shadcn.badge` (its link is then reported at 20 or 22 px), and the settings of the Select, the calendar and the charts (also named below). `__tests__/as-inserted.spec.ts` holds the list, so that no other setting joins it. Core change: compare a block with its insertion after the setting's function.
 - **input aria-invalid, dark, focus-visible.** The dark-after-state gap again: `dark:aria-invalid:ring-destructive/40` is the focus ring in dark, and a `dark` layer is written after the `focus` layer, so it would show at rest. The ring stays the light `destructive/20`. Measured 7653 (1280), 4977 (834) and 2313 (390) px over, measured with the outline removed (the kit draws none since 2026-12-27).
 - **field-font-floor.** A core field's control has `font-size: max(16px, 1em)` and a node's `size` goes on the label, not the control. shadcn's input is `text-base md:text-sm`: 14 px from 768 px. Nothing differs on an empty control, so every `shadcn.input` rest cell passes; the control's own parts and text do. Measured on a number input, light: hover 44 and focus-visible 44 at 1280 and 834 px (the spin buttons scale with the font), 0 at 390 px; on the placeholder composition ("Email"): light 306 at 1280 and 834, dark 308, 0 and 248 at 390 px. Closed in the screens: a field's `style.base.input.size` 14 with `style.md.input.size` 16 is `text-base md:text-sm` (core writes `font-size: var(--s-fs)` with the 16 px floor kept on a phone); login-01's email placeholder is the right size at 1280, 834 and 390 px. Closed in every block that draws a text field (`controlLayers` in `src/blocks/text-control.ts`: `input.size` 14, 16 in the md layer): input, textarea, field, form, dialog, sheet, input group and the screens (text-parity.ts reads 14 / 16 on each rendered page). The native select is `text-sm` at every width: 14 px on a desktop, and core's 16 px phone floor stays (a select at 390 px reads 16 for 14).
 - **placeholder-colour.** A node has no `::placeholder` decl, so the placeholder draws in the browser's colour where shadcn has `placeholder:text-muted-foreground`. In light Chrome's is within the noise floor of `muted-foreground` (the "Email" composition is 0 over at 390 px); in dark it is not (248 px over at 390 px). An empty date input draws "mm/dd/yyyy" in the same pseudo-element colour in shadcn and in the control's own colour here: the date composition is over the gate in every cell, 919 (light rest) and 922 (dark rest) at 1280 and 834 px, 571 and 644 at 390 px. Closed in the screens: a field's `style.base.placeholder` (core writes it on `::placeholder`) is `muted-foreground`; closed in every block that draws a text field (`placeholder: muted-foreground` in `controlLayers`), except the date input (a date's text is not a `::placeholder`; core refuses the decl on it, so the `type` setting takes the colour away for `date`) and the native select (it has none).

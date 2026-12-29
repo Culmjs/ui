@@ -62,7 +62,6 @@ for (const [i, c] of COMPOSITIONS.entries()) {
   })
 }
 
-test.todo('gap tap-floor: the marker as an <a> is 20 px tall, under the 24 px floor of a tap-target allow, so culm check reports it (SOURCE.md Gaps)')
 
 // The marker as an <a> has no outline-none: both pages draw the browser's outline in ring/50 (the base rule `* { outline-ring/50 }`).
 test('shadcn.marker as a link, focus-visible matches shadcn', { timeout: 180_000 }, async (t) => {

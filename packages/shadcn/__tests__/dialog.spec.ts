@@ -175,12 +175,12 @@ test('it is the shadcn.dialog guide: 500 characters or fewer, says it is site on
   assert.ok(/text size of 13/.test(g) && /set its own size/.test(g), g)
 })
 
-// Only the trigger is drawn on a closed page, so it is the only button culm check reads: it has the tap-target allow. Cancel, Save changes and the footer Close are 36 px but never read (no entry: the allow list is what check measured); the close X is 16 px, under the 24 px floor (gap tap-floor).
-test('the trigger is the one button of the block with a tap-target allow: the others are not drawn closed, and the close X is under the floor', () => {
+// Only the trigger is drawn on a closed page, so it is the only button culm check reads: it has the tap-target allow. Cancel, Save changes and the footer Close are 36 px but never read (no entry: the allow list is what check measured); the close X is 16 px, never read either, and has its entry with `floor: 16`.
+test('the trigger and the 16 px close X have a tap-target allow: the other buttons are not drawn closed', () => {
   const walk = (n: Node): Node[] => [n, ...(n.children ?? []).flatMap(walk)]
   const buttons = walk(everything()).filter((n) => n.kind === 'button').map((n) => n.id.replace(/^d1\./, ''))
   assert.deepEqual(buttons.sort(), ['cancel', 'close', 'dismiss', 'save', 'trigger'])
-  assert.deepEqual(ui.allow!.filter((a) => a.block === 'shadcn.dialog'), [{ rule: 'tap-target', block: 'shadcn.dialog', part: 'trigger' }])
+  assert.deepEqual(ui.allow!.filter((a) => a.block === 'shadcn.dialog'), [{ rule: 'tap-target', block: 'shadcn.dialog', part: 'trigger' }, { rule: 'tap-target', block: 'shadcn.dialog', part: 'close', floor: 16 }])
 })
 
 // DialogContent's showCloseButton (the X, shown at first) and DialogFooter's (the outline Close button, hidden at first).

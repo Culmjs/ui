@@ -100,4 +100,3 @@ test('a trail with the phone gap on a desktop is over the gate (sensitivity)', a
 })
 
 test.todo('gap breadcrumb-sm-breakpoint: shadcn\'s list gap is 6 px to 639 px and sm:gap-2.5 (10 px) from 640 px; core\'s layers end at 600 px (phone) and 1024 px (tablet), so 601 to 639 px has 10 px: 4 px more between crumbs at 620 px; the gate\'s widths 1280, 834 and 390 px are exact')
-test.todo('gap tap-floor: a breadcrumb link is a <a> 20 px tall (text-sm over 20), under the 24 px floor of a tap-target allow, so culm check reports it on a page that holds one (the marker link and the badge link are the same case)')

@@ -13,16 +13,12 @@ import { blocksSite, compositionPages, CULM, REPO, removeSite } from '../__tests
 // The CLI has no machine-readable output (cli/main.ts:338 lists `check`'s options: --chrome and --classes), so the CLI tests read its text. shortcut: a finding is told by its line (rule, label, size), not by node id; upgrade when check prints node ids or JSON.
 const ALLOWED = / \(allowed by @culmjs\/ui-shadcn\)$/
 
-// The findings no allow can cover, each a gap (packages/base/gate/reference/SOURCE.md, Gaps). Core's floors: a tap target's smaller side 24 px (checks.ts:79, :84-100), a contrast of 3:1.
+// The findings no allow can cover, each a gap (packages/base/gate/reference/SOURCE.md, Gaps). Core's floors: a tap target's smaller side 16 px (an entry without `floor` keeps 24; checks.ts meetsFloor), a contrast of 3:1.
 // A line that is not allowed must be one of these: the recorded gap, still true. `test.todo` below names each.
 const gapsOf = (disabledAddon: string) => [
-  { name: 'tap-floor', line: /tap-target Button "(Badge link|Link|Marker link|Trigger|Forgot link)" is [\d.]+ x (20|22) px on phone/ },
-  // The lines core's allow-has-layer bug leaves unallowed (their entries are in src/index.ts and start working with the fix). The raw-colour line is New York's blue-500 icon fill (shadcn.toggle icf). Tabs: only the icons look's two tabs (Tab 1 92 x 29, Tab 2 75 x 29 px), so a default-look tab whose entry stopped working still fails test one. shortcut: told by size, not node id, until check prints node ids.
-  { name: 'allow-has-layer', line: /(tap-target Button "(Toggle|Item [123])" is [\d.]+ x [\d.]+ px on phone|tap-target Button "Tab 1" is 92 x 29 px on phone|tap-target Button "Tab 2" is 75 x 29 px on phone|contrast Button "Toggle" has text at 3\.6:1 in the (light|dark) scheme|raw-colour Shape "Icon" is painted with a # colour)/ },
+  // A setting written by a function (the toggle's and the group's size, variant and icons, the badge's icon) leaves a block not "as inserted", so no entry covers it (gap edited-allows; the list is __tests__/as-inserted.spec.ts). The raw-colour line is New York's blue-500 icon fill (shadcn.toggle icf). shortcut: told by label, not node id, until check prints node ids.
+  { name: 'edited-allows', line: /(tap-target Button "(Toggle|Item [123])" is [\d.]+ x [\d.]+ px on phone|tap-target Button "Badge link" is [\d.]+ x (20|22) px on phone|contrast Button "Toggle" has text at 3\.6:1 in the (light|dark) scheme|raw-colour Shape "Icon" is painted with a # colour)/ },
   // shadcn's disabled tab is `text-foreground/60` at `disabled:opacity-50`: 2:1 light, 2.5:1 dark, under the 3:1 floor no allow goes below (core has no exemption for a disabled control, WCAG 1.4.3 has one)
-  // the data table's tick boxes are shadcn's 16 px (its larger press area is an `::after`, which core has no form of; with the kit's script the whole cell presses the box) and no allow goes below 24 px
-  // (a finding carries neither block nor part, so the ticks are told by label: English, and the rtl look's Arabic)
-  { name: 'tap-floor', line: /tap-target Button "(Select all|Select row|تحديد الكل|تحديد الصف)" is 16 x 16 px on phone/ },
   { name: 'contrast-disabled-tab', line: /contrast Text "Disabled tab text" has text at (2|2\.5):1 in the (light|dark) scheme; body text/ },
   { name: 'contrast-disabled-addon', line: new RegExp(`contrast (Text "Addon"|Button "Action") has text at (${disabledAddon}):1 in the (light|dark) scheme; body text`) },
   { name: 'contrast-pending-step', line: /contrast Text "(Title|Description)" has text at (1\.7|2\.2|2\.6|3\.3|4):1 in the (light|dark) scheme; body text/ },
@@ -65,9 +61,9 @@ const rowsOf = (style: StyleName): Row[] => {
   }
   return [...by.values()]
 }
-// what check reports, as (rule, block, part) with its floor: a contrast of 3:1 or a tap target of 24 px each way is allowed; anything under it is not (measure/checks.ts:79, :84-100)
-const underFloor = (check: string, observed: number | string) =>
-  check === 'contrast' ? Number(observed) < 3 : check === 'tap-target' ? Math.min(...String(observed).split(' x ').map(Number)) < 24 : false
+// what check reports, as (rule, block, part) with its floor: a contrast of 3:1 or a tap target of 16 px each way (with the entry's `floor`) can be allowed; anything under it cannot (core measure/checks.ts meetsFloor)
+const side = (observed: number | string) => Math.min(...String(observed).split(' x ').map(Number))
+const underFloor = (check: string, observed: number | string) => (check === 'contrast' ? Number(observed) < 3 : check === 'tap-target' ? side(observed) < 16 : false)
 
 export function checkStyle(style: StyleName) {
   const ui = makePlugin(style)
@@ -173,6 +169,7 @@ export function checkStyle(style: StyleName) {
 
     // what check reads, on every page
     const read = new Map<string, { under: boolean; over: boolean }>()
+    const smallest = new Map<string, number>() // tap targets: the least smaller side read
     for (const blocks of compositionPages(ui)) {
       const site = await blocksSite(blocks, ALL, name)
       try {
@@ -195,7 +192,8 @@ export function checkStyle(style: StyleName) {
             assert.ok(root, `${f.check} names ${id}, which is in no block`)
             const k = keyOf({ rule: f.check, block: root.origin!.block, part: id === root.id ? '$root' : id.slice(root.id.length + 1) })
             const under = underFloor(f.check, f.observed)
-            read.set(k, { under: under || !!read.get(k)?.under, over: !under || !!read.get(k)?.over }) // a part under its floor in any reading (scheme, state) is a gap
+            if (f.check === 'tap-target') smallest.set(k, Math.min(smallest.get(k) ?? Infinity, side(f.observed)))
+          read.set(k, { under: under || !!read.get(k)?.under, over: !under || !!read.get(k)?.over }) // a part under its floor in any reading (scheme, state) is a gap
           }
         }
       } finally {
@@ -208,7 +206,14 @@ export function checkStyle(style: StyleName) {
     assert.deepEqual(readKeys(true), rows.filter((r) => /gap [\w-]+$/.test(r.status)).map(keyOf).sort(), 'the findings check reads under their floor are not the gap rows')
     // and a row that is both has a reading over its floor too, or the entry does nothing
     for (const k of rowsWith(/^allowed, gap /)) assert.ok(read.get(k)?.over, `${k} is never over its floor`)
-    // the one part check does not read is the closed dialog's close X (a gap: no entry); and the x labels of bar-interactive's other label rows (a row of labels is shown for a range of widths, and check's three cells see three of the seven: the others are allowed for a card of another width); and the posting calendar's date field, which these pages (looks alone) do not draw: calendar-site.spec runs check on it
-    assert.deepEqual(rows.filter((r) => /not read/.test(r.status) && !(/^shadcn\.chart-(bar|line)-interactive$/.test(r.block) && /^plot[1246]t\d+$/.test(r.part)) && !(r.block === 'shadcn.calendar' && /^(date|isl)$/.test(r.part))).map((r) => `${keyOf(r)} ${r.status}`), ['tap-target shadcn.dialog close gap tap-floor, not read'])
+    // a `floor` is the exact size read, so that a smaller control is still reported; no entry without one covers a target under 24 px
+    for (const a of ui.allow!.filter((a) => a.rule === 'tap-target')) {
+      const k = keyOf({ rule: a.rule, block: a.block!, part: a.part! })
+      if (!smallest.has(k)) continue
+      const least = Math.floor(smallest.get(k)!)
+      assert.equal(a.floor ?? 24, Math.min(least, 24), `${k}: floor ${a.floor ?? 24}, smallest read ${least} px`)
+    }
+    // the parts check does not read are New York's two closed close Xs; and the x labels of bar-interactive's other label rows (a row of labels is shown for a range of widths, and check's three cells see three of the seven: the others are allowed for a card of another width); and the posting calendar's date field, which these pages (looks alone) do not draw: calendar-site.spec runs check on it
+    assert.deepEqual(rows.filter((r) => /not read/.test(r.status) && !(/^shadcn\.chart-(bar|line)-interactive$/.test(r.block) && /^plot[1246]t\d+$/.test(r.part)) && !(r.block === 'shadcn.calendar' && /^(date|isl)$/.test(r.part))).map((r) => `${keyOf(r)} ${r.status}`), style === 'new-york' ? ['tap-target shadcn.dialog close allowed, not read', 'tap-target shadcn.sheet close allowed, not read'] : [])
   })
 }
