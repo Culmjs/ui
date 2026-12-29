@@ -12,6 +12,7 @@ import { openPage, retryUntil, serveDir } from '@culmjs/ui-base'
 import { apply, createRegistry, memoryStore, type Node } from '@culmjs/core'
 import { openProject } from '@culmjs/tools'
 import ui from '../src/index.ts'
+import { LUCIDE } from '../src/blocks/icon-shape.ts'
 import { blocksSite, CULM, removeSite } from '../__tests__/fixture.ts'
 import { SETTLE } from './settle.ts'
 
@@ -68,9 +69,12 @@ const count = (look: string) => page.eval<number>(`${messages(look)}.length`)
 const words = (at: string) => page.eval<string>(`${q(at)}.textContent.trim()`)
 const off = (at: string) => page.eval<boolean>(`${q(at)}.disabled`)
 const topOf = (look: string, n: number) => page.eval<number>(`${messages(look)}.at(${n}).getBoundingClientRect().top-${q(id(look) + '.body')}.getBoundingClientRect().top`)
+// (a jump scrolls smoothly: wait for it to arrive)
 async function near(look: string, n: number, want: number) {
-  const got = await topOf(look, n)
-  assert.ok(Math.abs(got - want) <= 2, `${look}: message ${n} at ${got}, not ${want}`)
+  await retryUntil(async () => {
+    const got = await topOf(look, n)
+    assert.ok(Math.abs(got - want) <= 2, `${look}: message ${n} at ${got}, not ${want}`)
+  }, Date.now() + 3000, 50)
 }
 const atEnd = (look: string) => `(v=>v.scrollHeight-v.clientHeight-v.scrollTop<2)(${q(id(look) + '.body')})`
 const visibility = (at: string) => `getComputedStyle(${q(at)}).visibility`
@@ -196,25 +200,21 @@ test('after the last message Send is off and the draft says so; Restart starts o
   }
   await until(`${q('demo.draft')}.textContent.trim() === 'No messages queued. Reset the conversation.'`)
   assert.ok(await off('demo.send'))
+  await until(`!${q('demo.reload')}.disabled`)
   await click('demo.reload')
   assert.equal(await count('demo'), 0)
   assert.match(await words('demo.draft'), /^I'm building/)
   assert.ok(await page.eval(`${q('demo.empty')}.offsetHeight > 0`))
 })
 
-test('Restart while a reply streams stops it', async () => {
+test('Restart waits while a reply is on its way, and a screen reader hears the transcript is busy', async () => {
   await load()
-  // before the reply starts, then while it streams
   await click('demo.send')
-  await click('demo.reload')
-  await new Promise((r) => setTimeout(r, 1500))
-  assert.equal(await count('demo'), 0)
-  await click('demo.send')
-  await until(`${messages('demo')}.length === 2`)
-  await click('demo.reload')
-  await new Promise((r) => setTimeout(r, 500))
-  assert.equal(await count('demo'), 0)
-  assert.match(await words('demo.draft'), /^I'm building/)
+  await until(`${q('demo.body')}.getAttribute('aria-busy') === 'true'`)
+  assert.ok(await off('demo.reload'))
+  await until(`!${q('demo.send')}.disabled`)
+  assert.equal(await page.eval(`${q('demo.body')}.getAttribute('aria-busy')`), 'false')
+  assert.ok(!(await off('demo.reload')))
 })
 
 test('anchoring: a press adds one message, and the chosen role’s turn goes under the top', async () => {
@@ -329,6 +329,56 @@ test('at rest the cards, the composer and the controls are shadcn’s', async ()
   const [x, w] = await box('animation.preset')
   const [cx, cw] = await box('animation.preseti')
   assert.ok(w > 100 && cx + cw <= x + w - 8, `${w}`)
+})
+
+test('a reader who scrolls up while a reply streams is not pulled back', async () => {
+  await load()
+  await click('streaming.send')
+  await until(`!${q('streaming.send')}.disabled`)
+  await click('streaming.send')
+  // the second reply has begun to arrive
+  await until(`${messages('streaming')}.length === 4 && ${messages('streaming')}[3].textContent.trim() !== ''`)
+  await page.eval(`(v=>(v.dispatchEvent(new WheelEvent('wheel')), v.scrollTop = 0))(${q('streaming.body')})`)
+  await new Promise((r) => setTimeout(r, 600))
+  assert.equal(await page.eval(`${q('streaming.body')}.scrollTop`), 0)
+})
+
+test('a reply starts about a second after its question', async () => {
+  await load()
+  await click('demo.send')
+  const from = Date.now()
+  await until(`${messages('demo')}.length === 2`)
+  assert.ok(Date.now() - from < 2500, `${Date.now() - from} ms`)
+})
+
+test('the outline marks the turn being read, in its bar and its row, and a pointer that leaves closes it', async () => {
+  await load()
+  const marked = () => page.eval<string[]>(`[[...${q('visibility.rail')}.querySelectorAll('svg')].map(b=>b.style.opacity).join(), [...${q('visibility.railmenu')}.querySelectorAll('button')].map(b=>b.getAttribute('aria-current')).join()]`)
+  await page.eval(`(v=>v.scrollTop=0)(${q('visibility.body')})`)
+  await until(`${q('visibility.rail')}.querySelector('svg').style.opacity === '1'`)
+  await page.eval(`(v=>v.scrollTop=v.scrollHeight)(${q('visibility.body')})`)
+  await until(`${q('visibility.rail')}.querySelector('svg').style.opacity !== '1'`)
+  const [bars, rows] = await marked()
+  assert.ok(bars.endsWith(',1') && rows.endsWith(',true'), `${bars} ${rows}`)
+  const [x, y] = await point(q('visibility.rail'))
+  await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y })
+  await until(`${q('visibility.railmenu')}.matches(':popover-open')`)
+  await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 4, y: 4 })
+  await until(`!${q('visibility.railmenu')}.matches(':popover-open')`)
+})
+
+test('the jump button gives the focus to the transcript, which has the title’s name', async () => {
+  await load()
+  await click('scrollable.latest')
+  assert.equal(await page.eval(`document.activeElement === ${q('scrollable.body')}`), true)
+  assert.equal(await page.eval(`${q('scrollable.body')}.getAttribute('aria-label')`), 'Scroll Status')
+})
+
+test('Send is the style’s primary button with an arrow up', async () => {
+  await load()
+  const drawn = await page.eval<string[]>(`(b=>[getComputedStyle(b).backgroundColor, getComputedStyle(${q('demo.latest')}).backgroundColor, b.querySelector('path').getBoundingClientRect().height > 0 && b.querySelector('path').getAttribute('d')])(${q('demo.send')})`)
+  assert.notEqual(drawn[0], drawn[1])
+  assert.ok(drawn[2].startsWith(LUCIDE['arrow-up'].d.slice(0, 20)), drawn[2])
 })
 
 test('the slider says how much of the reply before stays, by keys and by a press on the track', async () => {
@@ -509,7 +559,7 @@ test('a turn the owner adds with core’s own insert operation is a turn: it is 
 
 test('in all three styles, left to right and right to left, the jump button is inside its card and the transcript keeps its height when the module starts', { timeout: 300_000 }, async () => {
   for (const style of ['', '/nova', '/rhea']) {
-    const own = await blocksSite(['scrollable', 'demo', 'group-chat'].map(block), { css: false, appScripts: 48_000 })
+    const own = await blocksSite(['scrollable', 'demo', 'group-chat', 'opening-position'].map(block), { css: false, appScripts: 48_000 })
     try {
       await writeFile(join(own, 'culm.json'), JSON.stringify({ plugins: [`@culmjs/ui-shadcn${style}`], out: 'dist', limits: { css: false, appScripts: 48_000 } }))
       execFileSync('node', [CULM, 'build'], { cwd: own, stdio: 'pipe' })
@@ -529,6 +579,11 @@ test('in all three styles, left to right and right to left, the jump button is i
           await until(`location.search === '?on' && ${q('scrollable.body')}?.getAttribute('role') === 'log' && ${visibility('scrollable.latest')} === 'visible'`)
           await page.eval(SETTLE)
           assert.deepEqual(await heights(), off, `${style} ${dir}`)
+          // forced colours: only the chosen tab has an edge
+          await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'active' }] })
+          const edges = await page.eval<string[]>(`[${q('openingposition.pos3on')},${q('openingposition.pos1')}].map(b=>getComputedStyle(b).borderTopWidth)`)
+          await page.send('Emulation.setEmulatedMedia', { features: [] })
+          assert.deepEqual(edges, ['1px', '0px'], `${style} ${dir}`)
           const [button, card] = await page.eval<number[][]>(`[${q('scrollable.latest')},${q('scrollable.card')}].map(e=>{const r=e.getBoundingClientRect();return[r.x+r.width/2,r.width]})`)
           assert.ok(Math.abs(button[0] - card[0]) <= 1, `${style} ${dir}: the button at ${button[0]}, its card at ${card[0]}`)
           await click('scrollable.latest')

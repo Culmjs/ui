@@ -19,7 +19,7 @@ const mount: Mount = (el) => {
   const older = mode === 'history' ? hidden : []
   let next = 0
   let timer = 0
-  let preset = 0
+  let preset = $('preset') ? 0 : 1 // without a preset menu a sent message slides up, as shadcn's
   let role = 1 // anchoring: whose turns settle, 1 the user's
   // where a turn settles below the top: 64 px of the one before, more in the preview with the slider
   let peek = $('track') ? 108 - t.PAD : 64
@@ -38,8 +38,9 @@ const mount: Mount = (el) => {
   const act = $('act')
   const actWords = [act?.textContent ?? '', $('note')?.textContent ?? '']
   const state = (busy = false) => {
+    view.setAttribute('aria-busy', String(busy))
     const left = mode === 'history' ? !!older[0] && !shown(older[0]) : next < queue.length
-    off('reload', !restarts && !busy && (mode === 'history' ? left : !next))
+    off('reload', busy || (!restarts && (mode === 'history' ? left : !next)))
     off('send', busy || !left)
     off('act', !left)
     words(draft, left ? (queue[next]?.textContent ?? first) : done[0])

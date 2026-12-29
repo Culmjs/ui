@@ -25,9 +25,14 @@ const mount: Mount = (el) => {
       t.jump(t.turns().find((m) => m.textContent!.trim().startsWith(words)) ?? t.turns()[[...menu.querySelectorAll('button')].indexOf(b)])
     }
   })
+  // the outline opens under the pointer and closes behind it, with a moment to cross the gap to the card
+  let leaving = 0
+  const box = rail?.parentElement
+  box?.addEventListener('pointerenter', () => clearTimeout(leaving))
+  box?.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && (leaving = window.setTimeout(() => $('railmenu')?.hidePopover(), 200)))
   rail?.addEventListener('pointerenter', () => $('railmenu')?.showPopover())
   t.open($('status') ? 'start' : $('pos1') ? 'last-anchor' : 'end')
-  return t.stop
+  return () => (clearTimeout(leaving), t.stop())
 }
 
 export default mount

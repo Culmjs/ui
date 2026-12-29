@@ -36,6 +36,10 @@ export default function scroller(el: HTMLElement, follows: boolean) {
     const current = turns().filter((m) => top(m) - view.scrollTop < view.clientHeight / 2).length || 1
     const bars = all(/\.bar\d+$/)
     bars.forEach((b, i) => (b.style.opacity = i === Math.min(current, bars.length) - 1 ? '1' : '.4'))
+    $('railmenu')?.querySelectorAll('button').forEach((b, i) => {
+      b.setAttribute('aria-current', String(i === current - 1))
+      b.style.fontWeight = i === current - 1 ? '600' : ''
+    })
   }
   const sync = () => {
     follow = atEnd()
@@ -71,7 +75,7 @@ export default function scroller(el: HTMLElement, follows: boolean) {
   const jump = (m?: Element) => {
     if (!m) return
     free()
-    view.scrollTop = top(m) - PAD
+    view.scrollTo({ top: top(m) - PAD, behavior: still ? 'auto' : 'smooth' })
     sync()
   }
   const open = (where: string, peek = 64) => {
