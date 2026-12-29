@@ -88,3 +88,20 @@ test('the basic picker has its label over the button, and the right-to-left one 
   assert.equal((await read('rtl')).words, 'ديسمبر 18, 2026')
   await escape()
 })
+
+test('the paint of the trigger: the demo stays grey while open and the basic stays as it is; New York (the default here) fills neither', { timeout: 60_000 }, async () => {
+  await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] })
+  await load()
+  const paint = (id: string) => page.eval<[string, string]>(`(()=>{const s=getComputedStyle(${q(`${id}.pick`)});return[s.color,s.backgroundColor]})()`)
+  const [demo, basic] = [await paint('demo'), await paint('basic')]
+  assert.notEqual(demo[0], basic[0])
+  assert.equal(demo[1], basic[1])
+  for (const [id, rest] of [['demo', demo], ['basic', basic]] as const) {
+    await press(q(`${id}.pick`))
+    await page.hover(1, 1)
+    await sleep(300)
+    const open = await paint(id)
+    assert.deepEqual(open, rest, `${id} open`)
+    await escape()
+  }
+})
