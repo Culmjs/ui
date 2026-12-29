@@ -352,7 +352,9 @@ export function compositionPages(): Record<string, unknown>[][] {
   const redrawn = (c: Record<string, unknown>) => String(c.block).startsWith('shadcn.chart-') && (c.trend === 'down' || c.trend === 'none' || (c.block === 'shadcn.chart-pie-interactive' && /^row[2-6]$/.test(String(c.active))))
   // the Select's settings functions write its tree the same way (gap select-edited-allows): its switches are `choose` settings and stay
   const edited = (c: Record<string, unknown>) => c.block === 'shadcn.select' && ['value', 'size', 'position', 'width', 'label', 'placeholder'].some((k) => k in c)
-  const every = everyComposition().filter((c) => !redrawn(c) && !edited(c))
+  // the Shimmer's too (gap shimmer-edited-allows): only the once look's Replay has an allow to lose
+  const replayed = (c: Record<string, unknown>) => c.block === 'shadcn.shimmer' && c.look === 'once' && Object.keys(c).some((k) => !['block', 'id', 'look'].includes(k))
+  const every = everyComposition().filter((c) => !redrawn(c) && !edited(c) && !replayed(c))
   const isChart = (c: Record<string, unknown>) => String(c.block).startsWith('shadcn.chart-')
   for (const c of [...every.filter((x) => !isChart(x)), ...every.filter(isChart)]) {
     const r = insertBlock(registry, c.block as string, c.look as string, c.id as string)
