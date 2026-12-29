@@ -57,7 +57,9 @@ const contextMenu: Entry = {
     <div data-slot="context-menu-trigger" class="${area}"><span>Right click here</span></div>
 ${CONTEXT_MENUS.map(([look, width, rows], i) => {
   const cell = `    <div data-cell="${i + 1}" style="width:${ny && i === 0 ? 208 : width}px"${look === 'rtl' ? ' dir="rtl"' : ''}><div role="menu" data-slot="context-menu-content" data-open data-side="right" class="${slot('content')}">${rows.map((r, n) => row(r, n === rows.findIndex((x) => x !== SEP && !(x as [string, { label?: boolean }])[1].label))).join('')}</div></div>`
-  return look === 'rtl' ? logical(cell).replaceAll('lucide-chevron-right', 'lucide-chevron-left').replaceAll('m9 18 6-6-6-6', 'm15 18-6-6 6-6') : cell
+  // New York's demo marks its items, sub trigger and label `inset`
+  const set = ny && i === 0 ? cell.replace(/data-slot="context-menu-(item|sub-trigger|label)"/g, '$& data-inset="true"') : cell
+  return look === 'rtl' ? logical(set).replaceAll('lucide-chevron-right', 'lucide-chevron-left').replaceAll('m9 18 6-6-6-6', 'm15 18-6-6 6-6') : set
 }).join('\n')}
     <div data-cell="${CONTEXT_MENUS.length + 1}" style="width:144px"><div role="menu" data-slot="context-menu-sub-content" data-open data-side="right" class="${slot('content').replace(' shadow-md', '')} ${slot('sub-content')}">${SUBMENU.map((r) => row(r)).join('')}</div></div>
   </div>

@@ -12,10 +12,10 @@ import { anchoredPlace, expandedFill, shadowOf, type Decl } from './popup.ts'
 // An item is a row (the fill: shadcn's `focus:bg-accent`, here the row's `focusWithin`) holding its button in the flow, so a long label grows the row, and the shortcut or the chevron placed absolutely after it (the button is above it, so a click over the shortcut acts, and a screen reader reads the item, then the shortcut). A click or Enter acts and closes the menu (`hide-popover`).
 // A check item toggles its own on-off state and a radio item sets the group's, and the indicator is shown by that state; a check or radio item closes the menu in New York (Radix) and keeps it open in Nova and Rhea (Base). The submenu is a second anchored layer opened by its sub-trigger (`openOn: 'hover'`: the pointer resting on it for 150 ms, a click, Enter or ArrowRight; ArrowLeft and Escape close it and give the focus back to the sub-trigger, which stays lit while it is open: core's `expanded` layer).
 export type Row =
-  | { t: 'label'; text: string }
-  | { t: 'item'; text: string; shortcut?: string; disabled?: boolean; icon?: IconName; destructive?: boolean }
+  | { t: 'label'; text: string; inset?: boolean }
+  | { t: 'item'; text: string; shortcut?: string; disabled?: boolean; icon?: IconName; destructive?: boolean; inset?: boolean }
   | { t: 'sep' }
-  | { t: 'sub'; text: string; items: Row[]; width?: number; id?: string }
+  | { t: 'sub'; text: string; items: Row[]; width?: number; id?: string; inset?: boolean }
   | { t: 'check'; text: string; on?: boolean; disabled?: boolean }
   | { t: 'radio'; text: string; on?: boolean; group?: string }
 
@@ -133,12 +133,12 @@ function build(style: StyleName): { block: BlockDef; parts: MenuParts } {
   const row = (r: Row, next: Row | undefined, main: boolean, pid = 'panel', group = 'position', closes = style === 'new-york'): Node => {
     switch (r.t) {
       case 'label':
-        return { id: id('lab', (r as { text: string }).text), kind: 'text', name: 'Label', slot: {}, props: { level: 'p', runs: [{ text: r.text }] }, style: { base: { margin: 0, padding: [v.label.py, v.label.px, v.label.py, v.label.px], size: v.label.size, lineHeight: v.label.line / v.label.size, weight: v.label.weight, ...(v.label.muted ? { color: c('muted-foreground') } : {}) } } }
+        return { id: id('lab', (r as { text: string }).text), kind: 'text', name: 'Label', slot: {}, props: { level: 'p', runs: [{ text: r.text }] }, style: { base: { margin: 0, padding: [v.label.py, v.label.px, v.label.py, r.inset ? 32 : v.label.px], size: v.label.size, lineHeight: v.label.line / v.label.size, weight: v.label.weight, ...(v.label.muted ? { color: c('muted-foreground') } : {}) } } }
       case 'sep':
         return { id: id('sep', next && 'text' in next ? next.text : 'end'), kind: 'column', name: 'Separator', slot: {}, style: { base: { height: px(1), margin: [4, -4, 4, -4], bg: v.separator.alpha === 1 ? c('border') : { style: 'shadcn-border', alpha: v.separator.alpha } } } }
       case 'item': {
         const parts = r.destructive ? danger : { hit, itemRow }
-        const left = v.item.px + (r.icon ? 16 + v.item.gap : 0)
+        const left = r.inset ? 32 : v.item.px + (r.icon ? 16 + v.item.gap : 0)
         const item = parts.itemRow(id('i', r.text), r.text, r.disabled, [
           parts.hit(id('t', r.text), r.text, { command: 'hide-popover', opens: pid }, [0, main ? SHORTCUT_PAD : v.item.px, 0, left], r.disabled),
           ...(r.shortcut ? [shortcut(id('k', r.text), r.shortcut)] : []),
@@ -167,7 +167,7 @@ function build(style: StyleName): { block: BlockDef; parts: MenuParts } {
           children: [
             itemRow(id('st', r.text), 'Sub trigger', false, [
               { id: id('c', r.text), kind: 'icon', name: 'Chevron', slot: {}, props: { name: 'chevron-right' }, style: { base: { position: 'absolute', inset: { right: px(v.item.px), top: pct(50) }, margin: [-8, 0, 0, 0], size: 16, width: px(16), ...(style === 'new-york' ? { color: c('muted-foreground') } : {}) } } },
-              subTrigger(hit(id('t', r.text), r.text, { command: 'toggle-popover', opens: r.id ?? 'subpanel', openOn: 'hover' }, [0, v.item.px + 24, 0, v.item.px])),
+              subTrigger(hit(id('t', r.text), r.text, { command: 'toggle-popover', opens: r.id ?? 'subpanel', openOn: 'hover' }, [0, v.item.px + 24, 0, r.inset ? 32 : v.item.px])),
             ]),
             panel(r.items, { ...at.base, ...(v.subTop ? { move: { x: at.base.move!.x, y: px(0) } } : {}) }, { ...at.open, ...(v.subTop ? { move: { x: px(0), y: px(v.subTop) } } : {}) }, false, [], { width: r.width, id: r.id }),
           ],

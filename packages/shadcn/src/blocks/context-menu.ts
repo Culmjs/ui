@@ -77,6 +77,11 @@ const mirrored = (n: Node): Node => {
 }
 
 const px = (n: number) => ({ n, unit: 'px' as const })
+/** A copy of a tree with `n` after every id and every `opens`, for a look with more than one menu. */
+const numbered = (node: Node, n: number): Node => {
+  const props = node.props as { opens?: string } | undefined
+  return { ...node, id: `${node.id}${n}`, ...(props?.opens ? { props: { ...props, opens: `${props.opens}${n}` } } : {}), ...(node.children ? { children: node.children.map((k) => numbered(k, n)) } : {}) } as Node
+}
 /** A button in a form submits it unless it says it does not. */
 const typed = (node: Node): Node => {
   if (node.kind === 'button') node.props = { ...node.props, type: 'button' }
@@ -100,7 +105,9 @@ const SIDE_CHOICES: Side[] = ['right', 'left', 'top', 'bottom']
 export function contextMenuKit(style: StyleName): BlockDef {
   const menu = menuParts(style)
   const tree = (look: string): Node => {
-    const { rows, width: w } = MENUS[look]
+    const { rows: plain, width: w } = MENUS[look]
+    // New York's demo sets its items, sub trigger and label in line with the check items' words
+    const rows = style === 'new-york' && look === 'default' ? plain.map((r) => (r.t === 'item' || r.t === 'sub' || r.t === 'label' ? { ...r, inset: true } : r)) : plain
     const width = style === 'new-york' && look === 'default' ? 208 : w
     const states: StateDecl[] = rows.flatMap((r): StateDecl[] => (r.t === 'check' ? [{ name: menu.id('c', r.text), values: ['off', 'on'], initial: r.on ? 'on' : 'off' }] : []))
     for (const group of new Set(rows.flatMap((r) => (r.t === 'radio' ? [r.group!] : [])))) {
@@ -135,6 +142,18 @@ export function contextMenuKit(style: StyleName): BlockDef {
           ],
         },
       ],
+    }
+    if (look === 'sides') {
+      // the docs' preview: four areas, two by two, each with its own menu on its own side
+      const one = (side: Side, n: number): Node => {
+        const [island, area] = out.children!.map((c) => (n ? numbered(c, n + 1) : c))
+        const hint = area.children![0]
+        area.children![0] = { ...hint, props: { ...(hint.props as object), runs: [{ text: `Right click (${side})` }] } } as Node
+        area.state = [{ name: 'side', values: [...SIDE_CHOICES], initial: side }]
+        return { id: `cell${n + 1}`, kind: 'column', name: 'Menu and area', slot: {}, style: { base: { width: 'fill', minWidth: px(0) } }, children: [island, area] }
+      }
+      const pair = (id: string, a: Node, b: Node): Node => ({ id, kind: 'row', name: 'Areas', slot: {}, style: { base: { gap: 16, wrap: false } as never }, children: [a, b] })
+      return { ...out, style: { base: { width: px(384), maxWidth: { n: 100, unit: '%' }, gap: 16 } }, children: [pair('top', one('top', 0), one('right', 1)), pair('bottom', one('bottom', 2), one('left', 3))] }
     }
     if (look !== 'rtl') return out
     const flipped = mirrored(out)

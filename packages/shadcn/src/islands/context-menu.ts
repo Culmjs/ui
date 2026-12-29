@@ -8,17 +8,22 @@ export default function mount(el: HTMLElement) {
   area.tabIndex = 0
   area.style.userSelect = 'none'
   area.style.setProperty('-webkit-touch-callout', 'none')
+  const actions = area.querySelector<HTMLElement>(':scope > button')
+  if (actions) actions.style.pointerEvents = 'none'
   panel.tabIndex = -1
   panel.style.outline = 'none'
 
   const open = (x: number, y: number) => {
     if (panel.matches(':popover-open')) panel.hidePopover()
     Object.assign(panel.style, { position: 'absolute', margin: '0', inset: 'auto', positionArea: 'none', positionTryFallbacks: 'none' })
+    panel.style.maxHeight = panel.style.overflowY = ''
     panel.showPopover()
+    const vh = document.documentElement.clientHeight
+    // a menu taller than the window scrolls (only then: a scrolling box greys the check marks' edges)
+    if (panel.offsetHeight > vh - 10) Object.assign(panel.style, { maxHeight: `${vh - 10}px`, overflowY: 'auto' })
     const w = panel.offsetWidth
     const h = panel.offsetHeight
     const vw = document.documentElement.clientWidth
-    const vh = document.documentElement.clientHeight
     let side = area.dataset.sSide!
     if (side === 'right' && getComputedStyle(area).direction === 'rtl') side = 'left'
     // Base UI: side right, aligned at the start and 4 px along; a side with no room flips, then the menu is held 5 px inside
@@ -34,10 +39,16 @@ export default function mount(el: HTMLElement) {
     panel.style.transformOrigin = { right: 'top left', left: 'top right', bottom: 'top left', top: 'bottom left' }[side]!
     panel.focus({ preventScroll: true })
   }
-  // a popover shown while a button or finger is down is light-dismissed by its release: show it again then
+  const item = (e: Event) => (e.target as Element).closest?.<HTMLElement>('[popover] button:not(:disabled)')
+  // a popover shown while a button or finger is down is light-dismissed by its release: show it again then.
+  // As on a Mac, the right button may be dragged to a row and released there
   const openHeld = (x: number, y: number) => {
     open(x, y)
-    on(window, 'pointerup', () => setTimeout(() => panel.matches(':popover-open') || open(x, y), 50), { once: true })
+    const release = (e: PointerEvent) => {
+      const row = panel.contains(e.target as Node) && e.button === 2 && Math.hypot(e.clientX - x, e.clientY - y) > 8 ? item(e) : null
+      setTimeout(() => (row ? row.click() : panel.matches(':popover-open') || open(x, y)), 50)
+    }
+    on(window, 'pointerup', release, { once: true })
   }
   const middle = () => {
     const r = area.getBoundingClientRect()
@@ -55,6 +66,12 @@ export default function mount(el: HTMLElement) {
     else open(e.clientX, e.clientY)
   })
   on(panel, 'contextmenu', (e: Event) => e.preventDefault())
+  // the browser's light dismiss leaves the right button alone
+  on(document, 'contextmenu', (e: Event) => !panel.matches(':popover-open') || el.contains(e.target as Node) || area.contains(e.target as Node) || panel.hidePopover(), { capture: true })
+  // core moves the focus with the pointer from one row to another, not from the menu itself
+  on(panel, 'pointermove', (e: PointerEvent) => e.pointerType !== 'touch' && (e.buttons || document.activeElement === panel) && item(e)?.focus({ preventScroll: true }))
+  // the menu holds the focus until it closes
+  on(panel, 'keydown', (e: KeyboardEvent) => e.key === 'Tab' && e.preventDefault())
   // as Radix: the menu itself has the focus, and the first arrow goes to the first or last item (core's arrows move from an item only)
   on(panel, 'keydown', (e: KeyboardEvent) => {
     if (e.target !== panel || !['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return

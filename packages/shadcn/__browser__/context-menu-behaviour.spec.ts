@@ -141,4 +141,102 @@ for (const style of STYLES) {
     })
   })
 
+  test(`${style}: the pointer lights the row under it, a right-click outside closes, one on the menu stays the page's`, { timeout: 120_000 }, async () => {
+    await mounted(style, 'default', async (page) => {
+      const a = await rect(page, area)
+      await open(page, a.x + 30, a.y + 30)
+      const row = await rect(page, await pick(page, panel, 'button', 'Reload'))
+      await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: row.x + 20, y: row.y + row.h / 2 })
+      await until(async () => /^Reload/.test(await activeText(page)), 'the row under the pointer has the focus')
+      await page.eval(`document.addEventListener('contextmenu', (e) => (window.__prevented = e.defaultPrevented))`)
+      await right(page, row.x + 20, row.y + row.h / 2)
+      assert.equal(await page.eval('window.__prevented'), true, "the browser's menu does not open over ours")
+      await press(page, 'Tab')
+      assert.ok(await page.eval(`document.querySelector('[id$="b1.panel"]').contains(document.activeElement)`), 'Tab does not leave an open menu')
+      await right(page, 880, 680)
+      await until(async () => !(await isOpen(page, panel)), 'a right-click outside closes')
+    })
+  })
+
+  test(`${style}: the right button may be dragged to a row and released there`, { timeout: 120_000 }, async () => {
+    await mounted(style, 'default', async (page) => {
+      const a = await rect(page, area)
+      const [x, y] = [a.x + 30, a.y + 30]
+      const mouse = (type: string, x: number, y: number) => page.send('Input.dispatchMouseEvent', { type, x, y, button: 'right', buttons: type === 'mouseReleased' ? 0 : 2, clickCount: 1 })
+      await mouse('mousePressed', x, y)
+      await until(() => isOpen(page, panel), 'open')
+      await wait(150)
+      await page.eval(SETTLE)
+      const row = await rect(page, await pick(page, panel, 'button', 'Reload'))
+      await mouse('mouseMoved', row.x + 20, row.y + row.h / 2)
+      await mouse('mouseReleased', row.x + 20, row.y + row.h / 2)
+      await until(async () => !(await isOpen(page, panel)), 'releasing on a row chooses it')
+    })
+  })
+
+  test(`${style}: in a scrolled page the menu is at the pointer`, { timeout: 120_000 }, async () => {
+    await mounted(style, 'basic', async (page) => {
+      await page.eval(`document.body.style.padding = '900px 0'; scrollTo(0, 800)`)
+      await wait(200)
+      const a = await rect(page, area)
+      const [x, y] = [a.x + 40, a.y + 40]
+      const p = await open(page, x, y)
+      assert.ok(Math.abs(p.x - x) <= 1 && Math.abs(p.y - (y + 4)) <= 1, `menu at ${p.x},${p.y} for a pointer at ${x},${y}`)
+    })
+  })
+
+  test(`${style}: a menu taller than the window scrolls`, { timeout: 120_000 }, async () => {
+    await mounted(style, 'groups', async (page) => {
+      await page.send('Emulation.setDeviceMetricsOverride', { width: 400, height: 260, deviceScaleFactor: 1, mobile: false })
+      await wait(200)
+      const a = await rect(page, area)
+      const p = await open(page, a.x + 30, a.y + 30)
+      assert.ok(p.y >= 4 && p.b <= 256, `${p.y}..${p.b} in 260`)
+      assert.ok(await page.eval(`((m) => m.scrollHeight > m.clientHeight && getComputedStyle(m).overflowY === 'auto')(document.querySelector('[id$="b1.panel"]'))`))
+    })
+  })
+
+  test(`${style}: a short press, a finger that scrolls and a click on the unseen button open nothing`, { timeout: 120_000 }, async () => {
+    await mounted(style, 'basic', async (page) => {
+      const b = await rect(page, '[command="toggle-popover"][commandfor$="b1.panel"]')
+      await page.click(b.x + b.w / 2, b.y + b.h / 2)
+      await wait(200)
+      assert.ok(!(await isOpen(page, panel)), 'the unseen Actions button took a click')
+      await page.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 })
+      const a = await rect(page, area)
+      const at = { x: a.x + 40, y: a.y + 40 }
+      await page.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] })
+      await wait(200)
+      await page.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      await wait(700)
+      assert.ok(!(await isOpen(page, panel)), 'a short press')
+      await page.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] })
+      await wait(100)
+      await page.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: at.x, y: at.y - 40 }] })
+      await wait(800)
+      await page.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      assert.ok(!(await isOpen(page, panel)), 'a scrolling finger')
+    })
+  })
+
+  test(`${style}: the sides look has four areas, each menu on its own side`, { timeout: 120_000 }, async () => {
+    await mounted(style, 'sides', async (page) => {
+      const areas = await page.eval<{ x: number; y: number }[]>(`[...document.querySelectorAll('[data-s-side]')].map((e) => { const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, side: e.dataset.sSide, words: e.textContent } })`)
+      assert.deepEqual(areas.map((a: any) => a.side), ['top', 'right', 'bottom', 'left'])
+      for (const [n, a] of areas.entries()) {
+        const side = (a as any).side as string
+        assert.match((a as any).words, new RegExp(`Right click \\(${side}\\)`))
+        await right(page, a.x, a.y)
+        const id = n ? `[id$="b1.panel${n + 1}"]` : panel
+        await until(() => isOpen(page, id), `${side} opens`)
+        await wait(300)
+        const p = await rect(page, id)
+        const want = { right: [a.x, a.y + 4], left: [a.x - p.w, a.y + 4], top: [a.x + 4, a.y - p.h], bottom: [a.x + 4, a.y] }[side]!
+        assert.ok(Math.abs(p.x - want[0]) <= 1 && Math.abs(p.y - want[1]) <= 1, `${side}: ${p.x},${p.y} want ${want}`)
+        await press(page, 'Escape')
+        await until(async () => !(await isOpen(page, id)), 'closed')
+      }
+    })
+  })
+
 }
