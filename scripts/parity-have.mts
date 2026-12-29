@@ -244,6 +244,8 @@ export const HAVE: Record<string, Group> = {
   'command-groups': one('shadcn.command', 'groups'),
   'command-scrollable': one('shadcn.command', 'scrollable'),
   'command-rtl': one('shadcn.command', 'rtl'),
+  ...Object.fromEntries(['demo', 'basic', 'range', 'booked-dates', 'custom-days', 'week-numbers'].map((look) => [`calendar-${look}`, one('shadcn.calendar', look)])),
+  'calendar-caption': one('shadcn.calendar', 'demo'),
   'kbd-demo': col(16, [{ group: 'row', gap: 4, parts: ['⌘', '⇧', '⌥', '⌃'].map((label) => b('shadcn.kbd', 'key', { label })) }, { group: 'row', gap: 4, align: 'center', parts: [b('shadcn.kbd', 'key', { label: 'Ctrl' }), t('+'), b('shadcn.kbd', 'key', { label: 'B' })] }], { align: 'center' }),
   'kbd-group': col(16, [{ group: 'row', gap: 4, align: 'center', parts: [t('Use', { muted: true }), b('shadcn.kbd', 'key', { label: 'Ctrl + B' }), b('shadcn.kbd', 'key', { label: 'Ctrl + K' }), t('to open the command palette', { muted: true })] }], { align: 'center' }),
   'input-required': field({ group: 'row', gap: 4, parts: [b('shadcn.field-text', 'title', { text: 'Required Field' }), { text: '*', destructive: true }] }, control({ placeholder: 'This field is required', required: true }), description('This field must be filled out.')),

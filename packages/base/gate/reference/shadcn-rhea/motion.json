@@ -191,6 +191,17 @@
   ["transition-all"],
   ["transition-all"]
  ],
+ "calendar": [
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["transition-all"],
+  ["duration-200","transition-[color,box-shadow]","transition-all"]
+ ],
  "card": [
   ["transition-all"],
   ["transition-all"]

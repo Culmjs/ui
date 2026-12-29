@@ -461,6 +461,7 @@ Files in `gate/reference/shadcn/`:
 - `badge.html`: the `cva` base and the six variant strings of `apps/v4/registry/new-york-v4/ui/badge.tsx` at the commit (fetched from `https://raw.githubusercontent.com/shadcn-ui/ui/c666d3cf934de461faf5ebfb24717cf06ab3bbd5/apps/v4/registry/new-york-v4/ui/badge.tsx`), as `cn()` (tailwind-merge) leaves them: outline drops the base `border-transparent` (its `border-border` replaces it) and destructive drops the base `focus-visible:ring-ring/50` (its `focus-visible:ring-destructive/20` replaces it); every other class is verbatim. The source has six variants (`default`, `secondary`, `destructive`, `outline`, `ghost`, `link`), not the plan's four. Children 1-6 of a `flex flex-col items-start gap-4 p-6` column are the six variants as a `<span>`, 7-12 the same as an `<a href="#">` (the `asChild` form: every hover rule is `[a&]:hover:`, so only the `<a>` hovers). `theme.css` is unchanged. The gate runs rest on the spans, and rest, hover and focus-visible on the links, at 1280, 834 and 390 px, light and dark; the focus cells with no outline removed (gap outline-none). Culm's badge is an invisible row wrapper holding a `badge` row (a span text inside) in the `default` look or a `link` button (an `<a>`) in the `link` look, because a `text` or `row` node has no `focus` layer and a `choose` cannot skip a layer, only a node the look lacks: the variant writes the paths of both nodes. `border border-transparent` is 1 px more padding (the fill paints under a transparent border; the badge models it as padding and is exact in every cell, so it does not use the kit's `TRANSPARENT` literal, which a node does accept: Fix round 1 found the earlier "no transparent colour to name" wrong); on the `<a>`, `focus-visible:border-ring` draws the border and takes the 1 px back from the padding, so the badge stays 22 px. `text-white` is `#ffffff`, as in the button. An `<a>` takes the page brand colour unless told, so the link look's ghost sets `ink`. Not copied: `overflow-hidden`, `shrink-0`, `aria-invalid`. The icon (`[&>svg]:size-3`) is the `icon` setting, measured against `badge-icon.html` (below). Motion: shadcn's `transition-[color,box-shadow]` fades the text colour and the focus ring but not the hover fill; core has no box-shadow-only transition, so the `<a>` takes `colour` (colour, background and border over 150 ms smooth), which fades the hover fill too, and the focus ring changes at once.
 - `badge-icon.html`: `badge.html` with shadcn's badge demo form `<Badge><BadgeCheckIcon /> Verified</Badge>`: an `<svg>` child before each label, which `[&>svg]:size-3` draws at 12 px, `gap-1` from the label. The glyph is lucide's `check` (the path of core's `check` icon), standing in for BadgeCheck, which core has no glyph for. Children 1-6 are the six variants as a `<span>`, 7-12 as an `<a href>`. The gate runs rest on the spans and rest and hover on the links, at 1280, 834 and 390 px, light and dark (`exact-badge.spec.ts`): at most 8 px over in any cell (antialiasing of the check stroke), the destructive `<a>` in dark hover excepted (gap dark-after-state). A row stacks its children on a phone, so the badge's row sets `phone: {direction: 'row'}`.
 
+- `calendar.html` (New York, Nova, Rhea): hand-copied from ui/calendar.tsx by `gate/pages-calendar.ts`, which says what was left out and why.
 - `kbd.html`: the class strings of `apps/v4/registry/new-york-v4/ui/kbd.tsx` at the commit (fetched from `https://raw.githubusercontent.com/shadcn-ui/ui/c666d3cf934de461faf5ebfb24717cf06ab3bbd5/apps/v4/registry/new-york-v4/ui/kbd.tsx`), verbatim for `Kbd` and `KbdGroup` (`cn()` drops nothing: no `className` is passed). The `[[data-slot=tooltip-content]_&]:bg-background/20` classes of `Kbd` apply only inside tooltip content, so they have no effect on this page (the two `background-N` entries stay deferred to plan 4). Children of a `flex flex-col items-start gap-4 p-6` column: 1 is "K", 2 is "Ctrl", 3 is a `KbdGroup` of Ctrl, Shift and K. Rest only: a `<kbd>` is not a control. Core has no `<kbd>` tag and no `user-select`, so the Culm key is a row (`pointer-events-none select-none` has no effect on a pixel). `font-sans` is the same stack Culm writes for `sys:sans`, so nothing in theme.css maps it. `shadcn.kbd` is exact in all six cells of all three compositions (a mutation of the radius 6 to 5 gives 22 px over in light and 42 in dark).
 - `marker.html`: the class strings of `apps/v4/registry/new-york-v4/ui/marker.tsx` at the commit (fetched from `https://raw.githubusercontent.com/shadcn-ui/ui/c666d3cf934de461faf5ebfb24717cf06ab3bbd5/apps/v4/registry/new-york-v4/ui/marker.tsx`), verbatim for `Marker` (its `cva` base and the `default`, `separator` and `border` variants), `MarkerIcon` and `MarkerContent`. Tailwind v4 writes `[a]:underline` as `.\[a\]\:underline:is(a)`, so the underline and its hover colour apply only when the marker is an `<a>` (`asChild`); the page holds that form as child 5 (an `<a href>`). Children of the column: 1 default, 2 default with the icon `clock`, 3 separator, 4 border, 5 the `<a>` form. The icon is the svg Culm draws for `clock`. States: rest for 1-4; rest and hover for 5. `shadcn.marker` is exact in every cell (a mutation of the underline offset 3 to 6 gives 186 px over in the link cells). The `separator` variant's `before:` and `after:` lines are two boxes in a three-column grid (`1fr`, `fit`, `1fr`): a row has no flex-grow, and a grid and each line's row need their own `phone` layer (a grid folds to one column and a row to a column at 600 px).
 
@@ -596,6 +597,153 @@ Why each non-tap rule is allowed (Task 9 dropped pagination's overlap entries be
 
 | rule | block | part | status | measured |
 | --- | --- | --- | --- | --- |
+| tap-target | shadcn.calendar | m0prev | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m0next | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m1next | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m0w0d0 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m0w0d1 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m0w0d2 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m0w0d3 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m0w0d4 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m0w0d5 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m0w0d6 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m0w1d0 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m0w1d1 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m0w1d2 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m0w1d3 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m0w1d4 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m0w1d5 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m0w1d6 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m0w2d0 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m0w2d1 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m0w2d2 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m0w2d3 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m0w2d4 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m0w2d5 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m0w2d6 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m0w3d0 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m0w3d1 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m0w3d2 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m0w3d3 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m0w3d4 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m0w3d5 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m0w3d6 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m0w4d0 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m0w4d1 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m0w4d2 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m0w4d3 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m0w4d4 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m0w4d5 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m0w4d6 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m0w5d0 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m0w5d1 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m0w5d2 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m0w5d3 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m0w5d4 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m0w5d5 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m0w5d6 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m1w0d0 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m1w0d1 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m1w0d2 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m1w0d3 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m1w0d4 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m1w0d5 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m1w0d6 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m1w1d0 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m1w1d1 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m1w1d2 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m1w1d3 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m1w1d4 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m1w1d5 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m1w1d6 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m1w2d0 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m1w2d1 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m1w2d2 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m1w2d3 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m1w2d4 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m1w2d5 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m1w2d6 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m1w3d0 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m1w3d1 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m1w3d2 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m1w3d3 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m1w3d4 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m1w3d5 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | m1w3d6 | allowed | 32 to 38 px square |
+| tap-target | shadcn.calendar | pre0 | allowed | 66 to 164 x 32 px |
+| tap-target | shadcn.calendar | pre1 | allowed | 66 to 164 x 32 px |
+| tap-target | shadcn.calendar | pre2 | allowed | 66 to 164 x 32 px |
+| tap-target | shadcn.calendar | pre3 | allowed | 66 to 164 x 32 px |
+| tap-target | shadcn.calendar | pre4 | allowed | 66 to 164 x 32 px |
+| overlap | shadcn.calendar | m0w0d1 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w0p1 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w0d2 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w0p2 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w0d3 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w0p3 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w0d4 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w0p4 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w0d5 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w0p5 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w0d6 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w0p6 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w1d0 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w1p0 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w1d1 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w1p1 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w1d2 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w1p2 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w1d3 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w1p3 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w1d4 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w1p4 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w1d5 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w1p5 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w1d6 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w1p6 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w2d0 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w2p0 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w2d1 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w2p1 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w2d2 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w2p2 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w2d3 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w2p3 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w2d4 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w2p4 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w2d5 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w2p5 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w2d6 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w2p6 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w3d0 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w3p0 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w3d1 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w3p1 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w3d2 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w3p2 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w3d3 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w3p3 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w3d4 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w3p4 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w3d5 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w3p5 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w3d6 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w3p6 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w4d0 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w4p0 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w4d1 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w4p1 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w4d2 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w4p2 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w4d3 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | m0w4p3 | allowed | 48 x 12 px, a price over its day (custom days) |
+| overlap | shadcn.calendar | date | allowed, not read | the date field behind the calendar (posts) |
+| overlap | shadcn.calendar | isl | allowed, not read | the date field behind the calendar (posts) |
+| overlap | shadcn.calendar | m0nav | allowed | 32 x 32 px, a month button over the heading |
+| overlap | shadcn.calendar | m0prevb | allowed | 32 x 32 px, a month button over the heading |
+| overlap | shadcn.calendar | m0nextb | allowed | 32 x 32 px, a month button over the heading |
+| overlap | shadcn.calendar | m1nextb | allowed | 32 x 32 px, a month button over the heading |
+| overlap | shadcn.calendar | m1nav | allowed | 32 x 32 px, a month button over the second month's heading (two months) |
 | off-screen | shadcn.carousel | nxw | allowed | 32 px past the screen (phone) |
 | overflow | shadcn.carousel | nxw | allowed | 48 px past the carousel |
 | overflow | shadcn.carousel | pvoff | allowed | 48 px past the carousel |
@@ -2429,6 +2577,11 @@ Core (beta10 952ca886) cannot express the cells below. Each keeps the block at i
 
 - **theme-brand-contrast.** core paints a plain link and a button's 2 px focus outline in the Look's brand; shadcn paints a link in the foreground colour and a focused button has no outline (its ring only). That is so in all 26 Looks (under shadcn-blue: a `#1447e6` link, and a 2 px `#1447e6` outline over the 3 px ring on a focused button). The outline half is closed: a focused control takes `outline: 'none'` (gap `outline-none` names what is left). Besides, core's `checkLook` refuses a brand under 4.5:1 on the Look's background; shadcn's primary is under it in dark for 15 colour themes and in light for lime and yellow, so those 17 Looks set the brand to the first colour of the theme that passes (`THEME_BRANDS`, `THEME_BRAND_FROM`; not the nearest) while `shadcn-primary` stays shadcn's: a button, badge, checkbox and switch are exact. Closes when core lets a Look set the link colour and the focus outline apart from brand. `test.todo` in `__tests__/themes.spec.ts`.
 - **theme-base-colour.** shadcn's create page lets each of the 17 colour themes sit on any of the 7 base colours (`getThemesForBaseColor`, `buildRegistryTheme`, `registry/config.ts`; 119 combinations). The kit has the 17 on neutral only. `menuAccent` bold and `chartColor` are not Looks either. `test.todo` in `__tests__/themes.spec.ts`.
+- **calendar-static.** Without the script the block is the month its settings name: today is not marked, the month cannot change, no day can be chosen, nothing posts. Right to left is drawn mirrored (a flipped table with each cell flipped back, rows ordered by css `order`: the tree keeps reading order), so that nothing turns when the module starts. The looks `basic`, `demo`, `rtl`, `time` and `presets` follow the visitor's date, as shadcn's demos do, so without the script they show no month and post nothing.
+- **calendar-example-year.** shadcn's `range`, `custom-days`, `booked-dates` and `week-numbers` demos stand in the visitor's year; these looks keep January 2026 (`custom-days` December 2025), so that the month shows without script. To follow the year write `MM-DD` in the setting (`selected`: `01-12/02-11`); a day that month lacks chooses nothing.
+- **calendar-edited-allows.** A calendar whose setting redraws it (any but the form field name) is not "as inserted" to core, so no allow covers it and `culm check` reports its 32 px tap targets and exits 1; the site still builds. As gap chart-edited-allows. Core ask: count what a settings function wrote as inserted.
+- **calendar-css.** A calendar takes 9,000 to 11,000 bytes of the page's 16,000 (a class of about 450 B for each look a day can take). A second one of the same look adds next to nothing; with a card, a button and an input beside it, one day or a range fits (13,400 to 16,000 B) and custom days do not (17,500 to 18,500 B; `limits.css` 20000). Ten looks (about 33 KB) do not fit on one page.
+- **calendar-time-field.** Core has no `time` field, so the time footer draws the words and the script puts a browser time field in their place. Core ask: `time` among a field's inputs.
 - **carousel-drag.** No mouse drag, no touch swipe, no wheel and no arrow keys. A native `overflow: scroll-x` + `snap` strip would give swipe, wheel and keys, but Previous and Next need core's `scrollTo`, which calls `scrollIntoView` with `block: "start"` and moves the page (measured: a page at 600 px goes to 700 px). Core ask: `scrollTo` with `block: "nearest"` (or `scrollBy`), `snap` on y, a scroll-position trigger. Mouse drag stays a gap.
 - **carousel-disabled.** The end button is a faded box, not a `disabled` button: not focusable and not pressable, as shadcn's, but a screen reader does not read it as disabled (core has no `disabled` on a button and a state cannot set a prop).
 - **carousel-responsive-basis.** The docs' `md:basis-1/2 lg:basis-1/3` change the slides in view with the width; the size, spacing and vertical looks draw the `lg` value at every width (the stops and the end buttons depend on the number in view, and a state's values are fixed).

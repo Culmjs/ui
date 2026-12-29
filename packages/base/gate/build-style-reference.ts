@@ -16,6 +16,7 @@ import { buildReference } from './build-reference.ts'
 import { N5_HOOKS, N5_PAGES } from './pages-n5.ts'
 import { SIDEBAR_PAGES } from './pages-sidebar.ts'
 import { SCREEN_PAGES } from './pages-screens.ts'
+import { calendarPage } from './pages-calendar.ts'
 import { CHAT_PAGES } from './chat-pages.ts'
 import { select, selectLists, selectOpen } from './pages-select.ts'
 import { scrollArea, scrollAreaRtl } from './pages-scroll.ts'
@@ -429,6 +430,7 @@ Object.assign(PAGES, N5_PAGES) // trace, code-block, questionnaire: gate/pages-n
 Object.assign(PAGES, SIDEBAR_PAGES) // sidebar and sidebar-01, -03, -07: gate/pages-sidebar.ts
 Object.assign(PAGES, SCREEN_PAGES) // login-01 to signup-05: gate/pages-screens.ts
 Object.assign(PAGES, SMALL_PAGES) // context-menu, resizable, input-otp: gate/pages-small.ts
+PAGES.calendar = calendarPage // gate/pages-calendar.ts
 
 PAGES.kbd = {
   note: 'Children of the column: a single key, a wider single key, a KbdGroup of three keys.',

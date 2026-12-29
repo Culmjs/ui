@@ -14,6 +14,7 @@ export const KIT_FOR = {
   bubble: ['shadcn.bubble'],
   button: ['shadcn.button'],
   carousel: ['shadcn.carousel'],
+  calendar: ['shadcn.calendar'],
   'button-group': ['shadcn.button-group'],
   card: ['shadcn.card'],
   checkbox: ['shadcn.checkbox'],
@@ -389,6 +390,13 @@ export const PREVIEWS = {
   'item-image': partial('shadcn.item', 'an ItemGroup of items with image media: the kit item-group draws three icon items; look image draws one item'),
   'item-header': partial('shadcn.item', 'an image in ItemHeader above the content: the kit header slots (showHeader, headerStart, headerEnd) hold text, not an image'),
   'item-link': partial('shadcn.item', 'two linked items (linked=link) whose action is a bare icon (chevron-right, external); the kit action is a button with a label'),
+
+  // calendar: the island draws one fixed month; a month change and choosing need its script
+  ...Object.fromEntries([['demo', 'demo'], ['basic', 'basic'], ['caption', 'demo'], ['range', 'range'], ['booked-dates', 'booked-dates'], ['custom-days', 'custom-days'], ['week-numbers', 'week-numbers']].map(([name, look]) => [`calendar-${name}`, have('shadcn.calendar', look, `shadcn.calendar look ${look}`, 'fixed dates where shadcn uses the current ones')])),
+  'calendar-presets': partial('shadcn.calendar', 'look presets: the five preset buttons are drawn but not compared with shadcn’s pixels'),
+  'calendar-time': partial('shadcn.calendar', 'look time: the two time fields are drawn but not compared with shadcn’s pixels; they are inputs only with script (core has no time field)'),
+  'calendar-rtl': partial('shadcn.calendar', 'look rtl: drawn mirrored with Arabic names, reading order kept'),
+  'calendar-hijri': partial('shadcn.calendar', 'look hijri: the Persian calendar, without the Vazirmatn font'),
 
   // kbd
   'kbd-demo': have('shadcn.kbd', 'key', 'a column (16 px, centred) of two rows (4 px): four shadcn.kbd look key (label="⌘", "⇧", "⌥", "⌃"); then look key "Ctrl", page text "+", look key "B"', ARRANGED),

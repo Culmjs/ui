@@ -353,7 +353,8 @@ export function compositionPages(): Record<string, unknown>[][] {
   // a chart a settings function redrew (another footer arrow, another month of the pie) is not "as inserted" to core, so no allow covers it (gap chart-edited-allows, chart-gaps.spec); the gallery still draws it
   const redrawn = (c: Record<string, unknown>) => String(c.block).startsWith('shadcn.chart-') && (c.trend === 'down' || c.trend === 'none' || (c.block === 'shadcn.chart-pie-interactive' && /^row[2-6]$/.test(String(c.active))))
   // the Select's settings functions write its tree the same way (gap select-edited-allows): every one of them builds the block again
-  const edited = (c: Record<string, unknown>) => c.block === 'shadcn.select' && Object.keys(c).some((k) => !['block', 'id', 'look'].includes(k))
+  // a calendar a setting redrew is not "as inserted" either (gap calendar-edited-allows): its looks alone are checked
+  const edited = (c: Record<string, unknown>) => ['shadcn.select', 'shadcn.calendar'].includes(c.block as string) && Object.keys(c).some((k) => !['block', 'id', 'look'].includes(k))
   const every = everyComposition().filter((c) => !redrawn(c) && !edited(c))
   const isChart = (c: Record<string, unknown>) => String(c.block).startsWith('shadcn.chart-')
   for (const c of [...every.filter((x) => !isChart(x)), ...every.filter(isChart)]) {

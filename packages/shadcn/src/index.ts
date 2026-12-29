@@ -49,6 +49,7 @@ import { inputGroupBlock, inputGroupKit } from './blocks/input-group.ts'
 import { itemBlock, itemKit } from './blocks/item.ts'
 import { itemGroupBlock, itemGroupKit } from './blocks/item-group.ts'
 import { kbd, kbdKit } from './blocks/kbd.ts'
+import { calendarBlock, calendarKit, calendarSettingFns } from './blocks/calendar-block.ts'
 import { labelBlock, labelKit } from './blocks/label.ts'
 import { SCREEN_BLOCKS, SCREEN_KITS, screenSettingFns } from './blocks/screens.ts'
 import { sidebarSettingFns } from './blocks/sidebar-settings.ts'
@@ -106,7 +107,7 @@ import { looks } from './looks.ts'
 type Allow = NonNullable<Plugin['allow']>[number]
 const allowParts = (rule: Allow['rule'], block: string, ...parts: string[]): Allow[] => parts.map((part) => ({ rule, block, part }))
 
-const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, cardBlock, carousel, ...chartBlocks(), checkboxBlock, collapsible, combobox, command, dialog, drawer, sheet, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, menubar, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, scrollAreaBlock, selectBlock, navigationMenu, paginationBlock, sliderBlock, switchBlock, sonner, table, dataTableBlock, messageScrollerBlock, textareaBlock, toast, typography, tabs, toggle, toggleGroup, traceBlock, codeBlockBlock, questionnaireBlock, dropdownMenuBlock, contextMenuBlock, resizableBlock, inputOtpBlock, hoverCardBlock, popoverBlock, tooltipBlock, ...SCREEN_BLOCKS, sidebarBlock, sidebar01Kit('new-york'), sidebar02Kit('new-york'), sidebar03Kit('new-york'), sidebar04Kit('new-york'), sidebar05Kit('new-york'), sidebar06Kit('new-york'), sidebar07Kit('new-york'), sidebar08Kit('new-york'), sidebar14Kit('new-york'), sidebar13Kit('new-york'), sidebar10Kit('new-york'), sidebar09Kit('new-york'), sidebar11Kit('new-york'), sidebar16Kit('new-york'), checkpointBlock, confirmationBlock, reasoningBlock, sourcesBlock, suggestionBlock, toolBlock, fileTreeBlock, contextBlock, inlineCitationBlock, planBlock, taskBlock, queueBlock, chainOfThoughtBlock, terminalBlock, stackTraceBlock, testResultsBlock, subagentBlock, modelSelectorBlock, promptInputBlock, chatBlock]
+const BLOCKS: BlockDef[] = [accordion, alertBlock, alertDialog, aspectRatioBlock, attachmentBlock, attachmentGroupBlock, avatarBlock, avatarGroupBlock, badge, breadcrumbBlock, bubbleBlock, button, buttonGroup, calendarBlock, cardBlock, carousel, ...chartBlocks(), checkboxBlock, collapsible, combobox, command, dialog, drawer, sheet, emptyBlock, fieldBlock, fieldLayout, fieldSeparator, fieldText, formBlock, inputBlock, inputGroupBlock, itemBlock, itemGroupBlock, labelBlock, kbd, markerBlock, menubar, messageBlock, separator, skeletonBlock, spinnerBlock, progress, radioGroupBlock, nativeSelectBlock, scrollAreaBlock, selectBlock, navigationMenu, paginationBlock, sliderBlock, switchBlock, sonner, table, dataTableBlock, messageScrollerBlock, textareaBlock, toast, typography, tabs, toggle, toggleGroup, traceBlock, codeBlockBlock, questionnaireBlock, dropdownMenuBlock, contextMenuBlock, resizableBlock, inputOtpBlock, hoverCardBlock, popoverBlock, tooltipBlock, ...SCREEN_BLOCKS, sidebarBlock, sidebar01Kit('new-york'), sidebar02Kit('new-york'), sidebar03Kit('new-york'), sidebar04Kit('new-york'), sidebar05Kit('new-york'), sidebar06Kit('new-york'), sidebar07Kit('new-york'), sidebar08Kit('new-york'), sidebar14Kit('new-york'), sidebar13Kit('new-york'), sidebar10Kit('new-york'), sidebar09Kit('new-york'), sidebar11Kit('new-york'), sidebar16Kit('new-york'), checkpointBlock, confirmationBlock, reasoningBlock, sourcesBlock, suggestionBlock, toolBlock, fileTreeBlock, contextBlock, inlineCitationBlock, planBlock, taskBlock, queueBlock, chainOfThoughtBlock, terminalBlock, stackTraceBlock, testResultsBlock, subagentBlock, modelSelectorBlock, promptInputBlock, chatBlock]
 
 /** A block in a style: the converted blocks are built from the style's table, the others are New York's. This is the one list of converted blocks: converting a block adds a line here (STYLES.md). */
 const inStyle = (style: StyleName): Record<string, BlockDef> =>
@@ -149,6 +150,7 @@ const inStyle = (style: StyleName): Record<string, BlockDef> =>
         'shadcn.item-group': itemGroupKit(style).block,
         'shadcn.input-group': inputGroupKit(style),
         'shadcn.kbd': kbdKit(style),
+        'shadcn.calendar': calendarKit(style),
         'shadcn.label': labelKit(style),
         ...Object.fromEntries(Object.entries(SCREEN_KITS).map(([id, kit]) => [`shadcn.${id}`, kit(style)])),
         'shadcn.menubar': menubarKit(style),
@@ -242,12 +244,20 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
     runs: ['load', 'edit', 'build'],
     trust: 'in-page',
     islands: ISLANDS,
-    settingFns: { ...toggleSettingFns(style), ...badgeSettingFns(style), ...groupSettingFns(style), ...screenSettingFns(), ...sidebarSettingFns(style), ...chartSettingFns(), ...selectSettingFns(style), ...commandSettingFns(style), ...dataTableSettingFns() },
+    settingFns: { ...toggleSettingFns(style), ...badgeSettingFns(style), ...groupSettingFns(style), ...screenSettingFns(), ...sidebarSettingFns(style), ...chartSettingFns(), ...selectSettingFns(style), ...commandSettingFns(style), ...dataTableSettingFns(), ...calendarSettingFns(style) },
     styles: palette,
     measure: chartRtlMeasure,
     looks,
     allow: [
       { rule: 'tap-target', block: 'shadcn.button', part: '$root' },
+      // the calendar's days, month buttons and presets are shadcn's own sizes (28 to 38 px). The parts are the ones its looks draw: a second month has no previous button and at most four weeks
+      ...allowParts('tap-target', 'shadcn.calendar', 'm0prev', 'm0next', 'm1next', ...[6, 4].flatMap((weeks, m) => Array.from({ length: weeks * 7 }, (_, i) => `m${m}w${Math.floor(i / 7)}d${i % 7}`)), 'pre0', 'pre1', 'pre2', 'pre3', 'pre4'),
+      // the price lies over the lower part of its day on purpose; it is not marked `front`, which costs custom days about 800 B of css and takes it over the page's ceiling
+      ...allowParts('overlap', 'shadcn.calendar', ...Array.from({ length: 35 }, (_, i) => i).slice(1, 32).flatMap((i) => [`m0w${Math.floor(i / 7)}d${i % 7}`, `m0w${Math.floor(i / 7)}p${i % 7}`])),
+      // the date field a form posts lies behind the month on purpose (core refuses a hidden one)
+      ...allowParts('overlap', 'shadcn.calendar', 'date', 'isl'),
+      // the month buttons lie over the ends of the heading, as shadcn's nav does
+      ...allowParts('overlap', 'shadcn.calendar', 'm0prevb', 'm0nextb', 'm1nextb', 'm0nav', 'm1nav'),
       // no entry for the badge's link (22 px), the marker's link (20 px) and the breadcrumb's links (20 px): shadcn's own sizes, under the 24 px floor (FLOOR.tapSide) an allow cannot lower, so culm check reports them (gap tap-floor)
       // the bubble's link content is 40.75 px tall (text-sm over 22.75, py-2, border 1); the confirm look's button is shadcn's ghost xs, 24 px
       { rule: 'tap-target', block: 'shadcn.bubble', part: 'link' },

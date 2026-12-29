@@ -53,14 +53,14 @@ const inserted = (c: Comp) => {
   return r.root
 }
 const needsForm = (c: Comp) => {
-  const kinds = new Set<string>()
-  // the settings count: a Select with a name draws a field
+  // the composition's settings count: the calendar's `posts` adds its field
   let root = inserted(c)
   for (const [k, v] of Object.entries(c)) {
-    if (k === 'block' || k === 'id' || k === 'look') continue
-    const set = applySetting(registry, root, k, v as string)
-    if (set.ok) root = set.root
+    if (['block', 'look', 'id'].includes(k)) continue
+    const r = applySetting(registry, root, k, v as string | boolean)
+    if (r.ok) root = r.root
   }
+  const kinds = new Set<string>()
   walk(root, (n) => kinds.add(n.kind))
   return kinds.has('field') && !kinds.has('form')
 }
