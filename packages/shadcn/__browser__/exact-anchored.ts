@@ -35,6 +35,8 @@ export type PopupCell = {
 export type PopupSuite = {
   /** changes the compiled page before the shots (scroll-area runs its island in it) */
   html?: (page: string) => string
+  /** changes the built reference page (a cell that is shot with the other cells hidden) */
+  ref?: (page: string) => string
   /** `shadcn.popover` */
   block: string
   /** the reference file, without `.html` */
@@ -93,7 +95,7 @@ export function popupSuite(style: StyleName, suite: PopupSuite): { page: () => s
   let reference = ''
   let page = ''
   before(async () => {
-    reference = await refPage(style, suite.page)
+    reference = (suite.ref ?? ((h: string) => h))(await refPage(style, suite.page))
     page = (suite.html ?? ((h: string) => h))(popupPage(style, suite))
   })
   const gap = suite.gap ?? (() => undefined)

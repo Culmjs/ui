@@ -44,6 +44,9 @@ export function comboboxKit(style: StyleName): BlockDef {
   const text = (id: string, name: string, words: string, base: Decl, extra: Decl = {}): Node =>
     ({ id, kind: 'text', name, slot: {}, props: { level: 'p', runs: [{ text: words }], ...extra }, style: { base: { margin: 0, size: 14, lineHeight: 20 / 14, ...base } } }) as never
 
+  // shadcn's input is `text-base md:text-sm`: 16 px on a phone, which the module copies to the field it types in
+  const typedSize = (n: Node, line = 24): Node => (Object.assign(n.style!, { phone: { size: 16, lineHeight: line / 16 } }), n)
+
   // the typed control is shadcn's InputGroup: its box, its ring while anything in it has focus, its invalid and disabled looks
   const g = inputGroupValues[style]
   const ringed = (color: unknown) => [{ x: 0, y: 0, blur: 0, spread: 3, color }, ...(g.xs ? [{ style: 'shadcn-shadow-xs' }] : [])]
@@ -66,7 +69,7 @@ export function comboboxKit(style: StyleName): BlockDef {
   }
   const small = (id: string, name: string, label: string, icon: string, extra: Decl = {}, props: Decl = {}, side = 24): Node => {
     const ghost = styleOf('ghost')
-    return { id, kind: 'button', name, slot: {}, props: { label, icon, iconOnly: true, type: 'button', ...props }, style: { ...ghost, base: { ...ghost.base, width: px(side), height: px(side), minWidth: px(side), minHeight: px(side), padding: 0, color: c('muted-foreground'), ...extra } } } as never
+    return { id, kind: 'button', name, slot: {}, props: { label, icon, iconOnly: true, type: 'button', ...props }, style: { ...ghost, base: { ...ghost.base, width: px(side), height: px(side), minWidth: px(side), minHeight: px(side), padding: 0, color: c('muted-foreground'), iconSize: 16, ...extra } } } as never
   }
   // a chip's insets are boxes, not padding: turned rows and core's mirroring carry them to the right side
   const inset = (id: string, width: number): Node => ({ id, kind: 'box', name: 'Inset', slot: {}, style: { base: width ? { width: px(width), minWidth: px(width) } : { hidden: true } } }) as never
@@ -137,7 +140,9 @@ export function comboboxKit(style: StyleName): BlockDef {
     // the popup of a button is 28 px wider than it (`min-w-[calc(var(--anchor-width)+--spacing(7))]`)
     // New York's status demos: a Popover's own 288 beside the button, or 200 under it
     // shadcn's input-group preview: `w-60` and `alignOffset={-28}` from the input, so 3 px left of the control, and no rule between its groups
-    const listWidth = o.list?.width ?? (o.status === 'popover' ? 288 : o.status === 'menu' ? 220 : o.status ? 200 : preset ? width + 28 : width)
+    const listWidth = o.list?.width ?? (o.status === 'popover' ? 288 : o.status === 'menu' ? 220 : o.status ? 200 : preset && style !== 'new-york' ? width + 28 : width)
+    // New York's popup lists are a Command: in a Popover (a border, not the ring), 300 px of options
+    const command = style === 'new-york' && (popup || Boolean(o.status))
     const outline = styleOf('outline')
     const button: Node = {
       id: 'trigger',
@@ -145,7 +150,7 @@ export function comboboxKit(style: StyleName): BlockDef {
       name: 'Trigger',
       slot: {},
       props: { label: preset ? 'Select country' : 'Select framework...', command: 'toggle-popover', opens: 'list', icon: style === 'new-york' ? 'chevrons-up-down' : 'chevron-down', iconAfter: true, type: 'button' },
-      style: { ...outline, ...expandedFill(style), base: { ...outline.base, width: 'fill', justify: 'between', weight: style === 'new-york' ? 500 : 400, minHeight: px(v.h) } } as never,
+      style: { ...outline, ...expandedFill(style), base: { ...outline.base, width: 'fill', justify: 'between', weight: style === 'new-york' ? 500 : 400, minHeight: px(v.h), iconSize: 16 } } as never,
     }
     // the chosen words stand in the tree, so the control looks the same before the module runs (the `clear` look starts chosen)
     const words = o.clear ? FRAMEWORKS[0] : hint
@@ -153,7 +158,7 @@ export function comboboxKit(style: StyleName): BlockDef {
     const chip = (row: Row, i: number): Node => {
       const label = typeof row === 'string' ? row : row[0]
       // shadcn's remove button: the foreground at half strength, its cross 12 px; rhea's chip is filled with the input colour and its button is 18 px
-      const remove = small(`chip${i + 1}x`, 'Remove', o.rtl ? `إزالة ${label}` : `Remove ${label}`, 'close', { color: c('foreground'), opacity: 0.5, size: 12 }, {}, rhea ? 18 : 24)
+      const remove = small(`chip${i + 1}x`, 'Remove', o.rtl ? `إزالة ${label}` : `Remove ${label}`, 'close', { color: c('foreground'), opacity: 0.5, size: 12, iconSize: 12 }, {}, rhea ? 18 : 24)
       Object.assign(remove.style!, { hover: { ...(remove.style as { hover?: object }).hover, opacity: 1 } })
       const words = text(`chip${i + 1}t`, 'Label', label, { size: 12, lineHeight: 16 / 12, weight: 500, nowrap: true })
       return { id: `chip${i + 1}`, kind: 'row', name: 'Chip', slot: {}, style: { base: { align: 'center', height: px(21), radius: rhea ? 16 : 6, bg: c(rhea ? 'input' : 'muted'), color: c('foreground'), ...(i ? { hidden: true } : {}) }, ...(rhea ? { dark: { bg: c('input-50') } } : {}), phone: { direction: 'row' } }, children: [inset(`chip${i + 1}s`, 6), words, inset(`chip${i + 1}g`, rhea ? 2 : 0), remove, inset(`chip${i + 1}e`, rhea ? 2 : 0)] } as never
@@ -167,7 +172,7 @@ export function comboboxKit(style: StyleName): BlockDef {
       children: [
         ...(o.chips ? data.map(chip) : []),
         ...(o.icon ? [{ id: 'icon', kind: 'shape', name: 'Icon', slot: {}, props: { geometry: { type: 'path', d: toPath(LUCIDE_SVG[o.icon]), view: [24, 24] }, fill: 'none', stroke: { color: c('muted-foreground'), width: 2 } }, style: { base: { width: px(16), height: px(16), minWidth: px(16), margin: [0, 0, 0, 8] } } } as never] : []),
-        { id: 'field', kind: 'box', name: 'Field', slot: {}, style: { base: { position: 'relative', width: o.chips ? 'fit' : 'fill', padding: [0, 0, 0, o.icon ? 2 : o.chips ? 6 : 10], ...(o.chips ? { minWidth: px(50) } : {}) } }, children: [text('ph', 'Placeholder', words, { ...(o.chips && !o.rtl ? { opacity: 0 } : {}), color: c(o.clear || o.disabled ? 'foreground' : 'muted-foreground'), nowrap: true })] },
+        { id: 'field', kind: 'box', name: 'Field', slot: {}, style: { base: { position: 'relative', width: o.chips ? 'fit' : 'fill', padding: [0, 0, 0, o.icon ? 2 : o.chips ? 6 : 10], ...(o.chips ? { minWidth: px(50) } : {}) } }, children: [typedSize(text('ph', 'Placeholder', words, { ...(o.chips && !o.rtl ? { opacity: 0 } : {}), color: c(o.clear || o.disabled ? 'foreground' : 'muted-foreground'), nowrap: true }))] },
         ...(o.clear ? [small('clear', 'Clear', 'Clear', 'close', { margin: [0, 4, 0, 0] })] : []),
         // the clear look shows the X in the chevron's place while something is chosen
         small('trigger', 'Trigger', hint, 'chevron-down', { margin: [0, 4, 0, 0], ...(o.clear || o.chips ? { hidden: true } : {}) }, { command: 'toggle-popover', opens: 'list', ...(o.disabled ? { disabled: true } : {}) }),
@@ -177,9 +182,9 @@ export function comboboxKit(style: StyleName): BlockDef {
     const box: Node = o.status === 'popover' ? { id: 'box', kind: 'row', name: 'Control', slot: {}, style: { base: { align: 'center', gap: 16 }, phone: { direction: 'row' } }, children: [text('status', 'Label', 'Status', { color: c('muted-foreground') }), button] } as never : popup ? { id: 'box', kind: 'box', name: 'Control', slot: {}, style: { base: { width: 'fill', maxWidth: px(width) } }, children: [button] } : typed
 
     const boxed = style !== 'new-york'
-    const inner: Node = { id: 'field', kind: 'box', name: 'Search field', slot: {}, style: { base: { position: 'relative', width: 'fill', height: px(boxed ? v.h - 2 : 35), ...(boxed ? { padding: [0, 0, 0, 10] } : {}) } }, children: [text('ph', 'Placeholder', o.status ? (o.status === 'popover' ? 'Change status...' : o.status === 'menu' ? 'Filter label...' : 'Filter status...') : boxed ? 'Search' : 'Search framework...', { lineHeight: (boxed ? v.h - 2 : 35) / 14, color: c('muted-foreground'), nowrap: true })] }
+    const inner: Node = { id: 'field', kind: 'box', name: 'Search field', slot: {}, style: { base: { position: 'relative', width: 'fill', height: px(boxed ? v.h - 2 : 35), ...(boxed ? { padding: [0, 0, 0, 10] } : {}) } }, children: [boxed ? typedSize(text('ph', 'Placeholder', o.status ? (o.status === 'popover' ? 'Change status...' : o.status === 'menu' ? 'Filter label...' : 'Filter status...') : boxed ? 'Search' : 'Search framework...', { lineHeight: v.h / 14, color: c('muted-foreground'), nowrap: true }), v.h) : text('ph', 'Placeholder', o.status ? (o.status === 'popover' ? 'Change status...' : o.status === 'menu' ? 'Filter label...' : 'Filter status...') : boxed ? 'Search' : 'Search framework...', { lineHeight: 35 / 14, color: c('muted-foreground'), nowrap: true })] }
     // the same nodes in every style: the boxed field of Nova and Rhea has its magnifier hidden
-    const glass = { id: 'glass', kind: 'shape', name: 'Icon', slot: {}, props: { geometry: { type: 'path', d: toPath(LUCIDE_SVG.search), view: [24, 24] }, fill: 'none', stroke: { color: c('muted-foreground'), width: 2 } }, style: { base: { width: px(16), height: px(16), minWidth: px(16), ...(boxed ? { hidden: true } : {}) } } } as never
+    const glass = { id: 'glass', kind: 'shape', name: 'Icon', slot: {}, props: { geometry: { type: 'path', d: toPath(LUCIDE_SVG.search), view: [24, 24] }, fill: 'none', stroke: { color: c(style === 'new-york' ? 'foreground' : 'muted-foreground'), width: 2 } }, style: { base: { width: px(16), height: px(16), minWidth: px(16), ...(style === 'new-york' ? { opacity: 0.5 } : {}), ...(boxed ? { hidden: true } : {}) } } } as never
     // shadcn's content tints its boxed search: `bg-input/30 border-input/30` in nova (rhea's group is filled already); it spans the list but its 4 px margins
     const searchBox = group({ width: listWidth - 8 }) as { base: Decl }
     if (style === 'nova') Object.assign(searchBox.base, { bg: c('input-30'), border: { width: 1, color: c('input-30') } })
@@ -197,13 +202,13 @@ export function comboboxKit(style: StyleName): BlockDef {
         name: 'Item',
         slot: {},
         style: {
-          base: { align: 'center', gap: 8, padding: [v.item.py + (more ? 1 : 0), 8, v.item.py + (more ? 1 : 0), v.item.pl], radius: v.item.radius, cursor: 'default', ...(v.item.minH && !more ? { minHeight: px(v.item.minH) } : {}) },
+          base: { align: 'center', gap: 8, padding: [v.item.py + (more ? 1 : 0), more ? 9 : 8, v.item.py + (more ? 1 : 0), v.item.pl + (more ? 1 : 0)], radius: v.item.radius, cursor: 'default' },
           phone: { direction: 'row' },
           when: [{ state: 'cbx', is: 'on', decl: { bg: c('accent'), color: c('accent-foreground') } }],
         } as never,
         children: [
           more ? ({ id: `${at}w`, kind: 'column', name: 'Words', slot: {}, style: { base: { width: 'fill', gap: 0 } }, children: [title, line(`${at}d`, 'Description', more, { size: 12, lineHeight: 1.5, color: c('muted-foreground') })] } as never) : title,
-          { id: `${at}c`, kind: 'shape', name: 'Check', slot: {}, props: { geometry: { type: 'path', d: 'M20 6 9 17l-5-5', view: [24, 24] }, fill: 'none', stroke: { color: 'currentColor', width: 2 } }, style: { base: { width: px(16), height: px(16), minWidth: px(16), opacity: preset && n === 1 ? 1 : 0, ...(o.status ? { hidden: true } : {}) } } } as never,
+          { id: `${at}c`, kind: 'shape', name: 'Check', slot: {}, props: { geometry: { type: 'path', d: 'M20 6 9 17l-5-5', view: [24, 24] }, fill: 'none', stroke: { color: command ? c('muted-foreground') : 'currentColor', width: 2 } }, style: { base: { width: px(16), height: px(16), minWidth: px(16), opacity: preset && n === 1 ? 1 : 0, ...(o.status ? { hidden: true } : {}) } } } as never,
         ],
       }
     }
@@ -218,7 +223,7 @@ export function comboboxKit(style: StyleName): BlockDef {
       kind: 'column',
       name: 'Options',
       slot: {},
-      style: { base: { padding: 4, gap: 0, maxHeight: px(252), overflow: 'scroll-y' } },
+      style: { base: { padding: 4, gap: 0, maxHeight: px(style !== 'new-york' ? 252 : command ? 300 : 348), overflow: 'scroll-y' } },
       children: [text('empty', 'Empty', o.rtl ? 'لا توجد نتائج' : o.status ? (o.status === 'menu' ? 'No label found.' : 'No results found.') : 'No items found.', { textAlign: 'center', padding: [8, 0, 8, 0], color: c('muted-foreground'), hidden: true }), ...rows],
     }
     const list: Node = {
@@ -228,8 +233,8 @@ export function comboboxKit(style: StyleName): BlockDef {
       slot: {},
       props: { layer: 'popover-auto' },
       style: {
-        base: { ...at.base, ...(o.list ? { move: { ...(at.base as { move: object }).move, x: px(o.list.shift) } } : {}), width: px(listWidth), padding: 0, gap: 0, radius: v.popup.radius, bg: c('popover'), color: c('popover-foreground'), overflow: 'clip', shadow: [{ x: 0, y: 0, blur: 0, spread: 1, color: ring.light }, { style: `shadcn-shadow-${v.popup.shadow}` }], transition: { what: 'all', ms: 100, ease: 'ease', opening: true } },
-        ...(ring.dark ? { dark: { shadow: [{ x: 0, y: 0, blur: 0, spread: 1, color: ring.dark }, { style: `shadcn-shadow-${v.popup.shadow}` }] } } : {}),
+        base: { ...at.base, ...(o.list ? { move: { ...(at.base as { move: object }).move, x: px(o.list.shift) } } : {}), width: px(listWidth), padding: 0, gap: 0, radius: v.popup.radius, bg: c('popover'), color: c('popover-foreground'), overflow: 'clip', shadow: [...(command && o.status !== 'menu' ? [] : [{ x: 0, y: 0, blur: 0, spread: 1, color: ring.light }]), { style: `shadcn-shadow-${v.popup.shadow}` }], ...(command && o.status !== 'menu' ? { border: { width: 1, color: c('border') } } : {}), transition: { what: 'all', ms: 100, ease: 'ease', opening: true } },
+        ...(ring.dark && !(command && o.status !== 'menu') ? { dark: { shadow: [{ x: 0, y: 0, blur: 0, spread: 1, color: ring.dark }, { style: `shadcn-shadow-${v.popup.shadow}` }] } } : {}),
         open: { ...at.open, ...(o.list ? { move: { x: px(o.list.shift), y: px(0) } } : {}) },
       } as never,
       children: popup ? [search, options] : [options],

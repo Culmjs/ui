@@ -137,6 +137,10 @@ function answers(cls: string, cell: string[], trees: string, writes = ''): boole
 /** block (or `block@style`) -> class -> the gap's name. A class a block does not answer and that is not here fails. */
 // A key `<block>@<style>` is that style's gap only (the same class is answered in the others).
 const GAPS: Record<string, Record<string, string>> = {
+  // the list opens below its control, or beside it in `popover` and `dropdown-menu`: the other sides' slides are not drawn
+  'shadcn.combobox': { 'data-[side=left]:slide-in-from-right-2': 'dropdown-menu-sides', 'data-[side=top]:slide-in-from-bottom-2': 'dropdown-menu-sides' },
+  'shadcn.combobox@nova': { 'data-[side=inline-start]:slide-in-from-right-2': 'dropdown-menu-sides' },
+  'shadcn.combobox@rhea': { 'data-[side=inline-start]:slide-in-from-right-2': 'dropdown-menu-sides' },
   // the list opens under the trigger only (position popper): the other sides' slides are not drawn
   'shadcn.select': { 'data-[side=left]:slide-in-from-right-2': 'dropdown-menu-sides', 'data-[side=right]:slide-in-from-left-2': 'dropdown-menu-sides', 'data-[side=top]:slide-in-from-bottom-2': 'dropdown-menu-sides' },
   'shadcn.select@nova': { 'data-[side=inline-start]:slide-in-from-right-2': 'dropdown-menu-sides', 'data-[side=inline-end]:slide-in-from-left-2': 'dropdown-menu-sides' },

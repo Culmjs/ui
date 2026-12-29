@@ -518,3 +518,35 @@ test('shadcn.combobox and command: the right-to-left looks on a left-to-right pa
     assert.equal((await rect('x1.chip1')).right - (await rect('x1.chip1t')).right, 6, 'the inset is right of the word')
   })
 })
+
+test('shadcn.combobox and command: in forced colours the marked row has a line round it', { timeout: 240_000 }, async () => {
+  for (const style of ['', '/nova', '/rhea']) {
+    const site = await blocksSite([{ block: 'shadcn.command', id: 'k1' }, { block: 'shadcn.combobox', id: 'x1' }])
+    await writeFile(join(site, 'culm.json'), JSON.stringify({ plugins: ['@culmjs/ui-shadcn' + style], out: 'dist', limits: { css: false, appScripts: 20000 } }))
+    execFileSync('node', [CULM, 'build'], { cwd: site, stdio: 'pipe' })
+    const server = await serveSite(join(site, 'dist'))
+    const page = await openPage('about:blank', 1280, 900)
+    try {
+      await page.send('Page.navigate', { url: `http://127.0.0.1:${server.port}/` })
+      await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'active' }] })
+      // every option of the block that draws a line one can see
+      const lined = (id: string) => page.eval<string[]>(`[...document.querySelectorAll('[id*="${id}."][role=option]')].filter((r) => r.getClientRects().length && getComputedStyle(r).outlineStyle === 'solid' && !getComputedStyle(r).outlineColor.endsWith(', 0)')).map((r) => r.textContent)`)
+      for (const [id, field] of [['k1', 'k1.field'], ['x1', 'x1.box']]) {
+        const input = `[id$="${field}"] input`
+        // an island starts when it comes into view
+        await retryUntil(async () => assert.ok(await page.eval(`!!(document.querySelector('[id$="${field}"]')?.scrollIntoView({ block: 'center' }), document.querySelector('${input}'))`), `${style} ${id}`), Date.now() + 15_000)
+        await page.eval(`document.querySelector('${input}').focus()`)
+        // ArrowDown opens the combobox's list
+        await press(page, 'ArrowDown')
+        await press(page, 'ArrowDown')
+        await retryUntil(async () => assert.ok(await page.eval(`!!document.querySelector('${input}').getAttribute('aria-activedescendant')`), `${style} ${id}: nothing marked`), Date.now() + 5_000)
+        const marked = await page.eval<string>(`document.getElementById(document.querySelector('${input}').getAttribute('aria-activedescendant')).textContent`)
+        await retryUntil(async () => assert.deepEqual(await lined(id), [marked], `${style} ${id}`), Date.now() + 10_000)
+      }
+    } finally {
+      await page.close()
+      await server.close()
+      await removeSite(site)
+    }
+  }
+})

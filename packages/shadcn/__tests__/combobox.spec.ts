@@ -61,3 +61,16 @@ test('every look and setting value of shadcn.combobox compiles in a form in a bo
     assert.ok(out.ok, `${look.id} ${s?.key}: ${JSON.stringify(!out.ok && out.problems)}`)
   }
 })
+
+// core centres a max-width child of a box, and refuses a root with a slot of its own in one
+test('every look of Combobox and Command validates as the child of a box in a column section', () => {
+  for (const name of ['combobox', 'command'])
+    // `form` holds a field, which core allows inside a form only: the test above puts it in one
+    for (const { id } of registry.block(`shadcn.${name}`)!.looks.filter((l) => l.id !== 'form')) {
+      const root = block(name, id, 'x1')
+      const box = { id: 'hbox', kind: 'box', name: 'Box', slot: {}, children: [root] } as unknown as Node
+      const out = compiled({ id: 'section', kind: 'column', name: 'Section', slot: {}, children: [box] } as unknown as Node)
+      assert.ok(out.ok, `${name} ${id}: ${JSON.stringify(!out.ok && out.problems)}`)
+      assert.deepEqual(root.slot, {}, `${name} ${id}`)
+    }
+})

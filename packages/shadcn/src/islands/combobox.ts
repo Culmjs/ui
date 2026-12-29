@@ -61,6 +61,9 @@ const mount: Mount = (el, settings) => {
     trigger.setAttribute('role', 'combobox')
     trigger.setAttribute('aria-label', placeholder)
   }
+  // core draws a button's icon in the words' colour; shadcn's chevron after the words is grey in both schemes
+  const chevron = popup && trigger.querySelector<SVGElement>('svg')
+  if (chevron) chevron.style.opacity = settings.command ? '.5' : '.6'
   // the list hangs from the control, as Base UI's: core names the chevron (every button that opens a layer) as its anchor
   if (!popup) {
     box.style.setProperty('anchor-name', getComputedStyle(list).getPropertyValue('position-anchor'))

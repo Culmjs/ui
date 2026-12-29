@@ -7,6 +7,7 @@ import { buildReference, gate } from '@culmjs/ui-base'
 import { makePlugin } from '../src/index.ts'
 import type { StyleName } from '../src/styles/index.ts'
 import { fails, figures, line } from './pins.ts'
+import { nth, popupSuite, type PopupSuite } from './exact-anchored.ts'
 
 export function comboboxExact(style: StyleName, expected: number[] = [0, 0, 0, 0, 0, 0]) {
   const plugin = makePlugin(style)
@@ -35,4 +36,25 @@ export function comboboxExact(style: StyleName, expected: number[] = [0, 0, 0, 0
     if (expected.every((n) => !n)) assert.deepEqual(fails(cells), [])
     else figures(cells, expected)
   })
+}
+
+// pinned in the popup look alone: core's shape strokes the check mark (and New York's magnifier) a fraction off lucide's round-ended path;
+// on a phone the 16 px words of a text node also sit a fraction off an input's placeholder (nova, rhea)
+const POPUP = { 'new-york': { light: 31, dark: 29 }, nova: { light: 17, dark: 20 }, rhea: { light: 582, dark: 643 } }
+const POPUP_PHONE: Partial<typeof POPUP> = { nova: { light: 362, dark: 365 }, rhea: { light: 927, dark: 987 } }
+
+// the open lists against combobox-open.html: the list's box alone is shot, one block a page, so where the list hangs does not count (no module runs here; `combobox.spec.ts` pins the place)
+export function comboboxOpenExact(style: StyleName, opts: Pick<PopupSuite, 'todos'> = {}) {
+  for (const [i, look] of ['popup', 'default', 'groups', 'custom-items'].entries())
+    popupSuite(style, {
+      block: 'shadcn.combobox',
+      page: 'combobox-open',
+      ref: (h) => h.replace('</head>', `<style>main > div > :not(:nth-child(${i + 1})){display:none!important}</style></head>`),
+      // clear of the control, which would show in the shot's padding
+      html: (h) => h.replace('</head>', '<style>[popover]{margin-top:40px!important}</style></head>'),
+      blocks: [{ look }],
+      ...(look === 'popup' ? { gap: ((_name, cell) => ((cell.width === 390 ? POPUP_PHONE[style] : undefined) ?? POPUP[style])[cell.scheme]) as PopupSuite['gap'] } : {}),
+      cells: [{ name: `open ${look}`, selector: `main > div > :nth-child(${i + 1})[data-slot$=-content], ${nth(1)} [popover]`, click: [`${nth(1)} [commandfor]`] }],
+      ...opts,
+    })
 }
