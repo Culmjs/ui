@@ -386,6 +386,11 @@ for (const style of STYLES as readonly StyleName[]) {
         const { result } = (await page.send('Runtime.evaluate', { expression: veil })) as { result: { objectId: string } }
         const { nodes } = (await page.send('Accessibility.getPartialAXTree', { objectId: result.objectId, fetchRelatives: false })) as { nodes: { ignored: boolean }[] }
         assert.deepEqual([nodes[0]!.ignored, await page.eval(`${veil}.tabIndex`), await page.eval(`${veil}.textContent`)], [true, -1, ''], where)
+        // Tab closes the list and goes on: it never lands on the layer
+        await press(page, 'Tab')
+        await shut(page)
+        assert.equal(await page.eval(`document.activeElement === ${veil} || document.querySelector('${list}').contains(document.activeElement)`), false, where)
+        await open(page)
         await page.click(700, 600)
         await shut(page)
         assert.equal(await page.eval(`document.querySelector('${list}').children.length`), 3, `${where}: gone with the list`)

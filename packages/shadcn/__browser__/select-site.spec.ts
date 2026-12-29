@@ -141,8 +141,8 @@ test('a built site: a page changed in place while a list is open leaves the page
     const until = (expression: string) => retryUntil(async () => assert.ok(await chrome.eval(expression), expression), Date.now() + 10_000, 50)
     const open = async (id: string) => {
       await until(`!!document.querySelector('[id$="${id}.btn"][aria-expanded]')`)
-      await chrome.eval(`document.querySelector('[id$="${id}.btn"]').click()`)
-      await until(`document.documentElement.style.overflow === 'hidden'`)
+      // a block put anew is mounted a moment later: press until it answers
+      await until(`(document.documentElement.style.overflow === 'hidden') || (document.querySelector('[id$="${id}.btn"]').click(), false)`)
     }
     await chrome.eval('window.__same = true')
     await open('s1')
@@ -154,6 +154,13 @@ test('a built site: a page changed in place while a list is open leaves the page
     // and the next Select locks and frees it
     await open('s2')
     await chrome.key('Escape', 'Escape', 27)
+    await until(`document.documentElement.style.overflow === ''`)
+    // the block taken out, or put anew in its place, while its list is open
+    await open('s2')
+    await chrome.eval(`(() => { const e = document.querySelector('[data-i="shadcn-select"]'), copy = e.cloneNode(true); copy.querySelector('[popover]').lastElementChild.remove(); e.replaceWith(copy) })()`)
+    await until(`document.documentElement.style.overflow === ''`)
+    await open('s2')
+    await chrome.eval(`document.querySelector('[data-i="shadcn-select"]').remove()`)
     await until(`document.documentElement.style.overflow === ''`)
   } finally {
     await chrome.close()
