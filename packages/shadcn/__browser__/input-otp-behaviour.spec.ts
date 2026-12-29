@@ -204,6 +204,98 @@ for (const style of STYLES) {
       }, { layout })
   })
 
+  test(`${style}: the caret blinks as shadcn's, 1.25 s with ease-out between its keyframes`, { timeout: 120_000 }, async () => {
+    await mounted(style, 'controlled', async (page) => {
+      await slotAt(page, 1)
+      const seen = await page.eval(`(() => { const a = [...document.querySelectorAll('[data-s-at]')].flatMap((s) => s.lastElementChild.getAnimations()).find((a) => a.playState === 'running'); return [a.effect.getTiming().duration, a.effect.getTiming().easing, a.effect.getKeyframes().map((k) => [k.computedOffset, k.opacity, k.easing])] })()`)
+      assert.deepEqual(seen, [1250, 'linear', [[0, '1', 'ease-out'], [0.2, '0', 'ease-out'], [0.5, '0', 'ease-out'], [0.7, '1', 'ease-out'], [1, '1', 'ease-out']]])
+    })
+  })
+
+  test(`${style}: a bare caret inside a full code overwrites, however it got there`, { timeout: 120_000 }, async () => {
+    await mounted(style, 'controlled', async (page) => {
+      await slotAt(page, 1)
+      await type(page, '123456')
+      // Cmd, Ctrl and Alt with an arrow are the system's own moves; the script stands for any other (a phone's space bar as a trackpad)
+      const arrow = async (key: 'ArrowLeft' | 'ArrowRight', modifiers: number, command: string) => {
+        for (const t of ['keyDown', 'keyUp']) await page.send('Input.dispatchKeyEvent', { type: t, key, code: key, windowsVirtualKeyCode: key === 'ArrowLeft' ? 37 : 39, modifiers, ...(t === 'keyDown' ? { commands: [command] } : {}) })
+        await wait(50)
+      }
+      for (const [modifiers, command] of [[4, 'moveToBeginningOfLine'], [1, 'moveWordLeft'], [2, 'moveToBeginningOfLine']] as const) {
+        await arrow('ArrowRight', 4, 'moveToEndOfLine')
+        assert.equal((await read(page)).at, '.....f', command)
+        await arrow('ArrowLeft', modifiers, command)
+        assert.equal((await read(page)).at, 'f.....', command)
+      }
+      await type(page, '9')
+      assert.equal((await read(page)).value, '923456')
+      await page.eval(`document.querySelector('[data-s-ready] input').setSelectionRange(3, 3)`)
+      await wait(50)
+      await type(page, '8')
+      assert.equal((await read(page)).value, '923856')
+    })
+  })
+
+  test(`${style}: Resend keeps its width and its icon beside its words`, { timeout: 240_000 }, async () => {
+    for (const big of [false, true])
+      await mounted(style, 'form', async (page) => {
+        await page.eval(`(() => { const a = document.querySelector('[data-s-ready] a'); const t = [...a.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim()) ?? a.querySelector('span'); t.textContent = 'Code erneut senden' })()`)
+        // every text twice the size
+        if (big) await page.eval(`for (const [e, n] of [...document.querySelectorAll('form *')].map((e) => [e, parseFloat(getComputedStyle(e).fontSize)])) e.style.fontSize = 2 * n + 'px'`)
+        for (const width of [320, 390]) {
+          await page.send('Emulation.setDeviceMetricsOverride', { width, height: 800, deviceScaleFactor: 1, mobile: false })
+          await wait(100)
+          const m = await page.eval<{ gap: number; past: number; out: number }>(`(() => { const a = document.querySelector('[data-s-ready] a'); const b = a.getBoundingClientRect(); const i = a.querySelector('svg').getBoundingClientRect(); const walk = document.createTreeWalker(a, NodeFilter.SHOW_TEXT); let n, t; while ((n = walk.nextNode())) if (n.textContent.includes('erneut')) { const r = document.createRange(); r.selectNodeContents(n); t = r.getBoundingClientRect() } const c = document.querySelector('form button[type=submit]').getBoundingClientRect(); return { gap: t.left - i.right, past: t.right - b.right, out: b.right - c.right } })()`)
+          const at = `${width}${big ? ', 200 % text' : ''}`
+          assert.ok(m.gap >= 0, `${at}: the words lie ${-m.gap} on the icon`)
+          assert.ok(m.past <= 0.5, `${at}: the words leave the button by ${m.past}`)
+          // at twice the size the words are wider than a 320 px card: shadcn's button (`shrink-0`, `nowrap`) passes it too
+          if (!big) assert.ok(m.out <= 0.5, `${at}: the button passes the content box by ${m.out}`)
+        }
+      }, { label: 'Bestätigungscode eingeben' })
+  })
+
+  const focused = `document.activeElement === document.querySelector('[data-s-ready] input')`
+  const labelAt = (page: Page) => page.eval<{ x: number; y: number; w: number }>(`(() => { const t = document.createRange(); t.selectNodeContents(document.querySelector('[data-s-ready] p')); const r = t.getBoundingClientRect(); return { x: r.x, y: r.y + r.height / 2, w: r.width } })()`)
+
+  test(`${style}: a click on the label focuses the code, a selection in it or a disabled code stays`, { timeout: 240_000 }, async () => {
+    for (const [look, set] of [['digits', undefined], ['rtl', undefined], ['form', undefined], ['controlled', { label: 'Code' }], ['disabled', { label: 'Code' }]] as const)
+      await mounted(style, look, async (page) => {
+        const r = await labelAt(page)
+        // a drag across the words selects them
+        await page.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: r.x + 1, y: r.y, button: 'left', buttons: 1, clickCount: 1 })
+        await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: r.x + r.w - 1, y: r.y, button: 'left', buttons: 1 })
+        await page.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: r.x + r.w - 1, y: r.y, button: 'left', clickCount: 1 })
+        await wait(50)
+        assert.deepEqual(await page.eval(`[getSelection().toString().length > 0, ${focused}]`), [true, false], `${look}: a drag`)
+        await page.eval(`getSelection().removeAllRanges()`)
+        await page.click(r.x + r.w / 2, r.y)
+        await wait(50)
+        assert.equal(await page.eval(focused), look !== 'disabled', `${look}: a click`)
+      }, set as Record<string, string> | undefined)
+  })
+
+  test(`${style}: Resend is named by its words alone`, { timeout: 120_000 }, async () => {
+    await mounted(style, 'form', async (page) => assert.equal(await page.eval(`document.querySelectorAll('[data-s-ready] a [aria-label], [data-s-ready] a title').length`), 0))
+  })
+
+  test(`${style}: with its label deleted the field is named by its placeholder`, { timeout: 120_000 }, async () => {
+    await withMounted(style, 'input-otp', '[data-s-ready]', 'm.closest("[data-i]")', [{ block: 'shadcn.input-otp', look: 'default', id: 'b1', edit: (root) => {
+      const cut = (n: typeof root) => void (n.children &&= n.children.filter((c) => !c.id.endsWith('.label')), n.children?.forEach(cut))
+      cut(root)
+      inForm(root)
+    } }], { width: 600 }, async (page) => assert.equal(await page.eval(`document.querySelector('[data-s-ready] input').getAttribute('aria-label')`), 'One-time code'))
+  })
+
+  test(`${style}: a third click keeps the code selected`, { timeout: 120_000 }, async () => {
+    await mounted(style, 'default', async (page) => {
+      const r = await page.eval<{ x: number; y: number }>(`(() => { const r = document.querySelector('[data-s-at]').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } })()`)
+      for (const clickCount of [1, 2, 3]) for (const t of ['mousePressed', 'mouseReleased']) await page.send('Input.dispatchMouseEvent', { type: t, ...r, button: 'left', clickCount })
+      await wait(50)
+      assert.equal((await read(page)).at, 'ffffff')
+    })
+  })
+
   test(`${style}: a form's reset empties the slots`, { timeout: 120_000 }, async () => {
     await mounted(style, 'controlled', async (page) => {
       await slotAt(page, 1)

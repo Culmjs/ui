@@ -144,3 +144,68 @@ for (const dir of ['ltr', 'rtl']) {
     }
   })
 }
+
+// The row starts where its label starts on a site made by `culm init`, whose `centreMaxWidth` centres what has a maximum width: every look, every Slots
+// value, a label narrower and wider than the row; and the Slots setting set to the look's own value moves nothing.
+const ALL = ['default', 'digits', 'separator', 'pattern', 'disabled', 'controlled', 'invalid', 'four-digits', 'alphanumeric', 'rtl', 'form']
+const OWN: Record<string, string> = { default: '6', digits: '6', separator: '2+2+2', pattern: '3+3', disabled: '3+3', controlled: '6', invalid: '2+2+2', 'four-digits': '4', alphanumeric: '3+3', rtl: '6', form: '3+3' }
+for (const dir of ['ltr', 'rtl']) {
+  test(`${dir}: on a built site the row is in line with its label`, { timeout: 600_000 }, async () => {
+    const registry = createRegistry()
+    registry.use(ui)
+    const block = (look: string, id: string, label: string, layout?: string): Node => {
+      const inserted = insertBlock(registry, 'shadcn.input-otp', look, id)
+      assert.ok(inserted.ok)
+      let node = inserted.root as Node
+      for (const [key, value] of [['label', label], ['layout', layout]]) {
+        if (value === undefined) continue
+        const set = applySetting(registry, node, key!, value)
+        assert.ok(set.ok, JSON.stringify(set))
+        node = set.root as Node
+      }
+      return look === 'form' ? node : ({ id: `f${id}`, kind: 'form', name: 'Form', props: { formId: `f-${id}` }, children: [node, { id: `send${id}`, kind: 'button', name: 'Send', props: { label: 'Send', type: 'submit' } }] } as unknown as Node)
+    }
+    const site = await kitSite()
+    try {
+      const config = JSON.parse(await readFile(join(site, 'culm.json'), 'utf8'))
+      await writeFile(join(site, 'culm.json'), JSON.stringify({ ...config, limits: { css: 60000 } }))
+      const home = JSON.parse(await readFile(join(site, 'pages/home.json'), 'utf8'))
+      // one page a layout (a page holds 2,000 elements); `own` sets no layout
+      const layouts = ['own', '4', '6', '8', '3+3', '2+2+2', '4+4']
+      const names = layouts.map((_, i) => (i ? `p${i}` : 'home'))
+      for (const [p, layout] of layouts.entries()) {
+        const blocks = ALL.flatMap((look, i) => ['Code', 'The six digits we sent to your telephone a minute ago'].map((label, n) => block(look, `b${p}x${i}x${n}`, label, layout === 'own' ? undefined : layout)))
+        await writeFile(join(site, `pages/${names[p]}.json`), JSON.stringify({ ...home, id: names[p], title: names[p], slug: p ? `/${names[p]}` : '/', inMenu: false, root: { id: `r${p}`, kind: 'column', name: 'Page', style: { base: { padding: [24, 16, 24, 16] } }, children: blocks } }))
+      }
+      const settings = JSON.parse((await readFile(join(site, 'site.json'), 'utf8')).replace(/^\s*\/\/.*$/gm, ''))
+      settings.pages = names.map((n) => `${n}.json`)
+      if (dir === 'rtl') settings.languages = [{ code: 'ar', dir: 'rtl' }]
+      await writeFile(join(site, 'site.json'), JSON.stringify(settings))
+      const built = spawnSync('node', [CULM, 'build'], { cwd: site, encoding: 'utf8' })
+      assert.equal(built.status, 0, built.stdout + built.stderr)
+      const chrome = await openPage('about:blank', 1280, 800)
+      try {
+        const off: string[] = []
+        const at: Record<string, number[][]> = {}
+        for (const [p, layout] of layouts.entries()) {
+          await chrome.send('Page.navigate', { url: `file://${join(site, 'dist', p ? `${names[p]}/index.html` : 'index.html')}` })
+          await retryUntil(async () => assert.ok(await chrome.eval(`document.readyState === 'complete' && !!document.querySelector('[data-s-at]')`)), Date.now() + 15_000, 50)
+          // no script over file://: the row keeps its place with or without it (the test above)
+          const seen = await chrome.eval<{ edge: number; row: number[] }[]>(`[...document.querySelectorAll('[data-s-ready]')].map((s) => { const slots = [...s.querySelectorAll('[data-s-at]')].map((e) => e.getBoundingClientRect()); const label = s.querySelector('p').getBoundingClientRect(); const form = s.closest('form').getBoundingClientRect(); const left = Math.min(...slots.map((r) => r.x)), right = Math.max(...slots.map((r) => r.right)); return { edge: ${dir === 'rtl' ? 'right - label.right' : 'left - label.x'}, row: [left - form.x, right - left, slots.length] } })`)
+          assert.equal(seen.length, ALL.length * 2)
+          seen.forEach((m, i) => {
+            const look = ALL[Math.floor(i / 2)]
+            if (Math.abs(m.edge) > 0.5) off.push(`${look} ${layout} ${i % 2 ? 'long' : 'short'} label: ${m.edge}`)
+            at[`${look} ${layout} ${i % 2}`] = [m.row.map(Math.round)]
+          })
+        }
+        assert.deepEqual(off, [])
+        for (const look of ALL) for (const n of [0, 1]) assert.deepEqual(at[`${look} ${OWN[look]} ${n}`], at[`${look} own ${n}`], `${look}: choosing ${OWN[look]} moves it`)
+      } finally {
+        await chrome.close()
+      }
+    } finally {
+      await rm(dirname(site), { recursive: true, force: true })
+    }
+  })
+}

@@ -126,7 +126,8 @@ export function inputOtpKit(style: StyleName): BlockDef {
       id: 'box',
       kind: 'column',
       name: 'Code',
-      slot: {},
+      // at the label's edge: a site's `centreMaxWidth` centres what has a maximum width and no alignment of its own
+      slot: { align: 'start' },
       // shadcn's `has-disabled:opacity-50` is on the slots' container, not on the label
       style: { base: { position: 'relative', ...(l.form ? { width: pct(100), maxWidth: px(rowWidth(LAYOUTS[l.groups.join('+')])) } : { width: 'fit' }), ...(l.disabled ? { opacity: 0.5 } : {}) } } as never,
       children: [
@@ -194,6 +195,8 @@ export function inputOtpKit(style: StyleName): BlockDef {
         // the icon stands in the left padding; New York's `has-[>svg]:px-1.5` is 6 px a side
         const side = ny ? 6 : r
         s.base.padding = [t, side, b, side + 16]
+        // never narrower than its icon and words: the label wraps, as beside shadcn's `shrink-0` button
+        s.base.minWidth = 'fit'
         return s
       })() as never,
       children: [
@@ -204,7 +207,7 @@ export function inputOtpKit(style: StyleName): BlockDef {
           name: 'Icon',
           slot: {},
           placement: { mode: 'behind', x: 8, y: 5 },
-          props: { geometry: { type: 'path', d: 'M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8M21 3v5h-5M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16M8 16H3v5', view: [24, 24] }, fill: 'none', stroke: { color: 'currentColor', width: 2 }, label: 'resend' },
+          props: { geometry: { type: 'path', d: 'M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8M21 3v5h-5M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16M8 16H3v5', view: [24, 24] }, fill: 'none', stroke: { color: 'currentColor', width: 2 }, label: '' },
           style: { base: { width: px(12), height: px(12) } },
         } as never,
       ],
@@ -271,7 +274,7 @@ export function inputOtpKit(style: StyleName): BlockDef {
     name: 'Input OTP',
     category: 'forms',
     guide:
-      'A one-time code in slots over one real field: it posts, pastes and takes a phone\'s code. Put it in a shadcn.form; the form look is one (set its links). Looks: default, digits, separator, pattern, disabled, controlled, invalid, four-digits, alphanumeric, rtl, form. Settings: label, slots, characters, invalid, disabled, posts. Other counts: delete a slot. Phone keys: numbers, letters if alphanumeric (wanted). Form look: culm.json limits css 24000. No script: a text field. Site only.',
+      'A one-time code in slots over a real field that posts and pastes. Put it in a shadcn.form; the form look is one (set its links). Looks: default, digits, separator, pattern, disabled, controlled, invalid, four-digits, alphanumeric, rtl, form. Settings: label, slots, characters, invalid, disabled, posts (as `name`, a name field\'s key too). Fewer slots: delete. Alphanumeric: letter keys. Form look: culm.json limits css 24000. No script: a text field, no invalid sign. Site only.',
     looks: Object.entries(LOOKS).map(([id, l]) => ({ id, name: l.name, tree: tree(id), optional: Object.keys(LAYOUTS).filter((k) => k !== l.groups.join('+')).flatMap(partsOfLayout) })),
     settings,
   }

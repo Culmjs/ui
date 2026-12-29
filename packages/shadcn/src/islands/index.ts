@@ -17,6 +17,6 @@ export const island = (name: string, bytes: number, rest: Pick<IslandDef, 'size'
 export const ISLANDS: IslandDef[] = [
   // size 1 px: core takes no 0, and a kept island reserves only a minimum height
   island('context-menu', 2157, { size: { h: 1 } }),
-  island('input-otp', 2950, { size: { h: 1 } }),
+  island('input-otp', 3117, { size: { h: 1 } }),
   island('resizable', 1927, { size: { h: 1 } }),
 ]

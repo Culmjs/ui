@@ -16,8 +16,12 @@ export default function mount(el: HTMLElement) {
   // the number keyboard, as on shadcn's page; where the code holds letters it would lock them out
   for (const [name, value] of Object.entries({ maxlength: String(length), autocomplete: 'one-time-code', inputmode: stack.dataset.sChars === 'alphanumeric' ? 'text' : 'numeric', spellcheck: 'false', autocapitalize: 'off' })) input.setAttribute(name, value)
   const words = (e: Element | null) => e?.textContent?.trim()
-  const name = words(stack.querySelector('p')) || input.placeholder
+  // the words before the field that are no slot's character: the label, if the owner kept it
+  const label = [...stack.querySelectorAll('p')].find((p) => !p.closest('[data-s-at]') && p.compareDocumentPosition(input) & 4)
+  const name = words(label ?? null) || input.placeholder
   if (name) input.setAttribute('aria-label', name)
+  // as a click on shadcn's <label> does; a drag that selects the words is left alone
+  if (label) on(label, 'click', () => getSelection()!.isCollapsed && input.focus())
   const note = stack.lastElementChild!
   if (note.tagName === 'P' && words(note)) input.setAttribute('aria-describedby', (note.id ||= `s-otp-${Math.random().toString(36).slice(2)}`))
   if (bad) input.setAttribute('aria-invalid', 'true')
@@ -51,8 +55,8 @@ export default function mount(el: HTMLElement) {
       const bar = slot.lastElementChild as HTMLElement
       bar.style.opacity = active && !value[i] ? '1' : ''
       if (active && !value[i] && !matchMedia('(prefers-reduced-motion: reduce)').matches)
-        // shadcn's caret-blink: 1 s, on for the first and last three tenths
-        caret = bar.animate([{ opacity: 1 }, { opacity: 0, offset: 0.2 }, { opacity: 0, offset: 0.5 }, { opacity: 1, offset: 0.7 }, { opacity: 1 }], { duration: 1000, iterations: Infinity, easing: 'ease-out' })
+        // shadcn's caret-blink: 1.25 s, on for the first and last three tenths, `ease-out` between each two keyframes
+        caret = bar.animate([[1, 0], [0, 0.2], [0, 0.5], [1, 0.7], [1, 1]].map(([opacity, offset]) => ({ opacity, offset, easing: 'ease-out' })), { duration: 1250, iterations: Infinity })
     })
   }
   /** A collapsed caret inside the code takes the character after it (after a delete, the one before), and a full code its last: typing then overwrites, as in shadcn. */
@@ -79,7 +83,12 @@ export default function mount(el: HTMLElement) {
   on(input, 'focus', toEnd)
   on(input, 'blur', draw)
   // as on shadcn's page: a click or a tap goes to the end of the code, a double click takes it whole
-  on(input, 'click', toEnd)
+  // a third click keeps what the second took
+  on(input, 'click', (e: MouseEvent) => {
+    if (e.detail < 3) return toEnd()
+    input.select()
+    draw()
+  })
   on(input, 'dblclick', () => {
     input.select()
     draw()
@@ -97,7 +106,8 @@ export default function mount(el: HTMLElement) {
     input.setSelectionRange(next, next)
     hold()
   })
-  on(document, 'selectionchange', () => document.activeElement === input && draw())
+  // a bare caret put inside the code by any other way (Cmd or Alt with an arrow, a phone's trackpad) is held as well, as the library does
+  on(document, 'selectionchange', () => document.activeElement === input && hold())
   draw()
   return () => stop.abort()
 }
