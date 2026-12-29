@@ -118,6 +118,8 @@ for (const style of STYLES) {
   })
   test(`${style}: the right-to-left look opens to the left of the pointer, its submenu further left, in Arabic`, { timeout: 120_000 }, async () => {
     await mounted(style, 'rtl', async (page) => {
+      // the block takes its column's left edge: without room on the left the submenu rightly flips
+      await page.eval(`document.body.style.paddingLeft = '300px'`)
       const a = await rect(page, area)
       const [x, y] = [a.r - 10, a.y + 30]
       const p = await open(page, x, y)

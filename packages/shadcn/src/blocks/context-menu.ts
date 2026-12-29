@@ -97,7 +97,8 @@ const typed = (node: Node): Node => {
 const SIDE_CHOICES: Side[] = ['right', 'left', 'top', 'bottom']
 
 export function contextMenuKit(style: StyleName): BlockDef {
-  const menu = menuParts(style)
+  // Base's submenu inherits the context menu's `alignOffset={4}` (its dropdown's is -3); New York's, Radix's, stands level with its row
+  const menu = menuParts(style, style === 'new-york' ? 0 : 4)
   const tree = (look: string): Node => {
     const { rows: plain, width: w } = MENUS[look]
     // New York's demo sets its items, sub trigger and label in line with the check items' words
@@ -114,12 +115,14 @@ export function contextMenuKit(style: StyleName): BlockDef {
     // and `overflow`: the browser's popover scrolls (`auto`), which an anchored panel does not, and which greys the check marks' edges
     const { anchor: _, ...rest } = at.base as Record<string, unknown>
     const base = { ...rest, overflow: 'visible' } as typeof at.base
+    // the root sets no width: a centred site would centre a root with a `maxWidth` (centred-site.spec), so the area carries it, under the root's own align
+    const narrow = (n: number) => ({ width: px(n), maxWidth: { n: 100, unit: '%' as const } })
     const out: Node = {
       id: 'root',
       kind: 'column',
       name: 'Context menu',
       slot: {},
-      style: { base: { width: px(style === 'new-york' ? 300 : 320), maxWidth: { n: 100, unit: '%' } } },
+      style: { base: { width: 'fill', gap: 0, align: 'start' } },
       // the module holds only the menu: the area is the owner's, and no island stands inside another
       children: [
         scripted('context-menu', [typed(menu.panel(rows, base, at.open, true, states, { width: width ?? 144 }))], { position: 'absolute' }),
@@ -149,14 +152,14 @@ export function contextMenuKit(style: StyleName): BlockDef {
         area.state = [{ name: 'side', values: [...SIDE_CHOICES], initial: side }]
         return { id: `cell${n + 1}`, kind: 'column', name: 'Menu and area', slot: {}, style: { base: { width: 'fill', minWidth: px(0) } }, children: [island, area] }
       }
-      const pair = (id: string, a: Node, b: Node): Node => ({ id, kind: 'row', name: 'Areas', slot: {}, style: { base: { gap: 16, wrap: false } as never }, children: [a, b] })
-      return { ...out, style: { base: { width: px(384), maxWidth: { n: 100, unit: '%' }, gap: 16 } }, children: [pair('top', one('top', 0), one('right', 1)), pair('bottom', one('bottom', 2), one('left', 3))] }
+      const pair = (id: string, a: Node, b: Node): Node => ({ id, kind: 'row', name: 'Areas', slot: {}, style: { base: { ...narrow(384), gap: 16, wrap: false } as never, phone: { direction: 'row' } }, children: [a, b] })
+      return { ...out, style: { base: { ...out.style!.base, gap: 16 } }, children: [pair('top', one('top', 0), one('right', 1)), pair('bottom', one('bottom', 2), one('left', 3))] }
     }
-    if (look !== 'rtl') return out
-    const flipped = mirrored(out)
-    const area = flipped.children!.find((c) => c.id === 'area')!
-    area.state![0].initial = 'left'
-    return flipped
+    const turned = look === 'rtl' ? mirrored(out) : out
+    const area = turned.children!.find((c) => c.id === 'area')!
+    area.style = { ...area.style, base: { ...area.style!.base, ...narrow(style === 'new-york' ? 300 : 320) } }
+    if (look === 'rtl') area.state![0].initial = 'left'
+    return turned
   }
   const settings: Setting[] = [
     { key: 'label', label: 'Trigger text', type: 'text', actions: [{ do: 'set', path: 'hint.props.runs.0.text' }] },

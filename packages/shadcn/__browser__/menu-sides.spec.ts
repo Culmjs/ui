@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { STYLES } from '../src/styles/index.ts'
 import { withMounted } from './mounted.ts'
 
-// What is laid over a menu's rows (shortcuts, check marks, radio dots, icons, chevrons) stays off the words, left to right and right to left, and the sub trigger's chevron stays over its fill.
+// What is laid over a menu's rows (shortcuts, check marks, radio dots, icons, chevrons) stays off the words, left to right and right to left, and the sub trigger's button takes the click on its chevron.
 const BLOCKS = [['shadcn.dropdown-menu', 'default'], ['shadcn.dropdown-menu', 'checkboxes'], ['shadcn.dropdown-menu', 'radio'], ['shadcn.menubar', 'default'], ['shadcn.context-menu', 'default'], ['shadcn.context-menu', 'icons']]
 const MEET = `(() => {
   const bad = [], seen = []
@@ -22,7 +22,7 @@ const MEET = `(() => {
         seen.push(1)
         const row = b.parentElement.getBoundingClientRect()
         if (r.left < w.right - 0.5 && r.right > w.left + 0.5) bad.push(b.textContent + ': over the words')
-        if (b.getAttribute('command') === 'toggle-popover' && !over.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))) bad.push(b.textContent + ': the chevron is under the button')
+        if (b.getAttribute('command') === 'toggle-popover' && !b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))) bad.push(b.textContent + ': the chevron takes the click from the button')
         if (r.left < row.left || r.right > row.right) bad.push(b.textContent + ': outside its row')
       }
     }

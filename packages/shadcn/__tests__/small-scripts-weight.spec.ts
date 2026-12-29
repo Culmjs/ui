@@ -4,7 +4,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { rm } from 'node:fs/promises'
 import { dirname } from 'node:path'
-import { compilePage, createRegistry, insertBlock, walk } from '@culmjs/core'
+import { compilePage, emptySite, createRegistry, insertBlock, walk } from '@culmjs/core'
 import type { Node } from '@culmjs/core'
 import { openProject } from '@culmjs/tools'
 import { makePlugin } from '../src/index.ts'
@@ -14,17 +14,17 @@ import { kitSite } from './fixture.ts'
 /** css bytes, elements, script bytes (the module and core's island script). */
 const EXPECTED: Record<string, Record<string, number[]>> = {
   'new-york': {
-    'context-menu/default': [15149, 79, 5879],
-    'context-menu/basic': [10815, 38, 5879],
-    'context-menu/sides': [10634, 80, 5879],
-    'context-menu/submenu': [13503, 57, 5879],
-    'context-menu/shortcuts': [11251, 48, 5879],
-    'context-menu/groups': [11674, 64, 5879],
-    'context-menu/icons': [11518, 49, 5879],
-    'context-menu/checkboxes': [11616, 47, 5879],
-    'context-menu/radio': [11575, 50, 5879],
-    'context-menu/rtl': [15823, 92, 5879],
-    'context-menu/destructive': [11518, 45, 5879],
+    'context-menu/default': [15014, 78, 5879],
+    'context-menu/basic': [10841, 38, 5879],
+    'context-menu/sides': [10729, 80, 5879],
+    'context-menu/submenu': [13368, 56, 5879],
+    'context-menu/shortcuts': [11277, 48, 5879],
+    'context-menu/groups': [11700, 64, 5879],
+    'context-menu/icons': [11544, 49, 5879],
+    'context-menu/checkboxes': [11642, 47, 5879],
+    'context-menu/radio': [11601, 50, 5879],
+    'context-menu/rtl': [15342, 90, 5879],
+    'context-menu/destructive': [11544, 45, 5879],
     'resizable/default': [9997, 43, 4802],
     'resizable/handle': [9283, 35, 4802],
     'resizable/vertical': [9357, 35, 4802],
@@ -39,17 +39,17 @@ const EXPECTED: Record<string, Record<string, number[]>> = {
     'input-otp/alphanumeric': [13711, 60, 5263],
   },
   'nova': {
-    'context-menu/default': [15546, 83, 5879],
-    'context-menu/basic': [10957, 38, 5879],
-    'context-menu/sides': [10776, 80, 5879],
-    'context-menu/submenu': [13716, 57, 5879],
-    'context-menu/shortcuts': [11393, 48, 5879],
-    'context-menu/groups': [11857, 64, 5879],
-    'context-menu/icons': [11546, 49, 5879],
-    'context-menu/checkboxes': [11752, 47, 5879],
-    'context-menu/radio': [12661, 60, 5879],
-    'context-menu/rtl': [16447, 96, 5879],
-    'context-menu/destructive': [11546, 45, 5879],
+    'context-menu/default': [15410, 82, 5879],
+    'context-menu/basic': [10983, 38, 5879],
+    'context-menu/sides': [10871, 80, 5879],
+    'context-menu/submenu': [13580, 56, 5879],
+    'context-menu/shortcuts': [11419, 48, 5879],
+    'context-menu/groups': [11883, 64, 5879],
+    'context-menu/icons': [11572, 49, 5879],
+    'context-menu/checkboxes': [11778, 47, 5879],
+    'context-menu/radio': [12687, 60, 5879],
+    'context-menu/rtl': [15961, 94, 5879],
+    'context-menu/destructive': [11572, 45, 5879],
     'resizable/default': [9894, 43, 4802],
     'resizable/handle': [9264, 35, 4802],
     'resizable/vertical': [9273, 35, 4802],
@@ -64,17 +64,17 @@ const EXPECTED: Record<string, Record<string, number[]>> = {
     'input-otp/alphanumeric': [13484, 60, 5263],
   },
   'rhea': {
-    'context-menu/default': [15924, 83, 5879],
-    'context-menu/basic': [11308, 38, 5879],
-    'context-menu/sides': [11126, 80, 5879],
-    'context-menu/submenu': [14092, 57, 5879],
-    'context-menu/shortcuts': [11780, 48, 5879],
-    'context-menu/groups': [12244, 64, 5879],
-    'context-menu/icons': [11933, 49, 5879],
-    'context-menu/checkboxes': [12102, 47, 5879],
-    'context-menu/radio': [13047, 60, 5879],
-    'context-menu/rtl': [16894, 96, 5879],
-    'context-menu/destructive': [11933, 45, 5879],
+    'context-menu/default': [15578, 82, 5879],
+    'context-menu/basic': [11334, 38, 5879],
+    'context-menu/sides': [11221, 80, 5879],
+    'context-menu/submenu': [13956, 56, 5879],
+    'context-menu/shortcuts': [11806, 48, 5879],
+    'context-menu/groups': [12270, 64, 5879],
+    'context-menu/icons': [11959, 49, 5879],
+    'context-menu/checkboxes': [12128, 47, 5879],
+    'context-menu/radio': [13073, 60, 5879],
+    'context-menu/rtl': [16201, 94, 5879],
+    'context-menu/destructive': [11959, 45, 5879],
     'resizable/default': [9894, 43, 4802],
     'resizable/handle': [9264, 35, 4802],
     'resizable/vertical': [9273, 35, 4802],
@@ -89,6 +89,24 @@ const EXPECTED: Record<string, Record<string, number[]>> = {
     'input-otp/alphanumeric': [13143, 60, 5263],
   },
 }
+
+test('context menu: every look validates as the child of a box in a column section, at most 8 deep', () => {
+  for (const style of STYLES) {
+    const registry = createRegistry()
+    registry.use(makePlugin(style))
+    for (const look of makePlugin(style).blocks!.find((b) => b.id === 'shadcn.context-menu')!.looks) {
+      const inserted = insertBlock(registry, 'shadcn.context-menu', look.id, 'x')
+      assert.ok(inserted.ok)
+      const deep = (n: Node): number => 1 + Math.max(0, ...(n.children ?? []).map(deep))
+      assert.ok(deep(inserted.root) <= 8, `${style} ${look.id}: ${deep(inserted.root)} deep`)
+      const section = { id: 'sec', kind: 'column', name: 'Section', slot: {}, children: [{ id: 'bx', kind: 'box', name: 'Box', slot: {}, children: [inserted.root] }] } as unknown as Node
+      const site = emptySite('A', makePlugin(style).looks![0])
+      site.pages[0].root.children = [section]
+      const out = compilePage(site, site.pages[0].id, { registry, limits: { css: false } })
+      assert.ok(out.ok, out.ok ? '' : `${style} ${look.id}: ${JSON.stringify(out.problems)}`)
+    }
+  }
+})
 
 test('context menu, resizable and input OTP: each look alone fits a page; its css, elements and scripts', { timeout: 300_000 }, async (t) => {
   const site = await kitSite()
