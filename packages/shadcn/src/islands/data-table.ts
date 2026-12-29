@@ -45,6 +45,13 @@ const mount: Mount = (el) => {
   // no pager, no pages: every row stays in reach
   const size = $('next') ? PAGE : Infinity
   const frame = $('frame')
+  // drawn from the right on a left-to-right page: its frame is flipped
+  const turned = getComputedStyle(frame).transform.startsWith('matrix(-1')
+  // the filter's own direction, which the block's styles cannot say: its placeholder's "..." and what is typed read from the right
+  if (turned && input) {
+    input.dir = 'rtl'
+    input.style.textAlign = 'start'
+  }
   const wrap = $('wrap')
   // a site may take either menu out (they are a third of the css): the rest still works
   const panel = $<HTMLElement | null>('colpanel')
@@ -117,12 +124,15 @@ const mount: Mount = (el) => {
     Object.assign(menu!.style, { position: 'absolute', inset: 'auto', margin: '0', top: `${at.bottom + scrollY + 4}px` })
     // its end under the button's end, and never past a side of the screen
     const w = menu!.offsetWidth
-    const x = getComputedStyle(owner!).direction === 'rtl' ? at.left : at.right - w
+    // a right-to-left page, or a table drawn from the right
+    const x = turned || getComputedStyle(owner!).direction === 'rtl' ? at.left : at.right - w
     menu!.style.left = `${Math.max(4, Math.min(x, document.documentElement.clientWidth - w - 4)) + scrollX}px`
     // no room under the button: over it
     const h = menu!.offsetHeight
     if (at.bottom + 4 + h > innerHeight && at.top > h + 4) menu!.style.top = `${at.top + scrollY - 4 - h}px`
   }
+  // the menus grow from their other corner: the one style the setting cannot write (core refuses a path through `origin`)
+  if (turned) for (const m of [panel, menu]) if (m) m.style.transformOrigin = 'top left'
   menu?.setAttribute('role', 'menu')
   for (const b of menu?.querySelectorAll('button') ?? []) b.setAttribute('role', 'menuitem')
   menu?.addEventListener('toggle', () => (menu.matches(':popover-open') && place(), expanded()))

@@ -32,7 +32,7 @@ export const ISLANDS: IslandDef[] = [
   island('context-menu', 2157, { size: { h: 1 } }),
   island('input-otp', 3117, { size: { h: 1 } }),
   island('resizable', 3079, { size: { h: 1 }, settings: ['name', 'min', 'max'].map((key) => ({ key, label: { name: 'Handle name', min: 'Smallest first panel (%)', max: 'Largest first panel (%)' }[key]!, type: 'text' as const })) }),
-  island('data-table', 5077, { size: { h: 1 } }),
+  island('data-table', 5249, { size: { h: 1 } }),
   island('message-replay', 8877, { size: { h: 1 } }),
   island('message-scroller', 4892, { size: { h: 1 } }),
   island('select', 7686, { size: { h: 1 }, settings: [
