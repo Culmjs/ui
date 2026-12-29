@@ -219,13 +219,22 @@ export function messageScrollerKit(style: StyleName): BlockDef {
     return { id, kind: 'button', name: label, slot: {}, props: { label, type: 'button', ...props }, style: { ...s, base: { ...s.base, ...base } } as never }
   }
   // a menu's row is one line: cut with an ellipsis where its words are the owner's turns; let run into the end padding in the two fixed menus, which are as narrow as shadcn's
-  const oneLine = (n: Node, fit: Decl): Node => (n.kind === 'button' ? ({ ...n, style: { ...n.style, base: { ...n.style!.base, ...fit } } } as Node) : { ...n, ...(n.children ? { children: n.children.map((x) => oneLine(x, fit)) } : {}) })
+  const oneLine = (n: Node, fit: (base: Decl) => Decl): Node => (n.kind === 'button' ? ({ ...n, style: { ...n.style, base: { ...n.style!.base, ...fit(n.style!.base!) } } } as Node) : { ...n, ...(n.children ? { children: n.children.map((x) => oneLine(x, fit)) } : {}) })
+  // a row of the owner's turns is one line as tall as the row: a clamped line's second line would show in padding above or below it. The end padding is as the start's (the menu rows' room for a mark is not wanted)
+  const turnRow = (base: Decl): Decl => {
+    const [py, , , side] = base.padding as number[]
+    // a menu row's words are 14 px on a 20 px line, the row's padding above and below them
+    return { clampLines: 1, padding: [0, side!, 0, side!], lineHeight: (20 + 2 * py!) / 14 }
+  }
   /** A button and the menu it opens: `side` of it, `end` aligned. */
   const popup = (id: string, trigger: Node, rows: MenuRow[], side: 'bottom' | 'top' | 'left', width: number, align: 'start' | 'center' | 'end' = 'end', gap = 4): Node => {
     const at = anchoredPlace(side, align, gap)
+    const panel = oneLine(menu.panel(rows, at.base, at.open, true, [], { id: `${id}menu`, width, closes: true }), id === 'plus' || id === 'preset' ? () => ({ nowrap: true }) : turnRow)
+    // shadcn's outline keeps its turns 4 px apart
+    if (id === 'rail') panel.style!.base = { ...panel.style!.base, gap: 4 }
     return col(`${id}box`, 'Menu', { width: 'fit' }, [
       { ...trigger, props: { ...trigger.props, command: 'toggle-popover', opens: `${id}menu` } as never },
-      oneLine(menu.panel(rows, at.base, at.open, true, [], { id: `${id}menu`, width, closes: true }), id === 'plus' || id === 'preset' ? { nowrap: true } : { clampLines: 1 }),
+      panel,
     ])
   }
   // shadcn's icons at rest beside a control's words are muted
@@ -357,7 +366,7 @@ export function messageScrollerKit(style: StyleName): BlockDef {
         ...action,
       ]),
       // the button hangs in a box of its own: its icon makes core write `position: relative` on it, and a box centred by its own halves is centred both ways round
-      { ...col('viewport', 'Viewport', { position: 'relative', minHeight: px(0) }, [body, col('pin', 'Scroll to end', { position: 'absolute', inset: { bottom: px(16), left: pct(50) }, margin: [0, 0, 0, -14] }, [latest])]), slot: { grow: 1 } } as Node,
+      { ...col('viewport', 'Viewport', { position: 'relative', minHeight: px(0) }, [body, col('pin', 'Scroll to end', { position: 'absolute', inset: { bottom: px(16), left: pct(50) }, margin: [0, -14, 0, -14] }, [latest])]), slot: { grow: 1 } } as Node,
       ...footer(s, s.mode !== 'anchor'),
     ])
     if (ring?.dark) card.style!.dark = { shadow: ringShadow(ring.dark) } as never
@@ -367,9 +376,9 @@ export function messageScrollerKit(style: StyleName): BlockDef {
     // visibility's outline: a bar a turn beside the card, and the turns it opens
     if (s.name === 'Visibility') {
       const open = button('rail', '', 'outline')
-      const trigger: Node = { ...open, name: 'Open transcript outline', props: { label: '' }, style: { base: { width: px(36), height: px(36), padding: 0, radius: 6, bg: TRANSPARENT } } as never, children: turns.map((_, i) => ({ id: `bar${i + 1}`, kind: 'shape', name: 'Bar', slot: {}, placement: { mode: 'behind', x: 10, y: 20 - turns.length * 3 + i * 6 }, props: { geometry: { type: 'path', d: 'M0 0h16v2H0z', view: [16, 2] }, fill: c('muted-foreground'), ...(i === 0 ? { label: 'Open transcript outline' } : {}) }, style: { base: { width: px(16), height: px(2), opacity: 0.4 } } }) as Node) }
+      const trigger: Node = { ...open, name: 'Open transcript outline', props: { label: '' }, style: { focus: open.style!.focus, base: { width: px(36), height: px(36), padding: 0, radius: 6, bg: TRANSPARENT } } as never, children: turns.map((_, i) => ({ id: `bar${i + 1}`, kind: 'shape', name: 'Bar', slot: {}, placement: { mode: 'behind', x: 10, y: 20 - turns.length * 3 + i * 6 }, props: { geometry: { type: 'path', d: 'M0 0h16v2H0z', view: [16, 2] }, fill: c('muted-foreground'), ...(i === 0 ? { label: 'Open transcript outline' } : {}) }, style: { base: { width: px(16), height: px(2), opacity: 0.4 } } }) as Node) }
       // a row mirrors right to left and narrows on a phone
-      root.children![0] = row('rows', 'Outline row', { gap: 12, align: 'start' }, [{ ...card, slot: { grow: 1 } } as Node, col('outline', 'Outline', { padding: [262, 0, 0, 0] }, [popup('rail', trigger, turns, 'left', 256)])])
+      root.children![0] = row('rows', 'Outline row', { gap: 12, align: 'start' }, [{ ...card, slot: { grow: 1 } } as Node, col('outline', 'Outline', { padding: [262, 0, 0, 0] }, [popup('rail', trigger, turns, 'left', 256, 'center')])])
       // live centres the caption under the card, not under the card and its outline: a row mirrors with the one above, so the outline's width is held on the right side
       const at = root.children!.findIndex((n) => n.id === 'caption')
       const caption = root.children![at]!
@@ -387,7 +396,7 @@ export function messageScrollerKit(style: StyleName): BlockDef {
     name: 'Message scroller',
     category: 'content',
     guide:
-      'Chat card with a scrolling transcript; one look a shadcn example. The script replays the written chat; a live source is a later design. Add a turn by copying a message (a user’s stands at the end side); Jump and outline rows are yours. Without script a chat keeps its opening state. No scripted block fits in a message. Module 8,474 B, 4,702 without replay; beside another script "limits":{"appScripts":20000}. Looks over 16,000 B of css (anchoring, animation, others): "css":22000.',
+      'Chat card with a scrolling transcript; one look a shadcn example. The script replays the written chat; a live source is a later design. Add a turn by copying a message (a user’s stands at the end side); Jump and outline rows are yours. Without script a chat keeps its opening state. No scripted block fits in a message. Module 8,986 B, 5,001 without replay; beside another script "limits":{"appScripts":20000}. Looks over 16,000 B of css (anchoring, animation, others): "css":22000.',
     looks: Object.entries(SPECS).map(([id, s]) => ({ id, name: s.name, tree: tree(s) })),
     settings: [set('title', 'Title', 'title.props.runs'), set('description', 'Description', 'desc.props.runs'), set('caption', 'Line under the card', 'caption.props.runs')],
   }

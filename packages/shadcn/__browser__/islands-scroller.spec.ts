@@ -18,11 +18,26 @@ import { SETTLE } from './settle.ts'
 
 const LOOKS = ['demo', 'anchoring', 'group-chat', 'previous-context', 'streaming', 'opening-position', 'load-history', 'animation', 'commands', 'visibility', 'scrollable']
 const id = (look: string) => look.replace('-', '')
+/** The same site BUILT right to left, beside the left-to-right one: core turns the block's sides at build, which `dir="rtl"` written into a built page does not. */
+async function buildRtl(at: string) {
+  const [settings, culm] = [await readFile(join(at, 'site.json'), 'utf8'), await readFile(join(at, 'culm.json'), 'utf8')]
+  const turned = settings.replace(/"languages": \[\s*\{\s*"code": "en"\s*\}\s*\]/, '"languages": [{ "code": "ar", "dir": "rtl" }]')
+  assert.notEqual(turned, settings)
+  await writeFile(join(at, 'site.json'), turned)
+  await writeFile(join(at, 'culm.json'), culm.replace('"out":"dist"', '"out":"dist-rtl"'))
+  execFileSync('node', [CULM, 'build'], { cwd: at, stdio: 'pipe' })
+  await writeFile(join(at, 'site.json'), settings)
+  await writeFile(join(at, 'culm.json'), culm)
+  const html = await readFile(join(at, 'dist-rtl/index.html'), 'utf8')
+  assert.match(html, /<html[^>]*dir="rtl"/)
+  return html
+}
 const block = (look: string) => ({ block: 'shadcn.message-scroller', id: id(look), look })
 /** New York's transcript padding; a turn settles under it, the one before peeking 64 px (read from the live page) */
 const PAD = 24
 
 let site: string
+let rtlPage: string
 let server: Awaited<ReturnType<typeof serveDir>>
 let page: Awaited<ReturnType<typeof openPage>>
 
@@ -30,6 +45,7 @@ before(async () => {
   // all eleven looks on one page are over every ceiling; a look alone is not (the last test)
   site = await blocksSite(LOOKS.map(block), { css: false, appScripts: 48_000 })
   execFileSync('node', [CULM, 'build'], { cwd: site, stdio: 'pipe' })
+  rtlPage = await buildRtl(site)
   server = await serveDir(join(site, 'dist'))
   page = await openPage('about:blank', 1280, 900)
   await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__bad=[];addEventListener('error',e=>__bad.push(String(e.message)),true);addEventListener('securitypolicyviolation',e=>__bad.push('csp '+e.violatedDirective))` })
@@ -343,6 +359,18 @@ test('a reader who scrolls up while a reply streams is not pulled back', async (
   assert.equal(await page.eval(`${q('streaming.body')}.scrollTop`), 0)
 })
 
+// a word that arrives between a reader's scroll and its scroll event must not take them back: written in one task, as the two can fall in one frame
+test('a word that arrives just as the reader scrolls up does not pull them back', async () => {
+  await load()
+  await click('streaming.send')
+  await until(`!${q('streaming.send')}.disabled`)
+  assert.ok(await page.eval(`(v=>v.scrollTop>50)(${q('streaming.body')})`))
+  await page.eval(SETTLE)
+  await page.eval(`(v=>(v.dispatchEvent(new WheelEvent('wheel')), v.scrollTop = 0, v.lastElementChild.append(' more')))(${q('streaming.body')})`)
+  await new Promise((r) => setTimeout(r, 600))
+  assert.equal(await page.eval(`${q('streaming.body')}.scrollTop`), 0)
+})
+
 test('a reply starts about a second after its question', async () => {
   await load()
   await click('demo.send')
@@ -564,9 +592,9 @@ test('in all three styles, left to right and right to left, the jump button is i
       await writeFile(join(own, 'culm.json'), JSON.stringify({ plugins: [`@culmjs/ui-shadcn${style}`], out: 'dist', limits: { css: false, appScripts: 48_000 } }))
       execFileSync('node', [CULM, 'build'], { cwd: own, stdio: 'pipe' })
       const html = join(own, 'dist/index.html')
-      const was = await readFile(html, 'utf8')
-      for (const dir of ['ltr', 'rtl']) {
-        await writeFile(html, was.replace('<html', `<html dir="${dir}"`))
+      const pages = { ltr: await readFile(html, 'utf8'), rtl: await buildRtl(own) }
+      for (const dir of ['ltr', 'rtl'] as const) {
+        await writeFile(html, pages[dir])
         const host = await serveDir(join(own, 'dist'))
         try {
           const heights = () => page.eval<number[]>(`[...document.querySelectorAll('[id$=".body"]')].map(v=>Math.round(v.getBoundingClientRect().height))`)
@@ -618,7 +646,7 @@ test('every word a module writes is the block’s own', async () => {
 test('right to left: the slider and its arrow keys are mirrored, and a slide comes from the left', async () => {
   const html = join(site, 'dist/index.html')
   const was = await readFile(html, 'utf8')
-  await writeFile(html, was.replace('<html', '<html dir="rtl"'))
+  await writeFile(html, rtlPage)
   try {
     await load()
     const x = () => page.eval<number>(`${q('previouscontext.thumb')}.getBoundingClientRect().x-${q('previouscontext.track')}.getBoundingClientRect().x`)
@@ -661,8 +689,8 @@ test('on an init site the bubbles stand at their ends and each caption under its
   // how far a part is from the left and the right of the box it stands in: a bubble in its message, a caption under its card
   const edges = `(()=>{const out=[];for(const e of document.querySelectorAll('[id]')){const m=/\\.(m\\d+[ua]|caption)$/.exec(e.id);if(!m||!e.offsetWidth)continue;const c=m[1]==='caption',p=c?document.getElementById(e.id.replace(/caption$/,'card')):e.parentElement,a=e.getBoundingClientRect(),b=p.getBoundingClientRect(),s=getComputedStyle(p);out.push([e.id.replace(/.*-/,''),a.left-b.left-(c?0:parseFloat(s.paddingLeft)),b.right-a.right-(c?0:parseFloat(s.paddingRight))])}return out})()`
   try {
-    for (const dir of ['ltr', 'rtl']) {
-      await writeFile(html, was.replace('<html', `<html dir="${dir}"`))
+    for (const dir of ['ltr', 'rtl'] as const) {
+      await writeFile(html, dir === 'ltr' ? was : rtlPage)
       await load()
       for (const width of [1280, 390]) {
         await page.send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false })
@@ -680,6 +708,106 @@ test('on an init site the bubbles stand at their ends and each caption under its
     await page.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false })
     await writeFile(html, was)
   }
+})
+
+// the jump and outline menus, as shadcn's: one line a row, cut at the row's end, rows of 32 px (the outline's 4 px apart), 256 px wide
+test('the jump and outline menus: one line a row and no more, as wide and as placed as shadcn’s, both ways', async () => {
+  const html = join(site, 'dist/index.html')
+  const was = await readFile(html, 'utf8')
+  const long = 'What should happen to a turn whose words are far longer than the row'
+  try {
+    for (const dir of ['ltr', 'rtl'] as const) {
+      await writeFile(html, dir === 'ltr' ? was : rtlPage)
+      await load()
+      for (const [trigger, menu] of [['commands.jump', 'commands.jumpmenu'], ['visibility.rail', 'visibility.railmenu']]) {
+        await click(trigger!)
+        await until(`${q(menu!)}.offsetHeight > 0`)
+        await page.eval(SETTLE)
+        await page.eval(`${q(menu!)}.querySelector('button').textContent = ${JSON.stringify(long)}`)
+        assert.equal(await page.eval(`getComputedStyle(${q(menu!)}.querySelector('button')).wordBreak`), 'break-all', 'cut inside a word, as live cuts it')
+        const got = await page.eval<{ rows: number[][]; width: number; from: number[]; gap: number }>(`(()=>{const m=${q(menu!)},all=[...m.querySelectorAll('button')],r=m.getBoundingClientRect(),t=${q(trigger!)}.getBoundingClientRect();return {width:r.width,from:[r.left-t.left,t.right-r.right,(r.top+r.bottom)/2-(t.top+t.bottom)/2],gap:all[2].getBoundingClientRect().top-all[1].getBoundingClientRect().bottom,rows:all.map(b=>{const c=getComputedStyle(b);return [b.scrollHeight-b.clientHeight,b.getBoundingClientRect().height,parseFloat(c.paddingLeft)-parseFloat(c.paddingRight),parseFloat(c.paddingTop)+parseFloat(c.paddingBottom),b.clientHeight/parseFloat(c.lineHeight)]})}})()`)
+        for (const [over, height, sides, block, lines] of got.rows) {
+          // nothing of a second line: the box is one line high and has no padding above or below it
+          assert.deepEqual([height, sides, block, Math.round(lines!)], [32, 0, 0, 1], `${dir} ${menu}: ${got.rows[0]}`)
+          assert.ok(over! >= 0)
+        }
+        assert.equal(Math.round(got.width), 256)
+        if (menu!.endsWith('railmenu')) {
+          assert.equal(Math.round(got.gap), 4)
+          // live: the panel lies 28 px over its button, from the start side, and is centred on it
+          const [left, right, mid] = got.from
+          assert.ok(Math.abs((dir === 'ltr' ? right! : left!) - 8) <= 1 && Math.abs(mid!) <= 6, `${dir}: ${got.from}`)
+        }
+        // the pointer off the button first: it would open the outline again
+        await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 1, y: 1 })
+        await page.key('Escape', 'Escape', 27)
+        await until(`${q(menu!)}.offsetHeight === 0`)
+      }
+    }
+  } finally {
+    await writeFile(html, was)
+  }
+})
+
+test('right to left, the animation menu’s rows are turned once: the words 8 px from the right, the mark at the left', async () => {
+  const html = join(site, 'dist/index.html')
+  const was = await readFile(html, 'utf8')
+  await writeFile(html, rtlPage)
+  try {
+    await load()
+    await click('animation.preset')
+    await until(`${q('animation.presetmenu')}.offsetHeight > 0`)
+    await page.eval(SETTLE)
+    const got = await page.eval<number[][]>(`[...${q('animation.presetmenu')}.querySelectorAll('button')].map(b=>{const n=[...b.childNodes].find(n=>n.textContent.trim()),r=document.createRange();r.selectNodeContents(n);const t=r.getBoundingClientRect(),a=b.getBoundingClientRect();return [a.right-t.right,t.left-a.left]})`)
+    for (const [start, end] of got) assert.ok(Math.abs(start! - 8) <= 1 && end! >= 8, `${got}`)
+    const mark = await page.eval<number>(`${q('animation.presetcheck')}.getBoundingClientRect().left-${q('animation.presetmenu')}.querySelector('button').getBoundingClientRect().left`)
+    assert.ok(Math.abs(mark - 8) <= 1, `${mark}`)
+  } finally {
+    await writeFile(html, was)
+  }
+})
+
+test('a long word in the site’s own first message wraps in the draft box', async () => {
+  const html = join(site, 'dist/index.html')
+  const was = await readFile(html, 'utf8')
+  try {
+    await load()
+    const at = await page.eval<number[]>(`(()=>{const d=${q('commands.draft')}??document.querySelector('[id$=".draft"]');d.textContent='https://example.com/'+'a'.repeat(120);return [d.scrollWidth-d.clientWidth,d.getBoundingClientRect().right-d.parentElement.getBoundingClientRect().right]})()`)
+    assert.ok(at[0]! <= 1 && at[1]! <= 1, `${at}`)
+  } finally {
+    await writeFile(html, was)
+  }
+})
+
+test('the outline’s button shows the grey ring of the block’s other buttons', async () => {
+  await load()
+  const ring = await page.eval<string>(`(b=>{b.focus({focusVisible:true});const s=getComputedStyle(b);return s.outlineStyle+' | '+s.boxShadow})(${q('visibility.rail')})`)
+  assert.match(ring, /^none \| .*0px 0px 0px 3px/)
+})
+
+test('the animation select is a combobox over options, named by the card’s title', async () => {
+  await load()
+  const roles = () => page.eval<string[]>(`[${q('animation.preset')}.role, ${q('animation.preset')}.ariaLabel, ${q('animation.presetmenu')}.role, ...[...${q('animation.presetmenu')}.querySelectorAll('button')].map(b=>b.role+' '+b.ariaSelected)]`)
+  const [select, name, list, first] = await roles()
+  assert.deepEqual([select, name, list, first], ['combobox', 'Animation', 'listbox', 'option true'])
+  await click('animation.preset')
+  await pick('animation.presetmenu', 'Pop')
+  assert.deepEqual((await roles()).filter((r) => r === 'option true').length, 1)
+  assert.equal(await page.eval(`[...${q('animation.presetmenu')}.querySelectorAll('button')].find(b=>b.ariaSelected==='true').textContent.trim()`), 'Pop')
+})
+
+test('hidden and shown again while a reply streams, the chat ends where it would have ended', async () => {
+  await load()
+  await click('streaming.send')
+  // hidden once the reply is under way: before its first words the reader is where they would be anyway
+  await retryUntil(async () => assert.ok((await words('streaming.body')).length > 0 && await page.eval(`${q('streaming.body')}.getAttribute('aria-busy') === 'true'`)), Date.now() + 5000, 50)
+  await new Promise((r) => setTimeout(r, 1500))
+  await page.eval(`window.__card=${q('streaming.card')};__card.style.display='none'`)
+  await until(`${q('streaming.body')}.getAttribute('aria-busy') === 'false'`)
+  await page.eval(`__card.style.display=''`)
+  await page.eval(SETTLE)
+  const under = () => page.eval<number>(`(v=>v.scrollHeight-v.clientHeight-v.scrollTop)(${q('streaming.body')})`)
+  await retryUntil(async () => assert.ok((await under()) <= 2, `${await under()} px above the end`), Date.now() + 3000, 50)
 })
 
 test('a change of page in place while a reply waits leaves nothing running and no error', { timeout: 120_000 }, async () => {

@@ -17,6 +17,7 @@ export default function scroller(el: HTMLElement, follows: boolean) {
   let size = 0
   // in a closed tab, dialog or accordion the view has no height and nothing can be measured: its place is kept and nothing is touched until it is back
   let tall = view.clientHeight
+  let said = 0 // the transcript's words when last looked at: a reply that went on while hidden is followed
   let at = 0 // where the reader was when it was last measured
   let pending: [string, number] | undefined // asked to open while it had no height
 
@@ -56,6 +57,7 @@ export default function scroller(el: HTMLElement, follows: boolean) {
     follow = atEnd()
     height = view.scrollHeight
     size = content()
+    said = view.textContent!.length
     const end = taken || follow || (extra > 0 && content() - view.clientHeight - view.scrollTop < 2)
     latest.style.opacity = end ? '0' : '1'
     latest.style.scale = end ? '.95' : '1'
@@ -126,8 +128,12 @@ export default function scroller(el: HTMLElement, follows: boolean) {
     toEnd()
     view.focus({ preventScroll: true })
   })
-  // a word too wide for the card wraps, so that the card does not cut it and the lines around it with it
-  for (const e of view.querySelectorAll<HTMLElement>('p, a')) e.style.overflowWrap = 'anywhere'
+  // a word too wide for the card wraps, so that the card does not cut it and the lines around it with it: the draft's too
+  for (const e of [...view.querySelectorAll<HTMLElement>('p, a'), ...($('draft') ? [$('draft')!] : [])]) e.style.overflowWrap = 'anywhere'
+  // shadcn's outline lies over its button's edge, where core's place keeps a gap: the start side's margin, mirrored with the page
+  $('railmenu')?.style.setProperty('margin-inline-end', '-28px')
+  // and cuts a row inside a word, where core's button breaks between words only
+  for (const b of el.querySelectorAll<HTMLElement>('[id$=jumpmenu] button, [id$=railmenu] button')) b.style.wordBreak = 'break-all'
   // text put in above keeps the place (a live source); what grows at the end is followed, be it words or a picture
   let first = view.firstElementChild
   function changed() {
@@ -137,12 +143,14 @@ export default function scroller(el: HTMLElement, follows: boolean) {
     if (pending) return open(...pending)
     const above = view.firstElementChild !== first ? view.scrollHeight - height : 0
     first = view.firstElementChild
+    // the reader may have gone up with the scroll event still to come: what arrives in between must not take them back
+    if (!back && view.scrollTop < at - 1 && !atEnd()) follow = false
     space()
     tall = view.clientHeight // a view that grows with its own padding must not call this again
     if (above) view.scrollTop = (back ? at : view.scrollTop) + above
     if (taken) toEnd()
     // a reader at the anchored turn stays at it when the view is shown again or changes height, though that is no longer the end
-    else if (back && anchor !== undefined && Math.abs(at - anchor) < 2) view.scrollTop = anchor
+    else if (back && anchor !== undefined && Math.abs(at - anchor) < 2 && (view.textContent!.length === said || !follow)) view.scrollTop = anchor
     else if (follow && follows) view.scrollTop = anchor === undefined || content() - view.clientHeight > anchor ? view.scrollHeight : anchor
     else if (back) view.scrollTop = at + above
     sync()

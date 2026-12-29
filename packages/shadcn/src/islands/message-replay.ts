@@ -27,13 +27,13 @@ const mount: Mount = (el) => {
     if (menu) menu.style.marginTop = `${-36 - 32 * preset}px`
   }
   lift()
-  // a block's padding and inset have no start and end: right to left the preset menu's rows and its check mark are turned by hand
-  const presets = rtl ? [...($('presetmenu')?.querySelectorAll('button') ?? [])] : []
-  for (const b of presets) {
-    const { paddingLeft, paddingRight } = getComputedStyle(b)
-    Object.assign(b.style, { paddingLeft: paddingRight, paddingRight: paddingLeft })
-  }
-  if (presets[0]) Object.assign($('presetcheck')!.style, { right: 'auto', left: '8px' })
+  // core turns a block's margin and padding right to left, not its inset: the check mark's side is turned here
+  if (rtl && $('presetcheck')) Object.assign($('presetcheck')!.style, { right: 'auto', left: '8px' })
+  // shadcn's select is a combobox over a list of options; its name is the card's title, its value its words
+  $('preset')?.setAttribute('role', 'combobox')
+  $('preset')?.setAttribute('aria-label', $('title')!.textContent!)
+  $('presetmenu')?.setAttribute('role', 'listbox')
+  $('presetmenu')?.querySelectorAll('button').forEach((b, i) => (b.setAttribute('role', 'option'), b.setAttribute('aria-selected', String(i === preset))))
   // where a turn settles below the top: 64 px of the one before, more in the preview with the slider
   let peek = $('track') ? 108 - t.PAD : 64
 
@@ -208,6 +208,7 @@ const mount: Mount = (el) => {
       const width = Math.max(80, select.offsetWidth + 22)
       select.style.width = `${width}px`
       $('preseti')!.style.insetInlineStart = `${width - 28}px`
+      for (const o of menu.querySelectorAll('button')) o.setAttribute('aria-selected', String(o === b))
       // the one check mark moves to the chosen row
       b.parentElement!.append($('presetcheck')!)
     }
