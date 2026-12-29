@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import type { Page } from '@culmjs/ui-base'
 import { STYLES, type StyleName } from '../src/styles/index.ts'
 import { selectValues } from '../src/styles/select.ts'
-import { clickOn, focusIs, isOpen, press, rect, until, wait, withBlocks, type Where } from './popup-behaviour.ts'
+import { centre, clickOn, focusIs, isOpen, press, rect, until, wait, withBlocks, type Where } from './popup-behaviour.ts'
 import { runIsland } from './run-island.ts'
 
 // shadcn.select with its module in a real Chrome: where the list opens (Base UI's placement, measured on shadcn's page), what the pointer and the keys do, and what a reader is told.
@@ -252,6 +252,117 @@ for (const style of STYLES as readonly StyleName[]) {
       })
     }
   })
+  test(`${style}: a second press on the trigger closes a list that stands under it, by mouse and by finger; a press outside returns the focus`, { timeout: 120_000 }, async () => {
+    await run(style, select('popper'), { top: 200 }, async (page) => {
+      await open(page)
+      await clickOn(page, btn)
+      await shut(page)
+      await wait(300)
+      assert.equal(await isOpen(page, list), false, 'it does not open again')
+      await open(page)
+      await page.click(700, 600)
+      await shut(page)
+      assert.ok(await focusIs(page, btn))
+      await page.send('Emulation.setTouchEmulationEnabled', { enabled: true })
+      const p = await centre(page, btn)
+      const tap = async () => { await page.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [p] }); await page.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await wait(400) }
+      await tap()
+      assert.equal(await isOpen(page, list), true, 'a tap opens')
+      await tap()
+      assert.equal(await isOpen(page, list), false, 'a second tap closes')
+    })
+  })
+
+  test(`${style}: under the trigger the list slides 8 px down and grows from 95 % and leaves without the slide; over it new-york alone fades in and grows`, { timeout: 120_000 }, async () => {
+    // the transform of each frame for 200 ms from now: [scale, slide]
+    const frames = `new Promise((done) => { const l = document.querySelector('${list}'), seen = [], t0 = performance.now(); const f = () => { const m = new DOMMatrix(getComputedStyle(l).transform); seen.push([m.a, m.f]); performance.now() - t0 < 200 ? requestAnimationFrame(f) : done(seen) }; f() })`
+    await run(style, select('popper'), { top: 200 }, async (page) => {
+      await page.focusVisible(btn)
+      const opening = page.eval<[number, number][]>(`(() => { document.querySelector('${btn}').click(); return ${frames} })()`)
+      const [first, ...rest] = await opening
+      assert.ok(first![0] < 0.96 && first![1] < -7, `from 95 % and 8 px back: ${first}`)
+      assert.ok(rest.some(([a, y]) => a > 0.96 && a < 0.999 && y < -0.5 && y > -7), 'it moves through the middle')
+      await wait(300)
+      const closing = await page.eval<[number, number][]>(`(() => { document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); return ${frames} })()`)
+      assert.ok(closing.some(([a]) => a > 0.955 && a < 0.995), `it shrinks: ${JSON.stringify(closing.slice(0, 4))}`)
+      assert.ok(closing.every(([, y]) => y === 0), `no jump: ${JSON.stringify(closing.slice(0, 4))}`)
+    })
+    await run(style, select('default', { value: 'banana' }), { top: 300 }, async (page) => {
+      await clickOn(page, btn)
+      const got = await page.eval(`document.querySelector('${list}').getAnimations().map((a) => [a.effect.getTiming().duration, a.effect.getKeyframes().map((k) => k.opacity + ' ' + k.scale)])`)
+      assert.deepEqual(got, style === 'new-york' ? [[150, ['0 0.95', '1 1']]] : [])
+    })
+  })
+
+  test(`${style}: lines between groups only where the items say so`, { timeout: 120_000 }, async () => {
+    for (const [look, lines] of [['scrollable', 0], ['groups', 1], ['rtl', 1], ['default', 0]] as const) {
+      await run(style, select(look), { top: 300 }, async (page) => {
+        assert.equal(await page.eval(`document.querySelectorAll('[id*="b1.sep"]').length`), lines, look)
+      })
+    }
+  })
+
+  test(`${style}: nova and rhea are no taller than the room under the trigger, new-york as tall as the window allows; a list with room grows as it is scrolled`, { timeout: 180_000 }, async () => {
+    await run(style, select('scrollable', { value: 'gmt' }), { top: 300, height: 700 }, async (page) => {
+      await open(page)
+      const t = await rect(page, trigger), p = await rect(page, panel)
+      assert.equal(await offset(page), 0)
+      if (style === 'new-york') assert.ok(p.h > 640, `${p.h}`)
+      else assert.ok(Math.abs(p.h - (700 - t.b - 9)) <= 1, `${p.h} under a trigger that ends at ${t.b}`)
+    })
+    // the placeholder's list starts at the trigger and has room over it
+    await run(style, select('scrollable'), { top: 400, height: 700 }, async (page) => {
+      await open(page)
+      const before = (await rect(page, panel)).h
+      const p = await centre(page, panel)
+      await page.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: p.x, y: p.y, deltaX: 0, deltaY: 40 })
+      await until(async () => (await rect(page, panel)).h > before + 20, `the list grows from ${before}`)
+    })
+  })
+
+  test(`${style}: on a phone a long word stays in the window: nova and rhea keep the trigger's width, new-york the window's`, { timeout: 120_000 }, async () => {
+    await run(style, select('default', { items: `Short\nA very long choice that does not fit the width of the trigger at all, nor of a phone window`, value: 'short' }), { top: 300, width: 390 }, async (page) => {
+      await open(page)
+      const t = await rect(page, trigger), p = await rect(page, panel)
+      assert.ok(p.x >= 0 && p.r <= 390, `${p.x}..${p.r}`)
+      if (style !== 'new-york') assert.ok(Math.abs(p.w - t.w) <= 1, `${p.w} against ${t.w}`)
+    })
+  })
+
+  test(`${style}: the check stands on the chosen row alone; the up arrow scrolls up; PageDown and PageUp go a page; Chosen takes the words; in a popover a press behind the list closes the list alone`, { timeout: 180_000 }, async () => {
+    await run(style, select('default', { value: 'Banana' }), { top: 300 }, async (page) => {
+      assert.equal(await shows(page), 'Banana', 'by its words')
+      await open(page)
+      await choose(page, 'Grapes')
+      await open(page)
+      assert.deepEqual(await page.eval(`[...document.querySelectorAll('${panel} [role=option]')].filter((r) => getComputedStyle(r.lastElementChild).opacity === '1').map((r) => r.textContent.trim())`), ['Grapes'])
+    })
+    await run(style, select('scrollable', { value: 'clt' }), { top: 300, height: 700 }, async (page) => {
+      await open(page)
+      const scrolled = () => page.eval<number>(`document.querySelector('${panel}').scrollTop`)
+      const before = await scrolled()
+      const u = await at(page, `document.querySelector('[id$="b1.up"]')`)
+      await page.hover(u.x, u.y)
+      await until(async () => (await scrolled()) < before - 40, 'the up arrow scrolls up')
+      await page.hover(5, 5)
+      await press(page, 'Home')
+      const index = () => page.eval<number>(`[...document.querySelectorAll('${panel} [role=option]')].indexOf(document.activeElement)`)
+      const key = async (name: string, code: number) => { await page.key(name, name, code) }
+      await key('PageDown', 34)
+      const down = await index()
+      assert.ok(down > 3, `a page down: ${down}`)
+      await key('PageUp', 33)
+      assert.equal(await index(), 0)
+    })
+    await run(style, select(), { top: 300 }, async (page) => {
+      await page.eval(`(() => { const d = document.createElement('div'); d.popover = 'auto'; d.id = 'dlg'; d.style.cssText = 'width:600px;height:500px'; d.append(document.querySelector('[data-i="shadcn-select"]')); document.body.append(d); d.showPopover() })()`)
+      await open(page)
+      await page.click(20, 20)
+      await shut(page)
+      assert.equal(await isOpen(page, '#dlg'), true)
+    })
+  })
+
   test(`${style} with a name: 14 px words, grey while the empty choice stands; right to left they and the chevron change sides`, { timeout: 120_000 }, async () => {
     const look = (page: Page) => page.eval<{ size: string; grey: boolean; left: string; right: string; chevron: number }>(`(() => { const s = document.querySelector('select'), c = getComputedStyle(s), e = document.createElement('i'); e.style.color = 'var(--s-c-shadcn-muted-foreground)'; s.parentElement.append(e); const grey = c.color === getComputedStyle(e).color; e.remove(); const b = s.getBoundingClientRect(), v = document.querySelector('${trigger} svg').getBoundingClientRect(); return { size: c.fontSize, grey, left: c.paddingLeft, right: c.paddingRight, chevron: (v.x - b.x) / b.width } })()`)
     await run(style, select('default', { name: 'fruit' }), { form: true }, async (page) => {
