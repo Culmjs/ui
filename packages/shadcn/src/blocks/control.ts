@@ -20,6 +20,13 @@ export const postsSetting = (path = '$root.props.post'): NonNullable<BlockDef['s
   actions: [{ do: 'set', path, unsetWhenEmpty: true }],
 })
 
+// What an owner types as the name, as core takes a post name (a lower-case letter, then letters or digits, 32 at most): the rest is left out, and a name with no such letter posts as `subject`.
+export const postName = (typed: string) => {
+  const kept = typed.replace(/[^a-zA-Z0-9]/g, '').replace(/^[0-9]+/, '')
+  const name = (kept.charAt(0).toLowerCase() + kept.slice(1)).slice(0, 32)
+  return /^(constructor|prototype)?$/.test(name) ? 'subject' : name
+}
+
 /** A field with the control style. `name` is the posted name (name, email, subject or message); `label` is the node's name, by default the id capitalised. */
 export const fieldNode = (id: string, props: Record<string, unknown>, label = id[0].toUpperCase() + id.slice(1)): Node => ({
   id,

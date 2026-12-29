@@ -25,4 +25,10 @@ export const ISLANDS: IslandDef[] = [
   island('data-table', 5077, { size: { h: 1 } }),
   island('message-replay', 8877, { size: { h: 1 } }),
   island('message-scroller', 4892, { size: { h: 1 } }),
+  island('select', 7686, { size: { h: 1 }, settings: [
+    ...(['label', 'placeholder', 'value', 'size', 'position', 'name', 'error', 'off'] as const).map((key) => ({ key, label: key, type: 'text' as const })),
+    { key: 'items', label: 'items', type: 'textarea' },
+    ...(['width', 'at'] as const).map((key) => ({ key, label: key, type: 'number' as const })),
+    ...(['blank', 'invalid', 'disabled', 'required', 'rtl', 'ny'] as const).map((key) => ({ key, label: key, type: 'switch' as const })),
+  ] }),
 ]

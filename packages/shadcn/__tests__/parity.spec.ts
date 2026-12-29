@@ -107,7 +107,7 @@ test('parity: one example name has one status and one kitId on every page it is 
 // Wave 2 t1: moved because the status of the slider's 8 rows (the page, demo and disabled to have, the other five to partial) and of the radio group's and the switch's 7 rows (partial to have) moved, on top of s3's and n4's rows
 // n3: the drawer's, menubar's and navigation menu's rows (missing to partial; the Rhea drawer demo is another drawer, so it is not have), on top of n5's: the trace, code-block and questionnaire rows, and questionnaire-animated, on top of e1's tabs, toggle and toggle-group
 // charts merged with parity: chart-bar-interactive is partial too; and the sheet: the status of the sheet's page row and its four examples moved (missing to partial: the demo's field values are the dialog's gap, the other three are other arrangements)
-const NAMES_SHA256 = '4e82f3b7f3bc8f6eace0d2a838dc23cad01a9e16ec476c51a25ca833e24b0c95'
+const NAMES_SHA256 = '2a7e352a448142b72082b3a842046f96603bfd5153b9755b0ed3d9026d6e3246'
 test('parity: the sorted names (kind, section, page, name, order, status, style) are pinned', () => {
   const lines = names.rows.map((r) => [r.kind, r.section, r.page, r.shadcn, r.order, r.status, r.style].join('|')).sort()
   const sha = createHash('sha256').update(lines.join('\n') + '\n').digest('hex')
@@ -115,10 +115,10 @@ test('parity: the sorted names (kind, section, page, name, order, status, style)
 })
 
 // Pinned: when the map changes, change these numbers on purpose.
-const BY_STATUS = { have: 330, partial: 491, missing: 78, 'not-applicable': 36 }
+const BY_STATUS = { have: 332, partial: 489, missing: 78, 'not-applicable': 36 }
 const BY_KIND = { preview: 652, component: 67, 'ai-element': 21, block: 36, chart: 70, theme: 24, palette: 26, style: 8, font: 26, 'icon-library': 5 }
 const BY_KIND_STATUS: Record<string, Record<string, number>> = {
-  preview: { have: 206, partial: 411, missing: 35 }, // AI elements: the previews of its pages
+  preview: { have: 208, partial: 409, missing: 35 }, // AI elements: the previews of its pages
   component: { have: 29, partial: 35, missing: 2, 'not-applicable': 1 },
   'ai-element': { have: 14, partial: 7 }, // a page takes its first preview's status
   block: { have: 24, missing: 3, 'not-applicable': 9 }, // screens lane: login-01 to signup-05 are have
@@ -153,8 +153,8 @@ test('parity: every row has a place in nav (its section and page), and every pag
 
 // The style shadcn shows a row in (nova, rhea, new-york) against the styles the kit draws its block in (scripts/parity/styles-built.mjs).
 // A built example counts as built only when the kit draws it in the style shadcn shows. These numbers move on purpose: when a block gains a style, or a page changes its style.
-const HAVE_BY_STYLE = { preview: { nova: 156, rhea: 41, 'new-york': 9 }, component: { nova: 29 } }
-const HAVE_MATCHING = 300 // small-scripts: input OTP (nine previews and its page row), resizable, the context menu (ten previews and its page row); islands lane: combobox's six previews; command's six previews and its page row; AI elements: tool-states and nine threads with their page rows; model-selector and prompt-input (previews and page rows), test-results-suites, subagent-running and subagent-details, context, inline-citation, message, file-tree-demo and its page row, reasoning-duration; screens lane: login-01 to signup-05 (block rows, style null); the built rows whose block is converted in the style shadcn shows (W1.A: input, textarea, native-select, field, label, kbd, accordion join button and card; W2 s3: typography, whose 13 examples are the same classes in every style; W2 n4: carousel, sonner and toast (15 rows); W3 e3: attachment, attachment-group, bubble, message; W2 t1: checkbox, radio-group, switch, slider), plus the New York rows; the chart page's six examples (shadcn.chart)
+const HAVE_BY_STYLE = { preview: { nova: 158, rhea: 41, 'new-york': 9 }, component: { nova: 29 } }
+const HAVE_MATCHING = 302 // small-scripts: input OTP (nine previews and its page row), resizable, the context menu (ten previews and its page row); islands lane: combobox's six previews; command's six previews and its page row; AI elements: tool-states and nine threads with their page rows; model-selector and prompt-input (previews and page rows), test-results-suites, subagent-running and subagent-details, context, inline-citation, message, file-tree-demo and its page row, reasoning-duration; screens lane: login-01 to signup-05 (block rows, style null); the built rows whose block is converted in the style shadcn shows (W1.A: input, textarea, native-select, field, label, kbd, accordion join button and card; W2 s3: typography, whose 13 examples are the same classes in every style; W2 n4: carousel, sonner and toast (15 rows); W3 e3: attachment, attachment-group, bubble, message; W2 t1: checkbox, radio-group, switch, slider), plus the New York rows; the chart page's six examples (shadcn.chart)
 const HAVE_OTHER_STYLE = 6 // the chart page's six examples: shadcn shows them in nova, the chart blocks are New York's
 const have = names.rows.filter((r) => r.status === 'have' && r.kind !== 'theme') // the 24 theme rows are have too (a Look each), counted by status below
 const matches = (r: Row) => r.style === null || (r.builtIn ?? []).includes(r.style)

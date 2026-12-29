@@ -333,7 +333,7 @@ export function everyComposition(plugin = ui): Record<string, unknown>[] {
   return out
 }
 
-/** `everyComposition()` cut into pages of at most 1,900 elements (core's ceiling is 2,000, and the page's own row and divider take some), each composition counted by compiling it alone. A block that draws a field without its own form goes in a form of its own. */
+/** `everyComposition()` cut into pages of at most 1,900 elements and one of the kit's modules (core's ceiling is 2,000, and the page's own row and divider take some), each composition counted by compiling it alone. A block that draws a field without its own form goes in a form of its own. */
 export function compositionPages(): Record<string, unknown>[][] {
   const registry = createRegistry()
   registry.use(ui)
@@ -342,16 +342,18 @@ export function compositionPages(): Record<string, unknown>[][] {
     site.pages[0].root.children = children
     const page = compilePage(site, 'home', { registry })
     if (!page.ok) throw new Error(JSON.stringify(page.problems))
-    return page.stats.elements
+    return page.stats
   }
-  const base = elements([])
+  const base = elements([]).elements
   const pages: Record<string, unknown>[][] = [[]]
   let used = 0
+  // one module of the kit, or core's tool script, to a page: two of these, with core's runtime, can pass core's `appScripts` ceiling (12,073 B; a site raises it in culm.json, these pages keep the default)
+  let held: string | undefined
   // the charts last: what is drawn on a page depends on where its cell falls (the kit tooltip's off-screen finding is one), so a chart's size must not move the other blocks' pages
   // a chart a settings function redrew (another footer arrow, another month of the pie) is not "as inserted" to core, so no allow covers it (gap chart-edited-allows, chart-gaps.spec); the gallery still draws it
   const redrawn = (c: Record<string, unknown>) => String(c.block).startsWith('shadcn.chart-') && (c.trend === 'down' || c.trend === 'none' || (c.block === 'shadcn.chart-pie-interactive' && /^row[2-6]$/.test(String(c.active))))
-  // the Select's settings functions write its tree the same way (gap select-edited-allows): its switches are `choose` settings and stay
-  const edited = (c: Record<string, unknown>) => c.block === 'shadcn.select' && ['value', 'size', 'position', 'width', 'label', 'placeholder'].some((k) => k in c)
+  // the Select's settings functions write its tree the same way (gap select-edited-allows): every one of them builds the block again
+  const edited = (c: Record<string, unknown>) => c.block === 'shadcn.select' && Object.keys(c).some((k) => !['block', 'id', 'look'].includes(k))
   const every = everyComposition().filter((c) => !redrawn(c) && !edited(c))
   const isChart = (c: Record<string, unknown>) => String(c.block).startsWith('shadcn.chart-')
   for (const c of [...every.filter((x) => !isChart(x)), ...every.filter(isChart)]) {
@@ -365,12 +367,19 @@ export function compositionPages(): Record<string, unknown>[][] {
       r.root = s.root
     }
     const kinds = new Set<string>()
-    walk(r.root, (n) => kinds.add(n.kind))
+    let island: string | undefined
+    walk(r.root, (n) => {
+      kinds.add(n.kind)
+      if (n.kind === 'island') island = String((n.props as { island: string }).island)
+    })
     const needsForm = kinds.has('field') && !kinds.has('form')
     const form = (child: unknown) => ({ kind: 'form', id: `fm${c.id}`, name: 'Form', slot: {}, props: { formId: `f${c.id}` }, children: [child] })
     const entry = needsForm ? form(c) : c
-    const size = elements([(needsForm ? form(r.root) : r.root) as Node]) - base
-    if (used + size > 1900) (pages.push([]), (used = 0))
+    const stats = elements([(needsForm ? form(r.root) : r.root) as Node])
+    const size = stats.elements - base
+    if ((stats.scriptBytes as { tools?: number }).tools) island ??= 'tools'
+    if (used + size > 1900 || (island && held && island !== held)) (pages.push([]), (used = 0), (held = undefined))
+    held ??= island
     pages[pages.length - 1].push(entry)
     used += size
   }

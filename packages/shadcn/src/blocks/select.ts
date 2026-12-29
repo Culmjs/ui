@@ -4,66 +4,149 @@ import { DESTRUCTIVE_50_DARK } from '../styles/text-control.ts'
 import { selectValues } from '../styles/select.ts'
 import type { StyleName } from '../styles/index.ts'
 import { px, text } from './chart-parts.ts'
-import { menuItemParts } from './menu-item.ts'
-import { checkIcon, optionRow } from './select-parts.ts'
 import { anchoredPlace, shadowOf, type Decl } from './popup.ts'
-import { chooseOf, paths } from './style.ts'
+import { checkIcon } from './select-parts.ts'
+import { postName } from './control.ts'
 
-// shadcn.select (ui/select.tsx): a trigger row that shows the chosen item's words, a button over it that opens a popover of item buttons, and card states that hold the choice.
-// The list opens with the chosen item over the trigger, as shadcn's `alignItemWithTrigger` does: the popover is anchored under the trigger and moved up by where that item sits in it (`when`, one layer for each item).
-// Named gaps (select-no-post needs a script, planned): select-no-typeahead, select-open-keys, select-scroll-arrows, select-align-long, select-align-top.
+// shadcn.select (ui/select.tsx) inside the island `shadcn-select` (islands/select.ts): the tree draws the closed trigger and the whole list, the module places the list and works it.
+// The island's settings are the block's state: every setting rewrites them and redraws the tree. With a `name` the trigger is a real native select (it posts, and it is the control without script): core takes a field in a form alone.
 
-export type Item = { value: string; label: string; disabled?: boolean }
-export type Group = { label?: string; items: Item[] }
-type Spec = { groups: Group[]; placeholder: string; width: number; value?: string; /** base and rhea's demos list the placeholder as an item of value none */ nullItem?: boolean; error?: string }
+export type SelectSettings = {
+  /** one item a line; `# Words` starts a group; `value = Words` names the posted value */
+  items: string
+  placeholder: string
+  width: number
+  label?: string
+  error?: string
+  value?: string
+  size?: 'default' | 'sm'
+  position?: 'aligned' | 'popper'
+  /** the placeholder is an item of the list too (base's and rhea's demos) */
+  blank?: boolean
+  invalid?: boolean
+  disabled?: boolean
+  name?: string
+  required?: boolean
+  /** drawn right to left whatever the page is: words read from the right and the chevron and check are at the left */
+  rtl?: boolean
+  /** written by the tree for the module: the chosen row */
+  at?: number
+  /** written by the tree for the module: the rows of struck items, spaces between */
+  off?: string
+  /** written by the tree for the module: new-york's list (as wide as its words, any height, fading in over the trigger) */
+  ny?: boolean
+}
 
-/** A state holds 16 values and a node 16 `when` layers: above this the list only opens under the trigger. */
-export const ALIGN_MAX = 16
-/** `min-w-36` of the list */
-const MIN_WIDTH = 144
-const SEPARATOR = 9
-const LONG = 384
+type Row = { value: string; label: string; group?: string; rule?: boolean; off?: boolean }
 
-const stateOf = (g: number) => `g${g + 1}`
-const valuesOf = (s: Spec) => s.groups.flatMap((g) => g.items.map((i) => i.value))
+export function itemsOf(source: string): Row[] {
+  let group: string | undefined
+  let rule = false
+  const taken = new Set<string>()
+  const rows: Row[] = []
+  for (let line of source.split('\n').map((l) => l.trim()).filter(Boolean)) {
+    // struck out whole, as in Markdown: shadcn's disabled item
+    const struck = /^~~((?:(?!~~).)+)~~$/.exec(line)
+    if (struck) line = struck[1]!.trim()
+    if (line.startsWith('#')) { group = line.slice(1).trim() || undefined; continue }
+    // shadcn's SelectSeparator: drawn only where the items say so, as on its page (its long list has none)
+    if (line === '---') { rule = true; continue }
+    const cut = line.indexOf(' = ')
+    const label = cut < 0 ? line : line.slice(cut + 3).trim()
+    let value = (cut < 0 ? line.toLowerCase().replace(/[^a-z0-9_.-]+/g, '-').replace(/^-+|-+$/g, '') : line.slice(0, cut).trim()).replace(/[^\w .-]/g, '').slice(0, 60)
+    if (!value || taken.has(value)) {
+      const stem = value || 'item'
+      for (let n = rows.length + 1; !value || taken.has(value); n++) value = `${stem}-${n}`
+    }
+    taken.add(value)
+    rows.push({ value, label, ...(group ? { group } : {}), ...(rule && rows.length ? { rule } : {}), ...(struck ? { off: true } : {}) })
+    rule = false
+  }
+  return rows
+}
 
-/** Nodes shown only while every state of `states` is none: a `when` layer takes one state, so they are nested. */
-const whileNone = (id: string, states: string[], child: Node): Node =>
-  states.reduceRight<Node>(
-    (kid, state, i) => ({ id: `${id}${i}`, kind: 'column', name: 'While none chosen', slot: {}, style: { base: { hidden: true }, when: [{ state, is: 'none', decl: { hidden: false } }] }, children: [kid] }) as Node,
-    child,
-  )
+const ringAt = (color: ReturnType<typeof alpha> | string) => [{ x: 0, y: 0, blur: 0, spread: 3, color }]
+const clamped = (n: Node): Node => ({ ...n, style: { ...n.style, base: { ...(n.style!.base as object), nowrap: false, clampLines: 1, minWidth: px(0) } } }) as Node
 
-/** The words of one value in the trigger: shown while `state` is `value`. */
-const shown = (n: Node, state: string, value: string): Node => ({ ...n, style: { ...n.style, base: { ...(n.style!.base as object), hidden: true }, when: [{ state, is: value, decl: { hidden: false } }] } }) as Node
-
-function tree(style: StyleName, spec: Spec): Node {
+export function selectTree(style: StyleName, s: SelectSettings): Node {
   const v = selectValues[style]
   const t = v.trigger
-  const states = spec.groups.map((_, g) => stateOf(g))
-  const chosen = spec.value ?? 'none'
-  const body = { size: 14, lineHeight: 20 / 14 }
-  const menu = menuItemParts({ gap: v.item.gap, px: v.item.left, py: v.item.py, radius: v.item.radius }, v.item.h, body, { bg: c('accent'), fg: c('accent-foreground') })
-  const words = (id: string, s: string, color?: ReturnType<typeof c>) => text(id, 'p', s, { size: 14, lineHeight: 20 / 14, margin: 0, nowrap: true, ...(color ? { color } : {}) })
+  const rows = itemsOf(s.items)
+  // the chosen item by its value, or by its words as the list shows them
+  const byValue = rows.findIndex((r) => !r.off && r.value === s.value)
+  const chosen = byValue < 0 ? rows.findIndex((r) => !r.off && r.label === s.value) : byValue
+  // nothing chosen is the placeholder's row, where the list has one
+  const at = chosen + (s.blank ? 1 : 0)
+  const sm = s.size === 'sm'
+  const h = sm ? t.sm : t.h
+  const radius = sm ? t.smRadius : t.radius
   const muted = c('muted-foreground')
-  // shadcn's value is `line-clamp-1`: a long one is cut inside the trigger, on a centred site too
-  const clamped = (n: Node): Node => ({ ...n, style: { ...n.style, base: { ...(n.style!.base as object), nowrap: false, clampLines: 1, minWidth: px(0) } } }) as Node
-  // the list opens with the chosen row under the resting pointer, which base-ui lights: a `hover` fill beside the menu's focus fill (the menus leave it out; here a keyboard move after a mouse open can light two rows)
-  const itemRow: typeof menu.itemRow = (...a) => { const r = menu.itemRow(...a); return a[2] ? r : ({ ...r, style: { ...r.style, hover: { bg: c('accent'), color: c('accent-foreground') } } } as Node) }
-
-  // the choice: the words of every item (hidden but the chosen), and the placeholder while no group has a choice
-  const value: Node = {
-    id: 'val',
-    kind: 'column',
-    name: 'Value',
-    slot: {},
-    style: { base: { overflow: 'clip', minWidth: px(0) } },
-    children: [
-      whileNone('none', states, clamped(words('ph', spec.placeholder, muted))),
-      ...spec.groups.flatMap((g, gi) => g.items.map((it, i) => shown(clamped(words(`v${gi}x${i}`, it.label)), stateOf(gi), it.value))),
-    ],
+  const chevronColor = style === 'new-york' ? alpha('muted-foreground', 0.5) : muted
+  // core mirrors paddings on a right-to-left page but not insets, and a text's `dir` holds on both: so the mirrored look reads the same on either page
+  const words = (id: string, w: string, extra: Record<string, unknown> = {}): Node => {
+    const n = text(id, 'p', w, { size: 14, lineHeight: 20 / 14, margin: 0, nowrap: true, ...extra })
+    return s.rtl ? ({ ...n, props: { ...n.props, dir: 'rtl' }, style: { ...n.style, base: { ...(n.style!.base as object), width: 'fill' } } } as Node) : n
   }
-  const ringAt = (color: ReturnType<typeof alpha> | string) => [{ x: 0, y: 0, blur: 0, spread: 3, color }]
+  const hidden = (n: Node, on: boolean): Node => (on ? ({ ...n, style: { ...n.style, base: { ...(n.style!.base as object), hidden: true } } } as Node) : n)
+
+  const bad = !!s.invalid
+  const control = { // the ring and edge of whichever element takes the focus
+    base: { radius, border: { width: 1, color: TRANSPARENT }, transition: { ...t.transition, ease: 'smooth' } },
+    focus: bad ? { borderColor: c('destructive'), outline: 'none', shadow: ringAt(DESTRUCTIVE_TINT[20].light) } : { borderColor: c('ring'), outline: 'none', shadow: ringAt(c(t.ring)) },
+  }
+  const cover = { position: 'absolute', inset: { left: px(-1), top: px(-1), right: px(-1), bottom: px(-1) } }
+  const off = s.disabled ? { cursor: 'not-allowed' as const } : {}
+  // the box's one edge: the trigger's, or with a `name` the select's own, which fills the trigger (laid over it, a select stops 2 px short and drew a second right edge)
+  const edge = bad ? c('destructive') : t.filled ? TRANSPARENT : c('input')
+  const darkEdge = bad && style !== 'new-york' ? { borderColor: DESTRUCTIVE_50_DARK } : {}
+  let inside: Node[]
+  if (s.name) {
+    // core holds a field's words to 80 characters (the guide says so); the block itself does not cut
+    const options = rows.filter((r) => !r.off).map((r) => ({ value: r.value, label: r.label.slice(0, 80), ...(r.group ? { group: r.group } : {}) }))
+    inside = [
+      {
+        id: 'field',
+        kind: 'field',
+        name: 'Native select',
+        slot: {},
+        props: { name: 'subject', post: postName(s.name), input: 'select', icon: 'chevron-down', placeholder: s.placeholder || 'Choose one', options, ...(chosen < 0 ? {} : { value: rows[chosen]!.value }), ...(s.required ? { required: true } : {}), ...(s.disabled ? { disabled: true } : {}) },
+        style: {
+          base: { ...control.base, border: { width: 1, color: edge }, ...off, appearance: 'none', width: 'fill', height: px(h), minHeight: px(h), size: 14, lineHeight: 20 / 14, bg: TRANSPARENT, color: c('foreground'),
+            // 14 px as shadcn's words; core keeps 16 on a phone (gap field-font-floor)
+            input: { size: 14, color: c('foreground') },
+            // right to left the module turns the trigger and swaps these
+            padding: [0, t.right + 16 + t.gap, 0, t.left],
+            // core's own chevron beside the select (14 px from the end, gap select-chevron-inset); a shape of the kit's would overlap the field for culm check
+            mark: { color: style === 'new-york' ? { style: 'shadcn-muted-foreground', alpha: 0.5 } : muted, size: 16 } },
+          // the placeholder's grey while the empty choice stands; the module says when (core has no selector for it)
+          when: [{ state: 'x-none', is: 'true', decl: { input: { color: muted } } }],
+          focus: control.focus,
+          ...('borderColor' in darkEdge ? { dark: darkEdge } : {}),
+        } as never,
+      } as Node,
+    ]
+  } else {
+    inside = [
+      { id: 'val', kind: 'column', name: 'Value', slot: {}, style: { base: { overflow: 'clip', minWidth: px(0), ...(s.rtl ? { width: 'fill' } : {}) } }, children: [
+        hidden(clamped(words('ph', s.placeholder || ' ', { color: muted })), chosen >= 0),
+        hidden(clamped(words('chosen', rows[chosen]?.label ?? ' ')), chosen < 0),
+      ] } as Node,
+      ...(s.rtl ? [{ id: 'chevron', kind: 'icon', name: 'Chevron', slot: {}, props: { name: 'chevron-down' }, style: { base: { position: 'absolute', inset: { left: px(t.right), top: px((h - 2 - 16) / 2) }, size: 16, width: px(16), color: chevronColor } } } as Node] : []),
+      // the button is the whole trigger (1 px out, over its border) and draws the chevron and the focus ring
+      {
+        id: 'btn',
+        kind: 'button',
+        name: 'Open',
+        slot: {},
+        props: { label: s.label || s.placeholder || 'Choose one', icon: 'chevron-down', iconOnly: true, type: 'button', ...(s.disabled ? { disabled: true } : {}) },
+        style: {
+          // right to left the chevron is the node above, at the left on either page: this one is as small as core takes and unseen (the module takes it out, for forced colours)
+          base: { ...control.base, ...cover, cursor: 'default', ...off, bg: TRANSPARENT, justify: 'end', padding: [0, t.right, 0, 0], color: s.rtl ? TRANSPARENT : chevronColor, iconSize: s.rtl ? 4 : 16 },
+          focus: control.focus,
+        } as never,
+      } as Node,
+    ]
+  }
   const trigger: Node = {
     id: 'trigger',
     kind: 'row',
@@ -72,63 +155,49 @@ function tree(style: StyleName, spec: Spec): Node {
     style: {
       phone: { direction: 'row' },
       base: {
-        direction: 'row', position: 'relative', align: 'center', justify: 'start', width: 'fill', height: px(t.h), radius: t.radius, padding: [0, t.right + 16 + t.gap, 0, t.left],
-        border: { width: 1, color: t.filled ? TRANSPARENT : c('input') },
+        direction: 'row', position: 'relative', align: 'center', justify: 'start', width: 'fill', height: px(h), radius, ...off,
+        ...(s.name ? { padding: 0 } : { padding: s.rtl ? [0, t.left, 0, t.left] : [0, t.right + 16 + t.gap, 0, t.left], border: { width: 1, color: edge } }),
         transition: { ...t.transition, ease: 'smooth' },
         ...(t.filled ? { bg: c('input-50') } : {}),
-        ...(t.xs ? { shadow: { style: 'shadcn-shadow-xs' } } : {}),
+        ...(bad && style !== 'new-york' ? { shadow: ringAt(DESTRUCTIVE_TINT[20].light) } : t.xs ? { shadow: { style: 'shadcn-shadow-xs' } } : {}),
+        ...(s.disabled ? { opacity: 0.5 } : {}),
       },
-      ...(t.filled ? {} : { dark: { bg: c('input-30') } }),
+      ...(t.filled && !(bad && style !== 'new-york') ? {} : { dark: { ...(t.filled ? {} : { bg: c('input-30') }), ...(bad && style !== 'new-york' ? { ...(s.name ? {} : darkEdge), shadow: ringAt(DESTRUCTIVE_TINT[40].dark) } : {}) } }),
       ...(t.darkHover ? { darkHover: { bg: c('input-50') } } : {}),
     } as never,
-    children: [
-      value,
-      // the button is the whole trigger (1 px out, over its border) and draws the chevron and the focus ring; the list is anchored to it
-      {
-        id: 'btn',
-        kind: 'button',
-        name: 'Open',
-        slot: {},
-        props: { label: spec.placeholder, command: 'toggle-popover', opens: 'list', icon: 'chevron-down', iconOnly: true },
-        style: {
-          base: {
-            position: 'absolute', inset: { left: px(-1), top: px(-1), right: px(-1), bottom: px(-1) }, radius: t.radius, bg: TRANSPARENT, justify: 'end', padding: [0, t.right, 0, 0], iconSize: 16,
-            color: style === 'new-york' ? alpha('muted-foreground', 0.5) : muted, border: { width: 1, color: TRANSPARENT }, transition: { ...t.transition, ease: 'smooth' },
-          },
-          focus: { borderColor: c('ring'), outline: 'none', shadow: ringAt(c(t.ring)) },
-        } as never,
-      },
-    ],
+    children: inside,
   }
 
-  const parts = { ...menu, itemRow }
-  const top = (v.item.h - 16) / 2
-  // new-york's rule for an svg with no colour of its own reaches the check too
-  const tickColor = style === 'new-york' ? muted : undefined
-  // new-york centres the 16 px check on a 14 px holder at `right-2`
-  const tickEnd = style === 'new-york' ? 7 : 8
-  const row = (it: Item, gi: number, i: number): Node => {
-    const id = `i${gi}x${i}`
-    return optionRow(parts, { id, hitId: `${id}b`, label: it.label, popover: 'list', left: v.item.left, disabled: it.disabled, set: states.map((state, k) => ({ set: state, to: k === gi ? it.value : 'none' })), marks: [checkIcon(`${id}c`, top, { state: stateOf(gi), is: it.value }, tickColor, tickEnd)] })
+  const itemRow = (i: number, label: string, struck?: boolean): Node => ({
+    id: `r${i}`,
+    kind: 'row',
+    name: 'Item',
+    slot: {},
+    style: {
+      phone: { direction: 'row' },
+      base: { direction: 'row', position: 'relative', align: 'center', gap: v.item.gap, minHeight: px(v.item.h), padding: [v.item.py, 32, v.item.py, v.item.left], radius: v.item.radius, cursor: 'default', ...(struck ? { opacity: 0.5 } : {}) },
+      when: [{ state: 'x-lit', is: 'on', decl: { bg: c('accent'), color: c('accent-foreground') } }],
+    } as never,
+    // every row is drawn alike: the module shows the chosen one's check
+    children: [words(`r${i}t`, label), { ...checkIcon(`r${i}c`, (v.item.h - 16) / 2, undefined, style === 'new-york' ? muted : undefined, style === 'new-york' ? 7 : 8) } as Node],
+  }) as Node
+
+  const all = [...(s.blank ? [{ value: '', label: s.placeholder, group: rows[0]?.group } as Row] : []), ...rows]
+  const list: Node[] = []
+  let g = 0
+  for (let i = 0; i < all.length; g++) {
+    const group = all[i]!.group, from = i
+    const kids: Node[] = group && group !== all[i - 1]?.group ? [words(`g${g}l`, group, { size: 12, lineHeight: 16 / 12, color: muted, padding: [v.label.py, v.label.px, v.label.py, v.label.px] })] : []
+    for (; i < all.length && all[i]!.group === group && (i === from || !all[i]!.rule); i++) kids.push(itemRow(i, all[i]!.label || ' ', all[i]!.off))
+    if (all[from]!.rule) list.push({ id: `sep${g}`, kind: 'box', name: 'Separator', slot: {}, style: { base: { height: px(1), margin: [4, -v.list.pad || 0, 4, -v.list.pad || 0], bg: c('border') } } } as Node)
+    list.push({ id: `g${g}`, kind: 'column', name: 'Group', slot: {}, style: { base: { padding: v.list.groupPad } }, children: kids } as Node)
   }
-  const nullRow = (): Node => optionRow(parts, { id: 'n', hitId: 'nb', label: spec.placeholder, popover: 'list', left: v.item.left, set: states.map((state) => ({ set: state, to: 'none' })), marks: [whileNone('ncw', states, checkIcon('nc', top, undefined, tickColor, tickEnd))] })
-  const list: Node[] = spec.groups.flatMap((g, gi): Node[] => [
-    ...(gi ? [{ id: `sep${gi}`, kind: 'box', name: 'Separator', slot: {}, style: { base: { height: px(1), margin: [4, 0, 4, 0], bg: c('border') } } } as Node] : []),
-    {
-      id: `group${gi}`,
-      kind: 'column',
-      name: 'Group',
-      slot: {},
-      style: { base: { padding: v.list.groupPad } },
-      children: [
-        ...(g.label ? [text(`group${gi}l`, 'p', g.label, { size: 12, lineHeight: 16 / 12, margin: 0, nowrap: true, color: muted, padding: [v.label.py, v.label.px, v.label.py, v.label.px] })] : []),
-        ...(gi === 0 && spec.nullItem ? [nullRow()] : []),
-        ...g.items.map((it, i) => row(it, gi, i)),
-      ],
-    } as Node,
-  ])
   const ring = { x: 0, y: 0, blur: 0, spread: 1, color: ringOf(style === 'rhea' ? 'card-ring-rhea' : 'card-ring').light }
-  // the popover is only the box core places (and flips); the panel in it draws the list, so it can stand higher than its box
+  const arrow = (id: 'up' | 'down'): Node => ({
+    id, kind: 'row', name: id === 'up' ? 'Scroll up' : 'Scroll down', slot: {},
+    style: { phone: { direction: 'row' }, base: { direction: 'row', hidden: true, position: 'absolute', inset: { left: px(v.list.border), right: px(v.list.border), [id === 'up' ? 'top' : 'bottom']: px(v.list.border) }, z: 3, justify: 'center', align: 'center', height: px(24), bg: c('popover'), cursor: 'default', radius: id === 'up' ? [v.list.radius - v.list.border, v.list.radius - v.list.border, 0, 0] : [0, 0, v.list.radius - v.list.border, v.list.radius - v.list.border] } } as never,
+    children: [{ id: `${id}i`, kind: 'icon', name: 'Chevron', slot: {}, props: { name: id === 'up' ? 'chevron-up' : 'chevron-down' }, style: { base: { size: 16, width: px(16) } } } as Node],
+  }) as Node
   const panel: Node = {
     id: 'panel',
     kind: 'column',
@@ -143,205 +212,106 @@ function tree(style: StyleName, spec: Spec): Node {
     } as never,
     children: list,
   }
-  const pop: Node = { id: 'list', kind: 'column', name: 'Content', slot: {}, props: { layer: 'popover-auto', keys: 'arrows' }, style: { base: { padding: 0, overflow: 'visible' } }, children: [panel] }
-  return place(style, {
+  // under the trigger the list fades in as shadcn's popper does; over it, it is there at once
+  const fade = anchoredPlace('bottom', 'center', 4)
+  const { anchor: _a, ...faded } = fade.base
+  const pop: Node = { id: 'list', kind: 'column', name: 'Content', slot: {}, props: { layer: 'popover-auto' }, style: { base: { padding: 0, overflow: 'visible', ...(s.position === 'popper' ? { ...faded, transition: { what: 'all', ms: style === 'new-york' ? 150 : 100, ease: 'ease', opening: true } } : {}) } as Decl, ...(s.position === 'popper' ? { open: fade.open } : {}) }, children: [panel, arrow('up'), arrow('down')] }
+
+  const struck = all.flatMap((r, i) => (r.off ? [i] : [])).join(' ')
+  const { off: _off, ...kept } = s
+  return {
     id: 'root',
-    kind: 'column',
+    kind: 'island',
     name: 'Select',
     slot: {},
-    state: states.map((name, g) => ({ name, values: ['none', ...spec.groups[g]!.items.map((i) => i.value)], initial: spec.groups[g]!.items.some((i) => i.value === chosen) ? chosen : 'none' })),
-    style: { base: { gap: 8, width: px(spec.width) } },
+    props: { island: 'shadcn-select', settings: { ...kept, at, ...(struck ? { off: struck } : {}), ...(style === 'new-york' ? { ny: true } : {}) } },
+    // grey while the empty choice stands, also before the module
+    state: [{ name: 'x-lit', values: ['off', 'on'], initial: 'off' }, { name: 'x-none', values: ['false', 'true'], initial: chosen < 0 ? 'true' : 'false' }],
+    style: { base: { width: px(s.width) } },
     children: [
-      { ...words('lb', ' '), style: { base: { hidden: true, size: 14, lineHeight: 1.375, weight: 500, margin: 0 } } } as Node,
-      trigger,
-      { ...words('err', spec.error ?? 'Please choose an item.', c('destructive')), style: { base: { hidden: true, size: 14, lineHeight: 20 / 14, margin: 0, color: c('destructive') } } } as Node,
+      { id: 'col', kind: 'column', name: 'Parts', slot: {}, style: { base: { gap: 8 } }, children: [
+        hidden(words('lb', s.label || ' ', { weight: 500, lineHeight: 1.375, nowrap: false, ...(bad ? { color: c('destructive') } : {}) }), !s.label),
+        trigger,
+        hidden(words('err', s.error || 'Please choose an item.', { nowrap: false, color: c('destructive') }), !bad),
+      ] } as Node,
       pop,
     ],
-  } as Node, 'aligned')
+  } as Node
 }
 
-const find = (n: Node, id: string): Node | undefined => (n.id === id || n.id.endsWith(`.${id}`) ? n : n.children?.reduce<Node | undefined>((out, k) => out ?? find(k, id), undefined))
-const base = (n: Node) => n.style!.base as Record<string, any>
-
-/** Where each item's row starts in the panel, from its top, the value the row sets (none: the placeholder's own row), and the panel's height. */
-function measure(style: StyleName, panel: Node): { rows: { state?: string; value: string; top: number }[]; height: number } {
-  const v = selectValues[style]
-  const rows: { state?: string; value: string; top: number }[] = []
-  let y = v.list.border + v.list.pad
-  for (const part of panel.children ?? []) {
-    if (part.name === 'Separator') { y += SEPARATOR; continue }
-    y += v.list.groupPad
-    for (const k of part.children ?? []) {
-      if (k.kind === 'text') { y += v.label.h; continue }
-      const set = k.children!.at(-1)!.on!.find((a) => (a.do as { to: string }).to !== 'none')?.do as { set: string; to: string } | undefined
-      rows.push({ ...(set ? { state: set.set, value: set.to } : { value: 'none' }), top: y })
-      y += v.item.h
-    }
-    y += v.list.groupPad
-  }
-  return { rows, height: y + v.list.pad + v.list.border }
-}
-
-/**
- * Writes the list's place from the tree: over the trigger (`aligned`), or under it as shadcn's `alignItemWithTrigger={false}`.
- * Aligned: the panel is moved up by where the chosen item sits in it, and the popover's box is as tall as what of the list hangs under the trigger (4 px more). So the browser flips the box exactly when that part does not fit, and the flipped list stands 4 px over the trigger.
- */
-function place(style: StyleName, root: Node, mode: 'aligned' | 'popper'): Node {
-  const v = selectValues[style]
-  const pop = find(root, 'list')!
-  const panel = find(root, 'panel')!
-  const { rows, height } = measure(style, panel)
-  const h = base(find(root, 'trigger')!).height.n as number
-  const narrow = (base(root).width.n as number) < MIN_WIDTH
-  const long = rows.filter((i) => i.value !== 'none').length > ALIGN_MAX
-  const width = narrow ? { width: px(MIN_WIDTH) } : {}
-  const fit = narrow ? {} : { width: 'button' as const }
-  const { maxHeight: _h, move: _m, ...looks } = base(panel)
-  const bare = { padding: 0, overflow: 'visible' as const }
-  pop.style = { ...pop.style }
-  panel.style = { ...panel.style }
-  delete pop.style.when
-  delete panel.style.when
-  delete pop.style.open
-  if (mode === 'popper' || long) {
-    const p = anchoredPlace('bottom', 'center', 4)
-    panel.style.base = { ...looks, ...(long ? { maxHeight: px(LONG), overflow: 'scroll-y', scrollbar: 'thin' } : { overflow: 'clip' }) } as Decl
-    pop.style.base = { ...bare, ...width, ...p.base, anchor: { ...p.base.anchor!, ...fit }, transition: { what: 'all', ms: style === 'new-york' ? 150 : 100, ease: 'ease', opening: true } } as Decl
-    pop.style.open = p.open
-    return root
-  }
-  const at = (top: number) => {
-    const up = h / 2 + v.item.h / 2 + top
-    return { box: px(Math.max(0, height - up + 4)), move: { x: px(v.nudge), y: px(-up) } }
-  }
-  const first = at(rows[0]!.top)
-  panel.style.base = { ...looks, overflow: 'clip', move: first.move } as Decl
-  pop.style.base = { ...bare, ...width, anchor: { side: 'bottom', align: 'start', ...fit }, height: first.box } as Decl
-  const chosen = rows.filter((i) => i.state)
-  pop.style.when = chosen.map((i) => ({ state: i.state!, is: i.value, decl: { height: at(i.top).box } }))
-  panel.style.when = chosen.map((i) => ({ state: i.state!, is: i.value, decl: { move: at(i.top).move } }))
-  return root
-}
-const modeOf = (root: Node) => (base(find(root, 'list')!).anchor.align === 'center' ? 'popper' : 'aligned')
-
-const fruits = (...names: string[]): Item[] => names.map((label) => ({ value: label.toLowerCase().replace(/ /g, '-'), label }))
-const zones = (label: string, names: [string, string][]): Group => ({ label, items: names.map(([value, l]) => ({ value, label: l })) })
-const SCROLLABLE: Group[] = [
-  zones('North America', [['est', 'Eastern Standard Time'], ['cst', 'Central Standard Time'], ['mst', 'Mountain Standard Time'], ['pst', 'Pacific Standard Time'], ['akst', 'Alaska Standard Time'], ['hst', 'Hawaii Standard Time']]),
-  zones('Europe & Africa', [['gmt', 'Greenwich Mean Time'], ['cet', 'Central European Time'], ['eet', 'Eastern European Time'], ['west', 'Western European Summer Time'], ['cat', 'Central Africa Time'], ['eat', 'East Africa Time']]),
-  zones('Asia', [['msk', 'Moscow Time'], ['ist', 'India Standard Time'], ['cst-china', 'China Standard Time'], ['jst', 'Japan Standard Time'], ['kst', 'Korea Standard Time'], ['ist-indonesia', 'Indonesia Central Standard Time']]),
-  zones('Australia & Pacific', [['awst', 'Australian Western Standard Time'], ['acst', 'Australian Central Standard Time'], ['aest', 'Australian Eastern Standard Time'], ['nzst', 'New Zealand Standard Time'], ['fjt', 'Fiji Time']]),
-  zones('South America', [['art', 'Argentina Time'], ['bot', 'Bolivia Time'], ['brt', 'Brasilia Time'], ['clt', 'Chile Standard Time']]),
+const fruits = (...names: string[]) => names.join('\n')
+const SCROLLABLE: [string, [string, string][]][] = [
+  ['North America', [['est', 'Eastern Standard Time'], ['cst', 'Central Standard Time'], ['mst', 'Mountain Standard Time'], ['pst', 'Pacific Standard Time'], ['akst', 'Alaska Standard Time'], ['hst', 'Hawaii Standard Time']]],
+  ['Europe & Africa', [['gmt', 'Greenwich Mean Time'], ['cet', 'Central European Time'], ['eet', 'Eastern European Time'], ['west', 'Western European Summer Time'], ['cat', 'Central Africa Time'], ['eat', 'East Africa Time']]],
+  ['Asia', [['msk', 'Moscow Time'], ['ist', 'India Standard Time'], ['cst-china', 'China Standard Time'], ['jst', 'Japan Standard Time'], ['kst', 'Korea Standard Time'], ['ist-indonesia', 'Indonesia Central Standard Time']]],
+  ['Australia & Pacific', [['awst', 'Australian Western Standard Time'], ['acst', 'Australian Central Standard Time'], ['aest', 'Australian Eastern Standard Time'], ['nzst', 'New Zealand Standard Time'], ['fjt', 'Fiji Time']]],
+  ['South America', [['art', 'Argentina Time'], ['bot', 'Bolivia Time'], ['brt', 'Brasilia Time'], ['clt', 'Chile Standard Time']]],
 ]
 /** new-york's docs write each zone's letters after its name */
-const withLetters = (groups: Group[]): Group[] => groups.map((g) => ({ ...g, items: g.items.map((i) => ({ value: i.value, label: `${i.label} (${i.value.split('-')[0]!.toUpperCase()})` })) }))
+const zones = (letters: boolean) => SCROLLABLE.map(([group, items]) => `# ${group}\n${items.map(([value, label]) => `${value} = ${label}${letters ? ` (${value.split('-')[0]!.toUpperCase()})` : ''}`).join('\n')}`).join('\n')
 
-function looks(style: StyleName): Record<'default' | 'popper' | 'groups' | 'scrollable', { name: string; spec: Spec }> {
+function looks(style: StyleName): [string, string, SelectSettings][] {
   const ny = style === 'new-york'
-  const demo: Spec = { error: 'Please select a fruit.', placeholder: 'Select a fruit', width: ny ? 180 : 192, nullItem: !ny, groups: [{ label: 'Fruits', items: fruits('Apple', 'Banana', 'Blueberry', 'Grapes', 'Pineapple') }] }
-  return {
-    default: { name: 'Default', spec: demo },
-    popper: { name: 'Under the trigger', spec: demo },
-    groups: { name: 'Groups', spec: { placeholder: 'Select a fruit', width: ny ? 180 : 192, groups: [{ label: 'Fruits', items: fruits('Apple', 'Banana', 'Blueberry') }, { label: 'Vegetables', items: fruits('Carrot', 'Broccoli', 'Spinach') }] } },
-    scrollable: { name: 'Scrollable', spec: { placeholder: 'Select a timezone', width: ny ? 280 : 256, groups: ny ? withLetters(SCROLLABLE) : SCROLLABLE } },
-  }
+  const demo: SelectSettings = { placeholder: 'Select a fruit', error: 'Please select a fruit.', width: ny ? 180 : 192, ...(ny ? {} : { blank: true }), items: `# Fruits\n${fruits('Apple', 'Banana', 'Blueberry', 'Grapes', 'Pineapple')}` }
+  return [
+    ['default', 'Default', demo],
+    ['popper', 'Under the trigger', { ...demo, position: 'popper' }],
+    ['groups', 'Groups', { placeholder: 'Select a fruit', width: ny ? 180 : 192, items: `# Fruits\n${fruits('Apple', 'Banana', 'Blueberry')}\n---\n# Vegetables\n${fruits('Carrot', 'Broccoli', 'Spinach')}` }],
+    // shadcn's own words for its right-to-left demo (select-rtl.tsx, `w-32`)
+    ['rtl', 'Right to left', { rtl: true, placeholder: 'اختر فاكهة', width: 128, items: '# الفواكه\napple = تفاح\nbanana = موز\nblueberry = توت أزرق\ngrapes = عنب\npineapple = أناناس\n---\n# الخضروات\ncarrot = جزر\nbroccoli = بروكلي\nspinach = سبانخ' }],
+    ['scrollable', 'Scrollable', { placeholder: 'Select a timezone', width: ny ? 280 : 256, items: zones(ny) }],
+  ]
 }
 
-const set = (root: Node, f: (next: Node) => void): Node => {
-  const next = structuredClone(root)
-  f(next)
-  return next
-}
-const valueNodes = (root: Node) => ({ root, states: root.state!, values: root.state!.flatMap((s) => (s.values as string[]).filter((x) => x !== 'none')) })
+const YES = ['blank', 'invalid', 'disabled', 'required', 'rtl']
+const NUM = ['width']
+const KEYS = ['label', 'placeholder', 'items', 'value', 'size', 'position', 'width', 'invalid', 'disabled', 'name', 'required', 'blank', 'error', 'rtl'] as const
 
 function fns(style: StyleName): Record<string, SettingFn> {
-  const v = selectValues[style]
-  const runs = (n: Node) => ((n.props as { runs?: { text: string }[] }).runs?.[0]?.text ?? '')
-  return {
-    'shadcn.select.label': {
-      read: (root) => runs(find(root, 'lb')!).trim(),
-      apply: (root, value) => set(root, (next) => {
-        const n = find(next, 'lb')!
-        const s = String(value).trim()
-        ;(n.props as { runs: unknown }).runs = [{ text: s || ' ' }]
-        base(n).hidden = !s
-      }),
+  return Object.fromEntries(KEYS.map((key) => [`shadcn.select.${key}`, {
+    read: (root) => (root.props?.settings as Record<string, unknown>)?.[key] ?? (YES.includes(key) ? false : key === 'size' ? 'default' : key === 'position' ? 'aligned' : ''),
+    apply: (root, raw) => {
+      // core hands a textarea's words as runs, a `br` between lines
+      const value = Array.isArray(raw) ? raw.map((r) => (r as { text?: string }).text ?? '\n').join('') : raw
+      const settings = { ...(root.props!.settings as Record<string, unknown>), [key]: NUM.includes(key) ? Number(value) : value }
+      // `default` and `aligned` are how two settings say "as drawn"; in any other they are an owner's words
+      if (value === '' || value === false || (key === 'size' && value === 'default') || (key === 'position' && value === 'aligned')) delete settings[key]
+      // inside a placed block the ids carry the block's own
+      const pre = root.id === 'root' || root.id.includes('.') ? '' : `${root.id}.`
+      const named = (n: Node): Node => ({ ...n, id: `${pre}${n.id}`, ...(n.children && { children: n.children.map(named) }) })
+      const next = selectTree(style, { placeholder: '', items: '', ...(settings as object) } as SelectSettings)
+      return { ...root, props: next.props, state: next.state, style: next.style, children: next.children!.map(named) }
     },
-    'shadcn.select.placeholder': {
-      read: (root) => runs(find(root, 'ph')!),
-      apply: (root, value) => set(root, (next) => {
-        const s = String(value)
-        ;(find(next, 'ph')!.props as { runs: unknown }).runs = [{ text: s }]
-        ;(find(next, 'btn')!.props as { label: string }).label = s
-        const row = find(next, 'n')
-        if (row) { row.name = s; (find(next, 'nb')!.props as { label: string }).label = s }
-      }),
-    },
-    'shadcn.select.value': {
-      read: (root) => root.state!.map((s) => s.initial).find((x) => x !== 'none') ?? 'none',
-      apply: (root, value) => set(root, (next) => {
-        const { states } = valueNodes(next)
-        for (const s of states) s.initial = (s.values as string[]).includes(String(value)) ? String(value) : 'none'
-      }),
-    },
-    'shadcn.select.size': {
-      read: (root) => (base(find(root, 'trigger')!).height.n === v.trigger.sm ? 'sm' : 'default'),
-      apply: (root, value) => place(style, set(root, (next) => {
-        const sm = value === 'sm'
-        const r = sm ? v.trigger.smRadius : v.trigger.radius
-        Object.assign(base(find(next, 'trigger')!), { height: px(sm ? v.trigger.sm : v.trigger.h), radius: r })
-        base(find(next, 'btn')!).radius = r
-      }), modeOf(root)),
-    },
-    'shadcn.select.position': {
-      read: modeOf,
-      apply: (root, value) => place(style, structuredClone(root), value === 'popper' ? 'popper' : 'aligned'),
-    },
-    'shadcn.select.width': {
-      read: (root) => base(root).width.n,
-      apply: (root, value) => place(style, set(root, (next) => { base(next).width = px(Number(value)) }), modeOf(root)),
-    },
-  }
+  } satisfies SettingFn]))
 }
 export const selectSettingFns = fns
 
 export function selectKit(style: StyleName): BlockDef {
-  const all = looks(style)
   const t = selectValues[style].trigger
-  const values = [...new Set(Object.values(all).flatMap((l) => valuesOf(l.spec)))]
-  const ring = (color: string | ReturnType<typeof alpha>) => [{ x: 0, y: 0, blur: 0, spread: 3, color }]
-  const bad = {
-    trigger: { base: { border: { width: 1, color: c('destructive') }, ...(style === 'new-york' ? { shadow: { style: 'shadcn-shadow-xs' } } : { shadow: ring(DESTRUCTIVE_TINT[20].light) }) }, ...(style === 'new-york' ? {} : { dark: { borderColor: DESTRUCTIVE_50_DARK, shadow: ring(DESTRUCTIVE_TINT[40].dark) } }) },
-    btn: { focus: { borderColor: c('destructive'), shadow: ring(DESTRUCTIVE_TINT[20].light) } },
-  }
-  const good = {
-    trigger: { base: { border: { width: 1, color: t.filled ? TRANSPARENT : c('input') }, ...(t.xs ? { shadow: { style: 'shadcn-shadow-xs' } } : {}) } },
-    btn: { focus: { borderColor: c('ring'), shadow: ring(c(t.ring)) } },
-  }
-  const invalid = (on: boolean) => ({
-    ...paths((on ? bad : good).trigger as never, 'trigger'),
-    ...paths((on ? bad : good).btn as never, 'btn'),
-    'err.style.base.hidden': !on,
-    ...(on ? { 'lb.style.base.color': c('destructive') } : {}),
-  })
-  const disabled = (on: boolean) => ({ 'trigger.style.base.opacity': on ? 0.5 : 1, 'btn.props.disabled': on })
-  const select = (key: string, label: string, options: [string, string][]): Setting => ({ key, label, type: 'select', options: options.map(([value, l]) => ({ value, label: l })), fn: `shadcn.select.${key}` })
+  const field = (key: (typeof KEYS)[number], label: string, type: 'text' | 'textarea' | 'switch' = 'text'): Setting => ({ key, label, type, fn: `shadcn.select.${key}` }) as Setting
+  const select = (key: (typeof KEYS)[number], label: string, options: [string, string][]): Setting => ({ key, label, type: 'select', options: options.map(([value, l]) => ({ value, label: l })), fn: `shadcn.select.${key}` })
   return {
     id: 'shadcn.select',
     version: 1,
     name: 'Select box',
     category: 'forms',
-    guide: `shadcn's Select, ${t.h} px (sm ${t.sm}): the list opens with the chosen item over the trigger, or under it (position popper). Needs script (states). It does not post: in a form use shadcn.native-select. Items are nodes: words v<group>x<n> and a list row. Over ${ALIGN_MAX} items the list opens under it. Settings: label, placeholder, value, size, position, width, invalid, disabled.`,
-    looks: Object.entries(all).map(([id, l]) => ({ id, name: l.name, tree: id === 'popper' ? place(style, tree(style, l.spec), 'popper') : tree(style, l.spec) })),
+    guide: `shadcn's Select, ${t.h} px; island shadcn-select (the kit in plugins). Items: a line each; "# Words" a group, "---" a line, "value = Words" the posted value, "~~Words~~" disabled, else made from the words: a-z 0-9 _ . and -, up to 60; empty or repeated: item-<row>; none posts empty. Chosen: value or words. To post: set name (letters and digits kept), inside a form (a real select: 50 items, words cut at 80). position popper: under the trigger. navigation swap: limits.appScripts 13500.`,
+    looks: looks(style).map(([id, name, s]) => ({ id, name, tree: selectTree(style, s) })),
     settings: [
-      { key: 'label', label: 'Label', type: 'text', fn: 'shadcn.select.label' },
-      { key: 'placeholder', label: 'Placeholder', type: 'text', fn: 'shadcn.select.placeholder' },
-      select('value', 'Chosen', [['none', 'Nothing'], ...values.map((x): [string, string] => [x, x])]),
+      field('label', 'Label'),
+      field('placeholder', 'Placeholder'),
+      field('items', 'Items', 'textarea'),
+      field('value', 'Chosen (its value)'),
       select('size', 'Size', [['default', 'Default'], ['sm', 'Small']]),
       select('position', 'Position', [['aligned', 'Chosen item over the trigger'], ['popper', 'Under the trigger']]),
       { key: 'width', label: 'Width', type: 'number', min: 96, max: 480, fn: 'shadcn.select.width' } as Setting,
-      { key: 'invalid', label: 'Invalid', type: 'switch', actions: [{ do: 'choose', options: chooseOf({ true: invalid(true), false: invalid(false) }), default: 'false' }] },
-      { key: 'disabled', label: 'Disabled', type: 'switch', actions: [{ do: 'choose', options: chooseOf({ true: disabled(true), false: disabled(false) }), default: 'false' }] },
+      field('blank', 'Placeholder is an item', 'switch'),
+      field('invalid', 'Invalid', 'switch'),
+      field('error', 'Error text'),
+      field('disabled', 'Disabled', 'switch'),
+      field('name', 'Form field name (inside a form)'),
+      field('required', 'Required', 'switch'),
+      field('rtl', 'Right to left', 'switch'),
     ],
   }
 }

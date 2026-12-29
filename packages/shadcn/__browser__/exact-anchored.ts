@@ -49,6 +49,8 @@ export type PopupSuite = {
   /** the pinned count of a cell core cannot draw in this style: `(cell name, cell)` */
   gap?: Gap
   todos?: string[]
+  /** the kit's page as it is shot (a block whose popup a module opens: the module run in it) */
+  finish?: (html: string) => string
 }
 
 /** A pin table by cell name, then scheme: `popupPins({ 'closed trigger': { light: 48, dark: 18 } })` is a `Gap`; the count is the same at every width. */
@@ -96,6 +98,7 @@ export function popupSuite(style: StyleName, suite: PopupSuite): { page: () => s
   before(async () => {
     reference = await refPage(style, suite.page)
     page = (suite.html ?? ((h: string) => h))(popupPage(style, suite))
+    page = suite.finish?.(page) ?? page
   })
   const gap = suite.gap ?? (() => undefined)
   for (const cell of suite.cells)

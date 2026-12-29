@@ -14,15 +14,15 @@
    "icon-library": 5
   },
   "byStatus": {
-   "have": 330,
-   "partial": 491,
+   "have": 332,
+   "partial": 489,
    "missing": 78,
    "not-applicable": 36
   },
   "byKindStatus": {
    "preview": {
-    "have": 206,
-    "partial": 411,
+    "have": 208,
+    "partial": 409,
     "missing": 35
    },
    "component": {
@@ -12092,11 +12092,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.select",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "the list opens under the trigger and scrolls: over 16 items core has no way to put the chosen one on the trigger, and no scroll arrows (gaps select-align-long, select-scroll-arrows)",
-   "style": "nova"
+   "status": "have",
+   "look": "scrollable",
+   "settings": "as inserted",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "select-disabled",
@@ -12119,7 +12124,7 @@
    "kitId": "shadcn.select",
    "status": "have",
    "look": "default",
-   "settings": "disabled=true",
+   "settings": "disabled=true; one item disabled: a line ~~Grapes~~",
    "note": "",
    "style": "nova",
    "builtIn": [
@@ -12149,7 +12154,7 @@
    "kitId": "shadcn.select",
    "status": "have",
    "look": "default",
-   "settings": "invalid=true; label=\"Fruit\"",
+   "settings": "invalid=true; label=\"Fruit\"; items=\"Apple\\nBanana\\nBlueberry\"",
    "note": "",
    "style": "nova",
    "builtIn": [
@@ -12177,11 +12182,16 @@
     "aria": "aria-nova"
    },
    "kitId": "shadcn.select",
-   "status": "partial",
-   "look": null,
-   "settings": null,
-   "note": "right-to-left text and placement: the kit has no direction setting",
-   "style": "nova"
+   "status": "have",
+   "look": "rtl",
+   "settings": "as inserted",
+   "note": "",
+   "style": "nova",
+   "builtIn": [
+    "nova",
+    "rhea",
+    "new-york"
+   ]
   },
   {
    "shadcn": "select-autocomplete",
@@ -12222,7 +12232,7 @@
    "status": "have",
    "look": null,
    "settings": null,
-   "note": "shadcn.select; 4 of 8 previews drawn today; its first preview, select-demo, is built",
+   "note": "shadcn.select; 6 of 8 previews drawn today; its first preview, select-demo, is built",
    "style": "nova",
    "builtIn": [
     "nova",
