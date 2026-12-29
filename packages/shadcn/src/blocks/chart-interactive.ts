@@ -162,9 +162,9 @@ export function interactiveCard(o: { kind?: Kind; title: string; description: st
     id: 'root',
     kind: 'column',
     name: 'Chart card',
-    slot: { grow: 1 }, // a row's card keeps its width from the row (queryWidth needs a width that is not its content's)
+    slot: {}, // sizes, not `grow`: a box and a grid refuse a root that grows; `width` also holds a row's card (queryWidth)
     state: [{ name: 'tab', values: ['t1', 't2'], initial: `t${o.active + 1}` }],
-    style: { base: { width: 'fill', gap: v.gap, radius: v.radius, border: BORDER, bg: c('card'), color: c('card-foreground'), shadow: { style: 'shadcn-shadow-sm' }, queryWidth: true } },
+    style: { base: { width: 'fill', height: 'fill', gap: v.gap, radius: v.radius, border: BORDER, bg: c('card'), color: c('card-foreground'), shadow: { style: 'shadcn-shadow-sm' }, queryWidth: true } },
     children: [head, content, dataNode(o.text), dataTable(d, o.names, o.tableHidden)],
   }
 }

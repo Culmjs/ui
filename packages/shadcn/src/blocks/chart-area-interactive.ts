@@ -73,9 +73,9 @@ export function areaInteractiveCard(o: { title: string; description: string; nam
     id: 'root',
     kind: 'column',
     name: 'Chart card',
-    slot: { grow: 1 },
+    slot: {}, // sizes, not `grow`: a box and a grid refuse a root that grows; `width` also holds a row's card (queryWidth)
     state: [{ name: state, values: RANGES.map((r) => r.key), initial: RANGES[o.active].key }],
-    style: { base: { width: 'fill', padding: [0, 0, 24, 0], gap: v.gap, radius: v.radius, border: BORDER, bg: c('card'), color: c('card-foreground'), shadow: { style: 'shadcn-shadow-sm' }, queryWidth: true } },
+    style: { base: { width: 'fill', height: 'fill', padding: [0, 0, 24, 0], gap: v.gap, radius: v.radius, border: BORDER, bg: c('card'), color: c('card-foreground'), shadow: { style: 'shadcn-shadow-sm' }, queryWidth: true } },
     children: [head, content, panel, dataNode(o.text), dataTable(d, o.names, o.tableHidden)],
   }
 }

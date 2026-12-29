@@ -57,14 +57,15 @@ export function emptyKit(style: StyleName): BlockDef {
     id: 'root',
     kind: 'column',
     name: 'Empty',
-    slot: { grow: 1 },
-    style: { base: { padding: v.pad, gap: v.gap, radius: v.radius, align: 'center', justify: 'center', textAlign: 'center', balance: true }, phone: { padding: v.phonePad } },
+    // `flex-1` as sizes, not as a place in a flex parent: a box and a grid refuse a root that grows
+    slot: {},
+    style: { base: { width: 'fill', height: 'fill', padding: v.pad, gap: v.gap, radius: v.radius, align: 'center', justify: 'center', textAlign: 'center', balance: true }, phone: { padding: v.phonePad } },
     children: [header(variant), content()],
   })
 
   return {
     id: 'shadcn.empty',
-    version: 2,
+    version: 3,
     name: 'Empty state',
     category: 'content',
     // the icon square's size is the style's
