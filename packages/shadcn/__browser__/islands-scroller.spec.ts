@@ -525,7 +525,7 @@ test('a turn the owner adds with core’s own insert operation is a turn: it is 
       return strip(structuredClone(find(doc.pages[0].root, from)!))
     }
     const add = (body: string, index: number, node: object) => ({ op: 'add', tree: { page: 'home' }, parent: body, index, node })
-    const lastUser = find(doc.pages[0].root, 'openingposition.body')!.children!.filter((m) => m.children!.some((c) => c.slot?.align === 'end')).at(-1)!
+    const lastUser = find(doc.pages[0].root, 'openingposition.body')!.children!.filter((m) => m.children!.some((c) => (c.slot as { align?: string } | undefined)?.align === 'end')).at(-1)!
     const store = memoryStore({ s: doc })
     const done = await apply(store, registry, { site: 's', baseRevision: 0, key: 'k', ops: [
       add('streaming.body', 0, copy('streaming.m1', 'My own question')),

@@ -9,7 +9,11 @@ import { buildSite, openProject } from '@culmjs/tools'
 import ui, { makePlugin } from '../src/index.ts'
 import { STYLES, type StyleName } from '../src/styles/index.ts'
 import { ROWS } from '../src/blocks/chart.ts'
-import { kitSite, removeSite } from './fixture.ts'
+import { dataTableRow } from '../src/blocks/data-table.ts'
+import { spawnSync } from 'node:child_process'
+import { readFile, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { blocksSite, CULM, kitSite, removeSite } from './fixture.ts'
 
 const LOOK: Look = {
   id: 'plain', name: 'Plain', family: 'Minimal', brand: '#2255aa', ink: '#111111', bg: '#ffffff',
@@ -1374,3 +1378,81 @@ test('message scroller: the heavy looks are pinned in three styles', () => {
   useStyle('new-york')
   assert.deepEqual(got, SCROLLER)
 })
+
+// shadcn.data-table: a row adds no css (states of one name on the row, one row menu for the table), so the block weighs the same at any row count; it is still over core's ceiling.
+const without = (n: Node, ids: RegExp): Node => ({ ...n, ...(n.children ? { children: n.children.filter((c) => !ids.test(c.id)).map((c) => without(c, ids)) } : {}) })
+const inside = (n: Node, id: string): Node | undefined => (n.id.endsWith(id) ? n : n.children?.map((c) => inside(c, id)).find(Boolean))
+/** The data table with `rows` rows of dataTableRow, ids made the block's own. */
+const dataTable = (rows: number): Node => {
+  const root = block('shadcn.data-table', 'default', 'dt')
+  const own = (x: any): any => ({ ...x, id: `dt.${x.id}`, ...(x.props?.opens ? { props: { ...x.props, opens: `dt.${x.props.opens}` } } : {}), ...(x.children ? { children: x.children.map(own) } : {}) })
+  const table = inside(root, '.tbl')!
+  table.children = [table.children![0], ...Array.from({ length: rows }, (_, i) => own(dataTableRow('new-york', i + 1, { id: `p${i + 1}`, status: 'success', email: `u${i + 1}@example.com`, amount: '$1.00' }, undefined, i === rows - 1))), table.children!.at(-1)!]
+  return root
+}
+/** The closest form under the ceiling on a new site: a table that sorts and pages, without the two menus, the filter and the ticks. */
+const lean = (rows: number) => without(dataTable(rows), /\.(cols|rowmenu|pid|more\d+|fform|box\d+|boxall|mark\d+)$/)
+const weigh = (...nodes: Node[]) => {
+  const site = emptySite('Ada', LOOK)
+  site.pages[0].root.children = nodes
+  const page = compilePage(site, 'home', { registry, limits: { css: false } })
+  assert.ok(page.ok, page.ok ? '' : JSON.stringify(page.problems))
+  return [page.css.length, page.stats.elements]
+}
+
+test('gap page-css-ceiling: shadcn.data-table at 5, 10 and 68 rows: css and elements, whole and in the closest form that fits', () => {
+  assert.deepEqual([5, 10, 68].map((n) => weigh(dataTable(n))), DATA_TABLE)
+  assert.deepEqual([5, 10, 68].map((n) => weigh(lean(n))), DATA_TABLE_LEAN)
+})
+
+/** `culm build` on a `culm init` site with this culm.json and these blocks on the home page. */
+const build = async (site: string, config: object, ...children: object[]) => {
+  await writeFile(join(site, 'culm.json'), JSON.stringify(config))
+  const file = join(site, 'pages/home.json')
+  const page = JSON.parse(await readFile(file, 'utf8'))
+  page.root.children = children
+  await writeFile(file, JSON.stringify(page))
+  const r = spawnSync('node', [CULM, 'build'], { cwd: site, encoding: 'utf8' })
+  return { status: r.status, out: r.stdout + r.stderr }
+}
+const heading = { id: 'h', kind: 'text', props: { level: 'h1', runs: [{ text: 'Payments' }] } }
+
+test('shadcn.data-table on a culm init site: its bytes in each style; refused on the default limits, built with the culm.json line the guide gives; the closest form builds on the defaults', { timeout: 600_000 }, async () => {
+  const site = await blocksSite([])
+  try {
+    const measured: Record<string, number> = {}
+    for (const style of STYLES) {
+      useStyle(style)
+      const plugins = [style === 'new-york' ? '@culmjs/ui-shadcn' : `@culmjs/ui-shadcn/${style}`]
+      const table = block('shadcn.data-table', 'default', 'dt')
+      // a ceiling of 1 makes core say what the page weighs
+      measured[style] = Number(/css is (\d+)/.exec((await build(site, { plugins, out: 'dist', limits: { css: 1 } }, table)).out)?.[1])
+      const page = [heading, block('shadcn.button', 'default', 'add'), block('shadcn.card', 'plain', 'note'), table]
+      const refused = await build(site, { plugins, out: 'dist' }, ...page)
+      assert.notEqual(refused.status, 0, style)
+      assert.match(refused.out, /css is \d+, the ceiling is 16000/, style)
+      // the guide's and the README's line, with a page round the table
+      const raised = await build(site, { plugins, out: 'dist', limits: { css: 32000 } }, ...page)
+      assert.equal(raised.status, 0, `${style}: ${raised.out}`)
+    }
+    assert.deepEqual(measured, DATA_TABLE_ALONE)
+    useStyle('new-york')
+    // beside dashboard-01's parts (sidebar, four cards, area chart) the css needs a higher line; shadcn's 68 rows are 10 in the tree and 58 in `later`
+    const later = applySetting(registry, dataTable(10), 'later', Array.from({ length: 58 }, (_, i) => `Success | user${i + 11}@example.com | $1.00 | p${i + 11}`).join('\n'))
+    assert.ok(later.ok)
+    const dash = [block('shadcn.sidebar', 'inset-offcanvas', 'sb'), ...[1, 2, 3, 4].map((i) => block('shadcn.card', 'plain', `c${i}`)), block('shadcn.chart-area-interactive', 'default', 'ch'), later.root]
+    const wide = { plugins: ['@culmjs/ui-shadcn'], out: 'dist', limits: { css: 48000 } }
+    const beside = await build(site, wide, ...dash)
+    assert.equal(beside.status, 0, beside.out)
+    assert.match((await build(site, { ...wide, limits: { css: 1 } }, ...dash)).out, /css is 43887\b/)
+    assert.equal(weigh(...dash)[1], 1417)
+    const ok = await build(site, { plugins: ['@culmjs/ui-shadcn'], out: 'dist' }, heading, block('shadcn.button', 'default', 'add'), lean(10))
+    assert.equal(ok.status, 0, ok.out)
+  } finally {
+    useStyle('new-york')
+    await removeSite(site)
+  }
+})
+const DATA_TABLE_ALONE: Record<StyleName, number> = { 'new-york': 24732, nova: 24979, rhea: 24544 }
+const DATA_TABLE = [[20820, 170], [20820, 265], [20820, 1367]]
+const DATA_TABLE_LEAN = [[10850, 95], [10850, 155], [10850, 851]]

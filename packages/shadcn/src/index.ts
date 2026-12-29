@@ -59,7 +59,7 @@ import { skeletonBlock, skeletonKit } from './blocks/skeleton.ts'
 import { spinnerBlock, spinnerKit } from './blocks/spinner.ts'
 import { progress, progressKit } from './blocks/progress.ts'
 import { table, tableKit } from './blocks/table.ts'
-import { dataTableBlock, dataTableKit } from './blocks/data-table.ts'
+import { dataTableBlock, dataTableKit, dataTableSettingFns } from './blocks/data-table.ts'
 import { messageScrollerBlock, messageScrollerKit } from './blocks/message-scroller.ts'
 import { textareaBlock, textareaKit } from './blocks/textarea.ts'
 import { codeBlockBlock, codeBlockKit } from './blocks/code-block.ts'
@@ -228,7 +228,7 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
     runs: ['load', 'edit', 'build'],
     trust: 'in-page',
     islands: ISLANDS,
-    settingFns: { ...toggleSettingFns(style), ...badgeSettingFns(style), ...groupSettingFns(style), ...screenSettingFns(), ...sidebarSettingFns(style), ...chartSettingFns() },
+    settingFns: { ...toggleSettingFns(style), ...badgeSettingFns(style), ...groupSettingFns(style), ...screenSettingFns(), ...sidebarSettingFns(style), ...chartSettingFns(), ...dataTableSettingFns() },
     styles: palette,
     measure: chartRtlMeasure,
     looks,

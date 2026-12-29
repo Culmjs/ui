@@ -1,6 +1,6 @@
 // The reference pages of the shadcn charts (new-york-v4/charts/*.tsx): the demo cards exactly as ui.shadcn.com drew them (React + recharts, read in a browser, `reference/charts/live-capture.json`), in the kit's neutral theme with the site's chart colours. recharts is not installed and never run: a page is the captured card, wrapped so the gate can load it at its three widths.
 // A cartesian chart re-lays out with its width, so the page holds both captured cards (a 448 px and a 342 px one) and shows the one that fits: the column is 448 px wide at most and the viewport less 48 px of page padding.
-// Usage: node --import tsx gate/build-chart-reference.ts [interactive]
+// Usage: node --import tsx gate/build-chart-reference.ts [interactive | previews]
 import { readFileSync, writeFileSync } from 'node:fs'
 import { buildReference } from './build-reference.ts'
 
@@ -25,9 +25,9 @@ const suffixIds = (html: string, sfx: string) => {
   return out
 }
 
-export function chartPage(name: string): string {
-  const wide = decode(capture.charts[`${name}-448`].card)
-  const phone = decode(capture.charts[`${name}-342`].card)
+export function chartPage(name: string, from = capture): string {
+  const wide = decode(from.charts[`${name}-448`].card)
+  const phone = decode(from.charts[`${name}-342`].card)
   const same = wide === phone
   const wideUnique = same ? wide : suffixIds(wide, '-w') // pie, radar and radial: the chart is 250 px square at both widths and the card text does not wrap
   return `<!-- ${name}: shadcn-ui/ui apps/v4/registry/new-york-v4/charts/${name}.tsx as ui.shadcn.com renders it (recharts), captured by reference/charts/live-capture.json (SOURCE.md, Charts); the card is the site's DOM unedited. Chart colours: the site's blue ramp over the kit's neutral theme. -->
@@ -39,6 +39,11 @@ export function chartPage(name: string): string {
   </div>
 </main>`
 }
+
+/** The `chart` component page's previews (docs/components/base/chart): the chart box itself, no card (charts/page-capture.json). `rtl`'s box is under `dir="rtl"`. */
+const previews = JSON.parse(readFileSync(new URL('charts/page-capture.json', here), 'utf8')) as typeof capture
+export const PAGE_LOOKS = ['default', 'grid', 'axis', 'tooltip', 'legend', 'rtl']
+const writePreviews = async () => { for (const look of PAGE_LOOKS) writeFileSync(new URL(`shadcn/chart-page-${look}.html`, here), await buildReference(chartPage(look, previews).replace(/^<!--.*-->/, `<!-- chart page, ${look}: ui.shadcn.com/docs/components/base/chart, the preview's chart box as the site drew it at 448 and 342 px (reference/charts/page-capture.json) -->`), theme + '\n' + CHART_COLOURS)) }
 
 /** The interactive bar chart (round 7): the card as wide as the viewport (the site's /view page has no padding), so the page holds the three captured cards (1280, 834 and 390 px) and shows the one the viewport is nearest, `state` being the series chosen. Between the widths a card is shown at the nearest, not re-laid out. */
 const interactive = JSON.parse(readFileSync(new URL('charts/interactive-capture.json', here), 'utf8')) as { cards: Record<string, { card: string }> }
@@ -57,10 +62,12 @@ export function interactivePage(state: string, name: 'bar' | 'line' | 'pie' | 'a
 }
 
 if (process.argv[1] && import.meta.url === new URL(process.argv[1], 'file://').href) {
+  if (process.argv[2] === 'previews') { await writePreviews(); process.exit(0) }
   const only = process.argv[2] === 'interactive' // the other pages are left as they are (Tailwind's output moves between installs)
   if (!only) for (const name of PILOTS) writeFileSync(new URL(`shadcn/${name}.html`, here), await buildReference(chartPage(name), theme + '\n' + CHART_COLOURS))
   for (const name of ['bar', 'line'] as const) for (const state of ['desktop', 'mobile'] as const) writeFileSync(new URL(`shadcn/chart-${name}-interactive${state === 'mobile' ? '-mobile' : ''}.html`, here), await buildReference(interactivePage(state, name), theme + '\n' + CHART_COLOURS))
   for (const month of ['january', 'february', 'march', 'april', 'may']) writeFileSync(new URL(`shadcn/chart-pie-interactive${month === 'january' ? '' : `-${month}`}.html`, here), await buildReference(interactivePage(month, 'pie'), theme + '\n' + CHART_COLOURS))
   for (const r of ['r90', 'r30', 'r7']) writeFileSync(new URL(`shadcn/chart-area-interactive${r === 'r90' ? '' : `-${r}`}.html`, here), await buildReference(interactivePage(r, 'area'), theme + '\n' + CHART_COLOURS))
+  await writePreviews()
   console.log(`wrote ${only ? 0 : PILOTS.length} + 12 pages`)
 }

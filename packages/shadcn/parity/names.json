@@ -6068,7 +6068,7 @@
    "status": "partial",
    "look": null,
    "settings": null,
-   "note": "look rtl draws it with the Arabic words; the same behaviour waits for the script The base and aria examples import different ui from the radix one; this status was judged on the radix example.",
+   "note": "look rtl draws it with the Arabic words; a tick and the Columns menu work without the script, and the kit's script does the rest as in the default look The base and aria examples import different ui from the radix one; this status was judged on the radix example.",
    "style": "nova"
   },
   {
