@@ -296,6 +296,22 @@ test('right to left: drawn mirrored, read in order, the same before and after th
   assert.deepEqual(days.slice(0, 2).map((n) => n.name!.value), first)
 })
 
+test('the time fields: the clock is drawing only, no screen reader hears it', { timeout: 60_000 }, async () => {
+  const site = emptySite('Ada', ui.looks!.find((l) => l.id === 'shadcn-neutral')!)
+  const inserted = insertBlock(registry, 'shadcn.calendar', 'time', 'cal')
+  assert.ok(inserted.ok)
+  site.pages[0].root.children = [inserted.root]
+  const r = compilePage(site, 'home', { registry, limits: { css: false } })
+  assert.ok(r.ok, r.ok ? '' : JSON.stringify(r.problems))
+  const file = join(dir, `${++n}.html`)
+  await writeFile(file, r.html.replace(/<script[\s\S]*?<\/script>/g, ''))
+  await page.send('Page.navigate', { url: pathToFileURL(file).href })
+  for (let i = 0; i < 100 && !(await page.eval<boolean>(`location.href.endsWith('/${n}.html') && document.readyState === 'complete'`).catch(() => false)); i++) await new Promise((res) => setTimeout(res, 50))
+  const names = ((await page.send('Accessibility.getFullAXTree')) as { nodes: { ignored: boolean; name?: { value: string } }[] }).nodes.filter((x) => !x.ignored).map((x) => x.name?.value ?? '')
+  assert.ok(names.includes('Start Time'), names.join())
+  assert.deepEqual(names.filter((x) => /clock/i.test(x)), [])
+})
+
 test('a blank month: nothing is shown and nothing moves until the module sets this month; the date field is the one posted, and can be required', { timeout: 60_000 }, async () => {
   const site = emptySite('Ada', ui.looks!.find((l) => l.id === 'shadcn-neutral')!)
   const inserted = insertBlock(registry, 'shadcn.calendar', 'default', 'cal')

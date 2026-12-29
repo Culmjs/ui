@@ -28,11 +28,13 @@ const BLOCKS: [string, CalendarSettings, number?][] = [
   ['time fields', { month: '2026-01', selected: '2026-01-12', footer: 'time', frame: 'card' }, 36],
 ]
 
-// Pins (2026-12-28): pixels that move between runs, all on the arcs of a filled day or of the card (antialiasing of a round corner, rounded twice where shadcn paints the soft fill on the cell and the button). `boxes` are the only places that may differ beyond the gate's 10 px; `max` is the highest count seen there (5 full runs a style, and 5 runs of the cell alone).
+// Pins (2026-12-28): pixels that move between runs, all on the arcs of a filled day or of the card (antialiasing of a round corner, rounded twice where shadcn paints the soft fill on the cell and the button). `boxes` are the only places that may differ beyond the gate's 10 px; `max` is the highest count seen there, in full files and in runs of the cell alone.
 const CORNERS: Record<string, { max: number; boxes: [number, number, number, number][] }> = {
   // the chosen day's two right-hand corners, beside the hovered day
   'new-york a day': { max: 11, boxes: [[79, 174, 84, 182], [79, 200, 84, 205]] },
   'nova a day': { max: 14, boxes: [[66, 159, 72, 169], [66, 176, 72, 185]] },
+  // the right-hand corners of the chosen day beside today (seen only while other specs load the machine: 0 px in 10 runs alone)
+  'nova today': { max: 12, boxes: [[96, 124, 98, 130], [96, 139, 98, 144]] },
   // the band's two ends in every week, and the round right side of the chosen day that starts it
   'rhea inside a range': { max: 26, boxes: [[31, 245, 33, 256], [31, 285, 33, 286], [31, 377, 33, 379], [31, 408, 33, 409], [31, 448, 33, 449], [230, 174, 234, 176], [230, 214, 234, 216], [230, 254, 234, 256], [230, 377, 234, 379], [79, 179, 83, 200]] },
   // the card's corners (18 px radius)
@@ -61,7 +63,6 @@ export function calendarSuite(style: StyleName) {
   })
   for (const [i, [name]] of [...SHOTS, ...BLOCKS].entries()) {
     test(`${style} calendar, ${name}: matches shadcn`, { timeout: 300_000 }, async (t) => {
-      if (process.env.DUMP_ROOT) process.env.CULM_DUMP = `${process.env.DUMP_ROOT}/${name.replaceAll(' ', '_')}`
       // tall: the last shots are below 1400 px
       const pin = CORNERS[`${style} ${name}`]
       const cells = await gate({ reference, culm: page, selector: nth(i + 1), states: ['rest'], height: 4400, corners: pin?.boxes })
@@ -84,7 +85,6 @@ export function calendarSuite(style: StyleName) {
   ]
   for (const [name, i, part] of PARTS) {
     test(`${style} calendar, ${name}: hover and focus-visible match shadcn`, { timeout: 300_000 }, async (t) => {
-      if (process.env.DUMP_ROOT) process.env.CULM_DUMP = `${process.env.DUMP_ROOT}/${name.replaceAll(' ', '_')}`
       const selector = nth(i + 1)
       const inner = `${selector} ${part}`
       // only this shot: the Tab key then reaches the part within the gate's 40 presses

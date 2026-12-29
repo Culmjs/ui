@@ -88,7 +88,7 @@ function footerOf(style: StyleName, kind: 'presets' | 'time', width: number, wor
         slot: {},
         style: { base: { height: { n: v.height, unit: 'px' }, padding: [0, v.input.px, 0, v.addon.inline], align: 'center', gap: v.input.near, radius: v.radius, border: { width: 1, color: v.border }, transition: { what: 'colour', ms: 150, ease: 'smooth' }, ...(v.fill.light && { bg: v.fill.light }), ...(v.xs && { shadow: [{ style: 'shadcn-shadow-xs' }] }) }, ...(v.fill.dark && { dark: { bg: v.fill.dark } }), phone: { direction: 'row' } },
         // InputGroupAddon's default place is the start
-        children: [{ id: `tm${i}i`, kind: 'shape', name: 'Clock', slot: {}, props: { geometry: { type: 'path', d: CLOCK_2, view: [24, 24] }, fill: 'none', stroke: { color: c('muted-foreground'), width: 2 }, label: 'clock' }, style: { base: { width: { n: 16, unit: 'px' }, height: { n: 16, unit: 'px' } } } }, { ...text(`tm${i}v`, value, { size: 14, lineHeight: 20 / 14 }), style: { base: { margin: 0, size: 14, lineHeight: 20 / 14 }, phone: { size: 16, lineHeight: 1.5 } } }],
+        children: [{ id: `tm${i}i`, kind: 'shape', name: 'Clock', slot: {}, props: { geometry: { type: 'path', d: CLOCK_2, view: [24, 24] }, fill: 'none', stroke: { color: c('muted-foreground'), width: 2 } }, style: { base: { width: { n: 16, unit: 'px' }, height: { n: 16, unit: 'px' } } } }, { ...text(`tm${i}v`, value, { size: 14, lineHeight: 20 / 14 }), style: { base: { margin: 0, size: 14, lineHeight: 20 / 14 }, phone: { size: 16, lineHeight: 1.5 } } }],
       },
     ],
   })
