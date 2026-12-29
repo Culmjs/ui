@@ -78,15 +78,16 @@ const resizable: Entry = {
       ? `<div class="${m.expand('z-10 flex h-4 w-3 items-center justify-center rounded-xs border bg-border')}"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="${m.expand('size-2.5')}"><circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/></svg></div>`
       : `<div class="${m.expand('cn-resizable-handle-icon z-10 flex shrink-0')}"></div>`
     const group = (g: Exclude<Pane, string>, extra: string, style_: string, held: boolean): string => {
+      // resizable-demo.tsx (and -rtl): the first panel holds a box of its own height, h-[200px], at the top; every other panel's box is h-full
       const pane = (p: Pane, share: number) =>
-        `<div data-slot="resizable-panel" style="flex:${share} 1 0px;min-width:0;min-height:0;overflow:hidden;display:flex">${typeof p === 'string' ? `<div class="${m.expand('flex h-full w-full items-center justify-center')}"><span class="${m.expand('font-semibold')}" style="font-size:15px;line-height:1.75">${p}</span></div>` : group(p, '', '', held)}</div>`
+        `<div data-slot="resizable-panel" style="flex:${share} 1 0px;min-width:0;min-height:0;overflow:hidden;display:flex">${typeof p === 'string' ? `<div class="${m.expand(`flex ${p === g.panels[0] && typeof g.panels[1] !== 'string' ? 'h-[200px]' : 'h-full'} w-full items-center justify-center p-6`)}"><span class="${m.expand('font-semibold')}"${ny ? '' : ' style="font-size:15px;line-height:1.75"'}>${p}</span></div>` : group(p, '', '', held)}</div>`
       const handle = `<div role="separator" tabindex="0" aria-orientation="${g.down ? 'horizontal' : 'vertical'}" data-slot="resizable-handle" class="${slot('handle')}" style="flex:0 0 auto">${held ? grip : ''}</div>`
       return `<div data-slot="resizable-panel-group" aria-orientation="${g.down ? 'vertical' : 'horizontal'}" class="${slot('panel-group')} ${extra}" style="${style_}">${pane(g.panels[0], g.sizes[0])}${handle}${pane(g.panels[1], g.sizes[1])}</div>`
     }
     return `${head}
 <main>
   <div class="flex flex-col items-start gap-4 p-6">
-${RESIZABLE.map(([name, height, held, g], i) => `    <div data-cell="${i + 1}"${name === 'rtl' ? ' dir="rtl"' : ''} style="width:${ny ? 450 : 384}px;max-width:100%">${group(g, m.expand('rounded-lg border'), `height:${height[ny ? 0 : 1]}px;overflow:hidden`, held)}</div>`).join('\n')}
+${RESIZABLE.map(([name, height, held, g], i) => `    <div data-cell="${i + 1}"${name === 'rtl' ? ' dir="rtl"' : ''} style="width:${ny ? 450 : 384}px;max-width:100%">${group(g, m.expand('rounded-lg border'), `height:${height[ny ? 0 : 1]}px;overflow:hidden`, held && !(ny && name === 'default'))}</div>`).join('\n')}
   </div>
 </main>
 `

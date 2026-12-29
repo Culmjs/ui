@@ -18,5 +18,5 @@ export const ISLANDS: IslandDef[] = [
   // size 1 px: core takes no 0, and a kept island reserves only a minimum height
   island('context-menu', 2157, { size: { h: 1 } }),
   island('input-otp', 2410, { size: { h: 1 } }),
-  island('resizable', 2595, { size: { h: 1 }, settings: ['name', 'min', 'max'].map((key) => ({ key, label: { name: 'Handle name', min: 'Smallest first panel (%)', max: 'Largest first panel (%)' }[key]!, type: 'text' as const })) }),
+  island('resizable', 3079, { size: { h: 1 }, settings: ['name', 'min', 'max'].map((key) => ({ key, label: { name: 'Handle name', min: 'Smallest first panel (%)', max: 'Largest first panel (%)' }[key]!, type: 'text' as const })) }),
 ]

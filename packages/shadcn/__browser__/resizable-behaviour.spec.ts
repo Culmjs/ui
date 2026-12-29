@@ -1,9 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { transformSync } from 'esbuild'
 import type { Page } from '@culmjs/ui-base'
 import { STYLES } from '../src/styles/index.ts'
 import { withMounted } from './mounted.ts'
-import { attr, press, rect, wait } from './popup-behaviour.ts'
+import { attr, press, rect, wait, withBlocks } from './popup-behaviour.ts'
 
 // shadcn.resizable with its module, in every style, with a real mouse and keyboard.
 const main = '[data-i] > [data-s-handle]' // the outer group's comes first in the page
@@ -185,7 +187,7 @@ for (const style of STYLES) {
     })
   })
 
-  test(`${style}: right-to-left turns the drag and the arrows round`, { timeout: 120_000 }, async () => {
+  test(`${style}: on a right-to-left page the drag and the arrows still go by place`, { timeout: 120_000 }, async () => {
     await mounted(style, 'default', async (page) => {
       await page.eval(`document.documentElement.dir = 'rtl'`)
       const was = await width(page)
@@ -224,9 +226,121 @@ for (const style of STYLES) {
   test(`${style}: the range is of the left panel in the look drawn from the right`, { timeout: 120_000 }, async () => {
     await mounted(style, 'rtl', async (page) => range(page, '[data-i] > [data-s-handle="x"]', 30, 80), { min: '20', max: '70' })
   })
-  test(`${style}: a size drawn under the limit is inside the range that is said`, { timeout: 120_000 }, async () => {
+  test(`${style}: a limit past the drawn size takes hold at the start`, { timeout: 120_000 }, async () => {
     await mounted(style, 'vertical', async (page) => {
-      assert.deepEqual([await now(page), await attr(page, main, 'aria-valuemin'), await attr(page, main, 'aria-valuemax')], [25, '25', '70'])
+      assert.deepEqual([await now(page), await attr(page, main, 'aria-valuemin'), await attr(page, main, 'aria-valuemax')], [30, '30', '70'])
+      assert.ok(Math.abs((await rect(page, one)).h - (style === 'new-york' ? 197 : 205) * 0.3) <= 1.5, `${(await rect(page, one)).h}`)
     }, { min: '30', max: '70' })
   })
+
+  const mouse = (page: Page, type: string, x: number, y: number, buttons = 0) => page.send('Input.dispatchMouseEvent', { type, x, y, button: buttons || type !== 'mouseMoved' ? 'left' : 'none', buttons, clickCount: 1 })
+  const finger = (page: Page, type: string, x: number, y: number) => page.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] })
+  const cursorAt = (page: Page, x: number, y: number) => page.eval<string>(`getComputedStyle(document.elementFromPoint(${x}, ${y})).cursor`)
+  /** the two lines and where they meet */
+  const lines = async (page: Page) => {
+    const [a, b] = [await rect(page, main), await rect(page, inner)]
+    return { v: a.x, h: b.y, y: a.y + 30 }
+  }
+
+  test(`${style}: the handle follows the pointer to half a pixel, and nothing follows it once it is let go, inside the window or out`, { timeout: 120_000 }, async () => {
+    await mounted(style, 'default', async (page) => {
+      for (const [dx, endX, endY] of [[40, 0, 0], [-25, 0, -500]] as const) {
+        const p = await lines(page)
+        const was = await width(page)
+        await mouse(page, 'mouseMoved', p.v + 0.5, p.y)
+        await mouse(page, 'mousePressed', p.v + 0.5, p.y, 1)
+        await mouse(page, 'mouseMoved', p.v + 0.5 + dx, p.y, 1)
+        await mouse(page, 'mouseReleased', p.v + 0.5 + dx + endX, p.y + endY)
+        await wait(50)
+        assert.ok(Math.abs((await width(page)) - was - dx) <= 0.5, `${was} to ${await width(page)}, ${dx}`)
+        const at = await width(page)
+        await mouse(page, 'mouseMoved', p.v - 90, p.y + 40)
+        await wait(50)
+        assert.equal(await width(page), at, 'the handle stays')
+        assert.equal(await cursorAt(page, p.v - 90, p.y + 40), 'auto', 'the page has its own cursor back')
+      }
+      // a finger, lifted outside the window
+      await page.send('Emulation.setTouchEmulationEnabled', { enabled: true })
+      const p = await lines(page)
+      await finger(page, 'touchStart', p.v, p.y)
+      await finger(page, 'touchMove', p.v + 30, p.y)
+      await finger(page, 'touchMove', p.v + 30, -400)
+      await finger(page, 'touchEnd', 0, 0)
+      await page.send('Emulation.setTouchEmulationEnabled', { enabled: false })
+      await wait(50)
+      const at = await width(page)
+      await mouse(page, 'mouseMoved', p.v - 90, p.y + 40)
+      await wait(50)
+      assert.equal(await width(page), at)
+      assert.equal(await cursorAt(page, p.v - 90, p.y + 40), 'auto')
+    })
+  })
+
+  test(`${style}: the line is taken 5 px off and not 7`, { timeout: 120_000 }, async () => {
+    await mounted(style, 'default', async (page) => {
+      for (const [off, moves] of [[-5, true], [5, true], [-7, false], [7, false]] as const) {
+        const p = await lines(page)
+        const was = await width(page)
+        const x = p.v + 0.5 + off
+        await mouse(page, 'mouseMoved', x, p.y)
+        await mouse(page, 'mousePressed', x, p.y, 1)
+        await mouse(page, 'mouseMoved', x + 20, p.y, 1)
+        await mouse(page, 'mouseReleased', x + 20, p.y)
+        await wait(50)
+        assert.equal((await width(page)) - was > 10, moves, `${off} px off`)
+      }
+    })
+  })
+
+  test(`${style}: a finger takes the line 9 px off`, { timeout: 120_000 }, async () => {
+    const code = transformSync(readFileSync(new URL('../src/islands/resizable.ts', import.meta.url), 'utf8'), { loader: 'ts', format: 'iife', globalName: '__kit' }).code
+    await withBlocks(style, [{ block: 'shadcn.resizable', look: 'default', id: 'b1' }], { width: 700 }, async (page) => {
+      // the module asks at its start
+      await page.eval(`const real = matchMedia; window.matchMedia = (q) => q === '(pointer:coarse)' ? { matches: true } : real(q); ${code};for (const m of document.querySelectorAll('[data-s-handle]')) __kit.default(m.closest('[data-i]'), {}); 1`)
+      const p = await lines(page)
+      assert.equal(await cursorAt(page, p.v - 9, p.y), 'ew-resize')
+      assert.equal(await cursorAt(page, p.v - 12, p.y), 'auto')
+    })
+  })
+
+  // live: within 5 px of where the lines meet, on the side the inner line is, the cursor is `move` and one drag moves both
+  for (const [look, side] of [['default', 1], ['rtl', -1]] as const) {
+    for (const touch of [false, true]) {
+      test(`${style}: where the lines meet one ${touch ? 'finger' : 'mouse'} drag moves both, look ${look}`, { timeout: 120_000 }, async () => {
+        await mounted(style, look, async (page) => {
+          const h = '[data-i] > [data-s-handle="y"]'
+          const at = async () => ({ v: (await rect(page, '[data-i] > [data-s-handle="x"]')).x, h: (await rect(page, h)).y })
+          const drag = async (x: number, y: number) => {
+            if (touch) {
+              await finger(page, 'touchStart', x, y)
+              for (let i = 1; i <= 4; i++) await finger(page, 'touchMove', x + i * 5, y + i * 5)
+              await finger(page, 'touchEnd', 0, 0)
+            } else {
+              await mouse(page, 'mouseMoved', x, y)
+              await mouse(page, 'mousePressed', x, y, 1)
+              await mouse(page, 'mouseMoved', x + 20, y + 20, 1)
+              await mouse(page, 'mouseReleased', x + 20, y + 20)
+            }
+            await wait(60)
+          }
+          if (touch) await page.send('Emulation.setTouchEmulationEnabled', { enabled: true })
+          let p = await at()
+          if (!touch) {
+            await mouse(page, 'mouseMoved', p.v + 0.5 + side * 3, p.h)
+            assert.equal(await cursorAt(page, p.v + 0.5 + side * 3, p.h), 'move')
+            await mouse(page, 'mouseMoved', p.v + 0.5 + side * 30, p.h)
+            assert.equal(await cursorAt(page, p.v + 0.5 + side * 30, p.h), 'ns-resize')
+          }
+          await drag(p.v + 0.5 + side * 3, p.h + 0.5)
+          let q = await at()
+          assert.ok(Math.abs(q.v - p.v - 20) <= 1.5 && Math.abs(q.h - p.h - 20) <= 1.5, `both: ${q.v - p.v}, ${q.h - p.h}`)
+          // the other side of the upright line is that line's alone
+          p = q
+          await drag(p.v + 0.5 - side * 3, p.h + 0.5)
+          q = await at()
+          assert.ok(Math.abs(q.v - p.v - 20) <= 1.5 && q.h === p.h, `one: ${q.v - p.v}, ${q.h - p.h}`)
+        })
+      })
+    }
+  }
 }

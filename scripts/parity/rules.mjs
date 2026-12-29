@@ -130,7 +130,7 @@ export const PREVIEWS = {
   'resizable-demo': have('shadcn.resizable', 'default', 'as inserted (50 | 25 over 75)'),
   'resizable-handle': have('shadcn.resizable', 'handle', 'as inserted (25 | 75, with a grip)'),
   'resizable-vertical': have('shadcn.resizable', 'vertical', 'as inserted (25 over 75)'),
-  'resizable-demo-with-handle': have('shadcn.resizable', 'default', 'as inserted: the demo with its grips'),
+  'resizable-demo-with-handle': have('shadcn.resizable', 'default', 'grip on: the demo with its grips (nova and rhea are inserted with them)'),
   'resizable-rtl': have('shadcn.resizable', 'rtl', 'as inserted, on a left-to-right site (gap resizable-rtl)'),
   // context menu: the island shadcn-context-menu opens it at the pointer; without script its Actions button opens it
   'context-menu-demo': have('shadcn.context-menu', 'default', 'closed (the preview is closed)'),

@@ -3,7 +3,12 @@ import type { Mount } from './types.ts'
 // One handle of shadcn.resizable: core has no splitter. The island holds only the handle (`data-s-handle`: "x" between columns, "y" between rows),
 // so the panels beside it are core's own and hold any block.
 // It sizes the first panel against the second, as a share of the group; the settings `min` and `max` bound its first panel, `name` names it.
-// role=separator with the left (or top) panel's share as its value; drag, arrows (5 %), Home (left or top), End; a double click puts the sizes back. All of it is by place, in either direction of writing, as the live page does.
+// Where two lines meet, one drag moves both. role=separator with the left (or top) panel's share as its value; drag, arrows (5 %), Home (left or top), End; a double click puts the sizes back. All of it is by place, in either direction of writing, as the live page does.
+// where two lines meet, one drag moves both: every handle on the page, by the element the pointer is read from
+type Grab = { group: Element; hits: (x: number, y: number) => boolean; start: (e: PointerEvent) => void; move: (e: PointerEvent) => void }
+const grabs = new Set<Grab>()
+const reach = () => (matchMedia('(pointer:coarse)').matches ? 10 : 5)
+
 const mount: Mount = (el, settings) => {
   const group = el.parentElement!
   const handle = el.querySelector<HTMLElement>('[data-s-handle]')
@@ -29,13 +34,13 @@ const mount: Mount = (el, settings) => {
   }
   /** the largest the first panel goes: the second keeps `min` too */
   const top = (both: number) => Math.max(min, Math.min(max, both - min))
-  // the value and its range are of the same side of the handle; the range never leaves out a size the page drew outside the limits
+  // the value and its range are of the same side of the handle
   const say = () => {
     const now = value()
     if (!Number.isFinite(now)) return
     const { both } = shares()
     const [lo, hi] = turned() ? [both - top(both), both - min] : [min, top(both)]
-    for (const [key, v] of [['min', Math.min(lo, now)], ['max', Math.max(hi, now)], ['now', now]] as const) handle.setAttribute(`aria-value${key}`, String(Math.round(v)))
+    for (const [key, v] of [['min', lo], ['max', hi], ['now', now]] as const) handle.setAttribute(`aria-value${key}`, String(Math.round(v)))
   }
   const set = (to: number) => {
     const { both } = shares()
@@ -51,21 +56,41 @@ const mount: Mount = (el, settings) => {
   // the line is 1 px; this takes the pointer 5 px either side of it
   const hit = document.createElement('span')
   hit.setAttribute('aria-hidden', 'true')
-  Object.assign(hit.style, { position: 'absolute', inset: across ? '0 -5px' : '-5px 0' })
+  const r = reach()
+  Object.assign(hit.style, { position: 'absolute', inset: across ? `0 -${r}px` : `-${r}px 0` })
   handle.append(hit)
-  // core holds a scrolling panel's wheel to itself; the page goes on at its end
-  for (const p of [prev, next]) p.style.overscrollBehavior = 'auto'
-  // the value also follows a window that changes, and a group that was hidden at the start
-  const seen = new ResizeObserver(say)
+  // the value also follows a window that changes, and a group that was hidden at the start.
+  // A limit past the drawn size takes hold as soon as the panels have a size, as in the library
+  const hold = () => {
+    const { first, both } = shares()
+    if (first < min || first > top(both)) set(value())
+    else say()
+  }
+  const seen = new ResizeObserver(hold)
   for (const p of [prev, next]) seen.observe(p)
-  say()
+  hold()
   // the cursor stays while the pointer is away from the line
   const cursor = new CSSStyleSheet()
-  cursor.replaceSync(`*{cursor:${handle.style.cursor}!important}`)
+  const own = handle.style.cursor
   let drag: { from: number; start: number; all: number } | undefined
+  let moving: Grab[] = []
   const at = (e: PointerEvent) => (across ? e.clientX : e.clientY)
+  const me: Grab = {
+    group,
+    hits: (x, y) => {
+      const b = handle.getBoundingClientRect()
+      const r = reach()
+      return x >= b.left - (across ? r : 0) && x <= b.right + (across ? r : 0) && y >= b.top - (across ? 0 : r) && y <= b.bottom + (across ? 0 : r)
+    },
+    // the panels' length from both of them: prev may be shut
+    start: (e) => (drag = { from: at(e), start: value(), all: ((size(prev) + size(next)) / shares().both) * 100 }),
+    move: (e) => drag && set(drag.start + ((at(e) - drag.from) / drag.all) * 100),
+  }
+  grabs.add(me)
+  // only a group inside this one, or around it: not a handle that merely lies behind, under a dialog
+  const under = (e: PointerEvent) => [...grabs].filter((g) => g === me || ((g.group.contains(group) || group.contains(g.group)) && g.hits(e.clientX, e.clientY)))
   const up = () => {
-    drag = undefined
+    moving = []
     document.adoptedStyleSheets = document.adoptedStyleSheets.filter((s) => s !== cursor)
   }
   handle.addEventListener('pointerdown', (e) => {
@@ -73,11 +98,15 @@ const mount: Mount = (el, settings) => {
     e.preventDefault()
     handle.focus()
     handle.setPointerCapture(e.pointerId)
-    // the panels' length from both of them: prev may be shut
-    drag = { from: at(e), start: value(), all: ((size(prev) + size(next)) / shares().both) * 100 }
+    moving = under(e)
+    for (const g of moving) g.start(e)
+    cursor.replaceSync(`*{cursor:${moving.length > 1 ? 'move' : own}!important}`)
     document.adoptedStyleSheets = [...document.adoptedStyleSheets, cursor]
   })
-  handle.addEventListener('pointermove', (e) => drag && set(drag.start + ((at(e) - drag.from) / drag.all) * 100))
+  handle.addEventListener('pointermove', (e) => {
+    if (moving.length) for (const g of moving) g.move(e)
+    else handle.style.cursor = under(e).length > 1 ? 'move' : own
+  })
   handle.addEventListener('lostpointercapture', up)
   handle.addEventListener('dblclick', () => (prev.style[side] = next.style[side] = ''))
   handle.addEventListener('keydown', (e) => {
@@ -96,6 +125,7 @@ const mount: Mount = (el, settings) => {
   handle.addEventListener('blur', () => focus(false))
   return () => {
     seen.disconnect()
+    grabs.delete(me)
     up()
   }
 }

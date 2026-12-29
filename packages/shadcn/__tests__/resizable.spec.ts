@@ -52,7 +52,8 @@ test('resizable: the labels and the guide say whose min and max they are', () =>
   const label = (key: string) => def.settings!.find((s) => s.key === key)!.label
   assert.match(label('min'), /either panel beside the main handle/)
   assert.match(label('max'), /first panel beside the main handle/)
-  assert.match(def.guide!, /min \(either panel beside the main handle\), max \(the first\)/)
+  assert.match(def.guide!, /min \(either panel beside the main handle, percent\), max \(the first\)/)
+  assert.match(def.guide!, /long content goes in shadcn\.scroll-area/)
   assert.match(def.guide!, /A handle you add has no limits unless its island's settings say min and max/)
 })
 
@@ -76,9 +77,9 @@ test('resizable: every look and setting value compiles, also set back, in a box 
       }
       compiles(r.root, 'as inserted')
       for (const s of def.settings!) {
-        for (const value of s.type === 'select' ? s.options!.map((o) => o.value) : ['Sample']) {
+        for (const value of s.type === 'select' ? s.options!.map((o) => o.value) : s.type === 'switch' ? [true, false] : ['Sample']) {
           let root: Node = r.root
-          for (const v of [value, readSettings(registry, r.root)[s.key], value]) {
+          for (const v of [value, readSettings(registry, r.root)[s.key] as unknown, value]) {
             if (v === undefined) continue
             const next = applySetting(registry, root, s.key, v as string)
             assert.ok(next.ok, `${style} ${look.id} ${s.key}=${v}`)
@@ -96,4 +97,31 @@ test('gap resizable-edited-allows: a panel with a block of the owner is not as i
   assert.ok(isAsInserted(registry, root))
   root.children![0]!.children = [{ id: 'mine', kind: 'text', text: 'mine' } as Node]
   assert.ok(!isAsInserted(registry, root), 'core keeps allows with owner content: close resizable-edited-allows')
+})
+
+// shadcn's sources (resizable-demo, -demo-with-handle): new-york's demo has no grips, nova's and rhea's docs page draws them
+test('resizable: new-york\'s default look has no grips until the setting `grip` is on; a panel clips and stretches what stands in it', () => {
+  const hidden = (n: Node, id: string) => !!all(n).find((x) => x.id.endsWith(`.${id}`))!.style?.base?.hidden
+  for (const style of STYLES) {
+    const registry = createRegistry()
+    registry.use(makePlugin(style))
+    const insert = (look: string) => {
+      const r = insertBlock(registry, 'shadcn.resizable', look, 'x')
+      assert.ok(r.ok)
+      return r.root
+    }
+    const root = insert('default')
+    assert.equal(hidden(root, 'h1g'), style === 'new-york', style)
+    assert.equal(readSettings(registry, root).grip, style !== 'new-york', style)
+    const on = applySetting(registry, root, 'grip', true)
+    assert.ok(on.ok)
+    assert.ok(!hidden(on.root, 'h1g') && !hidden(on.root, 'h2g'), style)
+    assert.equal(hidden(insert('handle'), 'h1g'), false, style)
+    const panels = all(root).filter((n) => /\.[ep]\d$/.test(n.id))
+    assert.equal(panels.length, 4, style)
+    for (const p of panels) {
+      assert.equal(p.style!.base!.overflow, 'clip', `${style} ${p.id}`)
+      if (p.name === 'Panel') assert.equal(p.style!.base!.align, 'stretch', `${style} ${p.id}`)
+    }
+  }
 })

@@ -17133,7 +17133,7 @@
    "kitId": "shadcn.resizable",
    "status": "have",
    "look": "default",
-   "settings": "as inserted: the demo with its grips",
+   "settings": "grip on: the demo with its grips (nova and rhea are inserted with them)",
    "note": "Rendered from apps/v4/registry/new-york-v4/examples/resizable-demo-with-handle.tsx (styleName new-york-v4).",
    "style": "new-york",
    "builtIn": [

@@ -361,7 +361,7 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       ...allowParts('tap-target', 'shadcn.dropdown-menu', 'trigger'),
       ...allowParts('tap-target', 'shadcn.context-menu', 'more'),
       // resizable's grip is wider than its 1 px handle, as shadcn's
-      ...allowParts('overflow', 'shadcn.resizable', 'h1g', 'h2g'),
+      ...allowParts('overflow', 'shadcn.resizable', 'h1g'),
       // overlaps shadcn draws on purpose (a trigger link over its card, avatars stacked, a badge on an avatar, reactions under a bubble, inline code in a paragraph) and the item's cover, the kit's cover link for gap item-link-focus (core's containers take no link). A finding names both nodes, so each part has its own entry
       ...allowParts('overlap', 'shadcn.attachment', 'actions', 'content', 'hbox', 'trigger', 'vbox'),
       ...allowParts('overlap', 'shadcn.avatar', 'badge', 'circle'),

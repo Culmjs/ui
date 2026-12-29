@@ -20,11 +20,12 @@ export function resizableSuite(style: StyleName) {
         states: ['rest'],
       })
       assert.equal(cells.length, 6)
-      // New York's grips carry lucide's dots on a translucent box: their anti-aliased edges are up to 3 grey levels lighter than the reference's (zoomed, not visible)
-      const dots = style === 'new-york' && { default: [11, 22, 11, 22, 11, 22], handle: [5, 12, 5, 12, 5, 12], rtl: [36, 48, 36, 48, 36, 48] }[look as 'default' | 'handle' | 'rtl']
-      // and in the rtl look one Arabic letter (the alef of the first panel's word) lands a fraction of a pixel aside: one glyph column, not visible side by side
-      if (dots) figures(cells, dots)
-      else if (look === 'rtl') figures(cells, [34, 34, 34, 34, 26, 26])
+      // New York's rtl grips carry lucide's dots on a translucent box: their anti-aliased edges are up to 3 grey levels lighter than the reference's (zoomed, not visible)
+      if (style === 'new-york' && look === 'rtl') figures(cells, [7, 23, 7, 23, 7, 23])
+      // nova and rhea: the word `Sidebar` is wider than the reference's p-6 box, which centres it by flex; one glyph lands a fraction of a pixel aside
+      else if (style !== 'new-york' && look === 'handle') figures(cells, [45, 42, 45, 42, 42, 40])
+      // and in nova's and rhea's rtl look one Arabic letter (the alef of the first panel's word) does: one glyph column, not visible side by side
+      else if (style !== 'new-york' && look === 'rtl') figures(cells, [34, 34, 34, 34, 26, 26])
       else assert.deepEqual(cells.filter((c) => c.over > MAX_OVER), [])
     })
   })

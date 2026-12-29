@@ -64,7 +64,7 @@ export const HAVE: Record<string, Group> = {
   // resizable
   'resizable-demo': one('shadcn.resizable', 'default'),
   'resizable-handle': one('shadcn.resizable', 'handle'),
-  'resizable-demo-with-handle': one('shadcn.resizable', 'default'),
+  'resizable-demo-with-handle': one('shadcn.resizable', 'default', { grip: true }),
   'resizable-vertical': one('shadcn.resizable', 'vertical'),
   'resizable-rtl': one('shadcn.resizable', 'rtl'),
   // context menu

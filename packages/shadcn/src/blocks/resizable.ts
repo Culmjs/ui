@@ -25,7 +25,9 @@ const pct = (n: number) => ({ n, unit: '%' as const })
 export function resizableKit(style: StyleName): BlockDef {
   const ny = style === 'new-york'
   const tree = (look: string): Node => {
-    const { grip, group, height } = LOOKS[look]
+    const { group, height } = LOOKS[look]
+    // new-york's demo has no grips (shadcn's resizable-demo-with-handle is the setting `grip`)
+    const grip = LOOKS[look].grip && !(ny && look === 'default')
     const rtl = !!group.mirrored
     let n = 0
     let h = 0
@@ -59,7 +61,7 @@ export function resizableKit(style: StyleName): BlockDef {
               base: { position: 'absolute', width: px(mark.w), height: px(mark.h), margin: across ? [0, 1, 0, 0] : [0, 0, 1, 0], bg: c('border'), border: { width: 1, color: ny ? c('border') : TRANSPARENT }, radius: ny ? 2 : mark.w < mark.h ? mark.w / 2 : mark.h / 2, ...(ny ? { justify: 'center', align: 'center' } : {}), ...(grip ? {} : { hidden: true }) },
             } as never,
             // the same nodes in every style (styles.spec.ts): nova's and rhea's grip is a plain bar
-            children: [dots(`${id}d`, across, !ny || !grip)],
+            children: [dots(`${id}d`, across, !ny)],
           },
         ],
       }
@@ -76,6 +78,8 @@ export function resizableKit(style: StyleName): BlockDef {
       } as Node
     }
     const build = (g: Group, id: string, size: Record<string, unknown>, top: boolean): Node => {
+      // the demo's first panel holds a 200 px box at the top (resizable-demo.tsx h-[200px]): what is left below it, inside the 1 px border, lifts its word there
+      const below = top && typeof g.panels[1] !== 'string' ? height[ny ? 'new-york' : 'other'] - 202 : 0
       // the outer handle is numbered before the panels' own
       const bar = handle(g.dir, top)
       const across = g.dir === 'row'
@@ -83,16 +87,18 @@ export function resizableKit(style: StyleName): BlockDef {
         // a row group's own two panels have ids of their own: the `rtl` setting orders them, and a column's stay as they are
         const nid = top && across ? `e${++n}` : `p${++n}`
         const at = { [across ? 'width' : 'height']: pct(share), minWidth: px(0), minHeight: px(0) }
-        if (typeof p !== 'string') return build(p, nid, at, false)
+        // clipped: a group dragged shut would show a piece of its grip
+        if (typeof p !== 'string') return build(p, nid, { ...at, overflow: 'clip' }, false)
         return {
           id: nid,
           kind: 'column',
           name: 'Panel',
           slot: {},
-          // no box of the kit's between a panel and what a site puts in it (core nests 12 deep). `around` centres one child, and starts
-          // at the top of the scroll when it is higher than the panel, where `center` would cut it off at both ends
-          style: { base: { ...at, gap: 0, justify: 'around', align: 'center', overflow: 'scroll-y' } as never },
-          children: [{ id: `${nid}t`, kind: 'text', name: 'Panel text', slot: {}, props: { level: 'p', runs: [{ text: p }], ...(rtl ? { dir: 'rtl' } : {}) }, style: { base: { margin: 0, size: 15, lineHeight: 1.75, weight: 600, maxWidth: pct(100), overflow: 'clip' } as never } }],
+          // no box of the kit's between a panel and what a site puts in it (core nests 12 deep): it is stretched across, cut at the panel's end,
+          // and `around` centres one child, or starts it at the top when it is higher than the panel
+          style: { base: { ...at, gap: 0, justify: 'around', align: 'stretch', overflow: 'clip' } as never },
+          // the word centres itself; above and below it has the padding of shadcn's p-6 box of 48 px, so a low panel cuts it where the live page does
+          children: [{ id: `${nid}t`, kind: 'text', name: 'Panel text', slot: {}, props: { level: 'p', runs: [{ text: p }], ...(rtl ? { dir: 'rtl' } : {}) }, style: { base: { margin: below && p === g.panels[0] ? [0, 0, below, 0] : 0, padding: ny ? [12, 0, 12, 0] : [11, 0, 11, 0], textAlign: 'center', size: ny ? 16 : 15, lineHeight: ny ? 1.5 : 1.75, weight: 600 } as never } }],
         } as Node
       }
       return {
@@ -118,6 +124,7 @@ export function resizableKit(style: StyleName): BlockDef {
     { key: 'min', label: 'Smallest either panel beside the main handle (%)', type: 'select', options: MIN.map((value) => ({ label: value, value })), actions: ['bar', 'h1i'].map((id) => ({ do: 'set' as const, path: `${id}.props.settings.min` })) },
     { key: 'max', label: 'Largest first panel beside the main handle (%)', type: 'select', options: MAX.map((value) => ({ label: value, value })), actions: ['bar', 'h1i'].map((id) => ({ do: 'set' as const, path: `${id}.props.settings.max` })) },
     { key: 'name', label: 'Handle name', type: 'text', actions: ['bar', 'h1i', 'h2i'].map((id) => ({ do: 'set' as const, path: `${id}.props.settings.name` })) },
+    { key: 'grip', label: 'Grip on the handles', type: 'switch', invert: true, actions: ['h1g', 'h2g'].map((id) => ({ do: 'set' as const, path: `${id}.style.base.hidden` })) },
     {
       key: 'rtl', label: 'Right to left', type: 'select', options: [{ label: 'Drawn from the right, on a left-to-right site', value: 'mirror' }, { label: 'As the site reads (a right-to-left site mirrors it)', value: 'site' }],
       actions: [{ do: 'choose', options: rtlOrder, default: undefined as never }],
@@ -129,7 +136,7 @@ export function resizableKit(style: StyleName): BlockDef {
     name: 'Resizable',
     category: 'containers',
     guide:
-      "Two panels and a handle: drag it, or focus it and press arrows, Home, End. Looks: default, handle, vertical, rtl (on a right-to-left site set rtl=site). One block goes in a Panel (core nests 12 deep; a split takes 2). Settings, in percent: min (either panel beside the main handle), max (the first), name, rtl. A handle you add has no limits unless its island's settings say min and max. Without script sizes stay. Site only.",
+      "Two panels and a handle: drag it, or focus it and press arrows, Home, End. Looks: default, handle, vertical, rtl (set rtl=site on a right-to-left site). One block goes in a Panel, cut at its edge; long content goes in shadcn.scroll-area. Settings: grip, min (either panel beside the main handle, percent), max (the first), name, rtl. A handle you add has no limits unless its island's settings say min and max. Without script sizes stay. Site only.",
     looks: Object.entries(LOOKS).map(([id, l]) => ({ id, name: l.name, tree: tree(id) })),
     settings,
   }
