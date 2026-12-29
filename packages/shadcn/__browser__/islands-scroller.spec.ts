@@ -387,7 +387,7 @@ test('the outline marks the turn being read, in its bar and its row, and a point
   await page.eval(`(v=>v.scrollTop=v.scrollHeight)(${q('visibility.body')})`)
   await until(`${q('visibility.rail')}.querySelector('svg').style.opacity !== '1'`)
   const [bars, rows] = await marked()
-  assert.ok(bars.endsWith(',1') && rows.endsWith(',true'), `${bars} ${rows}`)
+  assert.ok(bars.endsWith(',1') && rows === ',,,location', `${bars} ${rows}`)
   const [x, y] = await point(q('visibility.rail'))
   await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y })
   await until(`${q('visibility.railmenu')}.matches(':popover-open')`)
@@ -724,7 +724,9 @@ test('the jump and outline menus: one line a row and no more, as wide and as pla
         await until(`${q(menu!)}.offsetHeight > 0`)
         await page.eval(SETTLE)
         await page.eval(`${q(menu!)}.querySelector('button').textContent = ${JSON.stringify(long)}`)
-        assert.equal(await page.eval(`getComputedStyle(${q(menu!)}.querySelector('button')).wordBreak`), 'break-all', 'cut inside a word, as live cuts it')
+        // live's rows are `line-clamp: 1` with words whole, in both menus, and the turn being read looks like the others
+        const looks = await page.eval<string[]>(`[...${q(menu!)}.querySelectorAll('button')].map(b=>{const c=getComputedStyle(b);return [c.webkitLineClamp,c.wordBreak,c.overflowWrap,c.fontWeight,c.color,c.backgroundColor].join('|')})`)
+        assert.ok(new Set(looks).size === 1 && looks[0]!.startsWith('1|normal|normal|400|'), `${menu}: ${[...new Set(looks)]}`)
         const got = await page.eval<{ rows: number[][]; width: number; from: number[]; gap: number }>(`(()=>{const m=${q(menu!)},all=[...m.querySelectorAll('button')],r=m.getBoundingClientRect(),t=${q(trigger!)}.getBoundingClientRect();return {width:r.width,from:[r.left-t.left,t.right-r.right,(r.top+r.bottom)/2-(t.top+t.bottom)/2],gap:all[2].getBoundingClientRect().top-all[1].getBoundingClientRect().bottom,rows:all.map(b=>{const c=getComputedStyle(b);return [b.scrollHeight-b.clientHeight,b.getBoundingClientRect().height,parseFloat(c.paddingLeft)-parseFloat(c.paddingRight),parseFloat(c.paddingTop)+parseFloat(c.paddingBottom),b.clientHeight/parseFloat(c.lineHeight)]})}})()`)
         for (const [over, height, sides, block, lines] of got.rows) {
           // nothing of a second line: the box is one line high and has no padding above or below it

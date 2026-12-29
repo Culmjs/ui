@@ -47,8 +47,9 @@ export default function scroller(el: HTMLElement, follows: boolean) {
       b.style.fill = lit ? 'currentColor' : b.dataset.fill! // the others are muted, as core painted them
     })
     $('railmenu')?.querySelectorAll('button').forEach((b, i) => {
-      b.setAttribute('aria-current', String(i === current - 1))
-      b.style.fontWeight = i === current - 1 ? '600' : ''
+      // as live: the turn being read is told to a screen reader and looks like the others
+      if (i === current - 1) b.setAttribute('aria-current', 'location')
+      else b.removeAttribute('aria-current')
     })
   }
   const sync = () => {
@@ -132,8 +133,6 @@ export default function scroller(el: HTMLElement, follows: boolean) {
   for (const e of [...view.querySelectorAll<HTMLElement>('p, a'), ...($('draft') ? [$('draft')!] : [])]) e.style.overflowWrap = 'anywhere'
   // shadcn's outline lies over its button's edge, where core's place keeps a gap: the start side's margin, mirrored with the page
   $('railmenu')?.style.setProperty('margin-inline-end', '-28px')
-  // and cuts a row inside a word, where core's button breaks between words only
-  for (const b of el.querySelectorAll<HTMLElement>('[id$=jumpmenu] button, [id$=railmenu] button')) b.style.wordBreak = 'break-all'
   // text put in above keeps the place (a live source); what grows at the end is followed, be it words or a picture
   let first = view.firstElementChild
   function changed() {
