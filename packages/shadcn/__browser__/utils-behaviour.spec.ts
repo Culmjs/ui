@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createRegistry, insertBlock, type Node } from '@culmjs/core'
 
-import { press, until, wait, withBlocks, type Where } from './popup-behaviour.ts'
+import { mounted, press, until, wait, withBlocks, type Where } from './popup-behaviour.ts'
 import type { Page } from '@culmjs/ui-base'
 import { MODULES } from '../src/islands/generated.ts'
 import { makePlugin } from '../src/index.ts'
@@ -282,12 +282,13 @@ const owned = (style: StyleName, ...blocks: [string, string?][]) => (root: Node)
 }
 /** Each block in Items: its width and height, as drawn and at its own max-content width, and what its own box cuts off. */
 const sizes = (page: Page) => page.eval<{ w: number; max: number; h: number; cut: number }[]>(`[...${VIEWS}[0].firstElementChild.children].map((e) => {
-  const w = e.getBoundingClientRect().width, h = e.getBoundingClientRect().height, cut = e.scrollHeight - e.clientHeight, was = e.style.width
-  e.style.width = 'max-content'; const max = e.getBoundingClientRect().width; e.style.width = was
+  const w = e.getBoundingClientRect().width, h = e.getBoundingClientRect().height, cut = e.scrollHeight - e.clientHeight
+  // its own width with nothing to squeeze it: a copy at the end of the page
+  const c = document.body.appendChild(e.cloneNode(true)); c.style.position = 'absolute'; c.style.width = 'max-content'; const max = c.getBoundingClientRect().width; c.remove()
   return { w, max, h, cut }
 })`)
-const inside = (style: StyleName, look: string, blocks: [string, string?][], f: (page: Page) => Promise<void>) =>
-  withBlocks(style, [{ block: 'shadcn.scroll-fade', look, id: 'b1', edit: owned(style, ...blocks) }], { width: 900, height: 900, top: 24 }, f)
+const inside = (style: StyleName, look: string, blocks: [string, string?][], f: (page: Page) => Promise<void>, html?: (page: string) => string) =>
+  withBlocks(style, [{ block: 'shadcn.scroll-fade', look, id: 'b1', edit: owned(style, ...blocks) }], { width: 900, height: 900, top: 24, html }, f)
 
 for (const style of STYLES) {
   test(`scroll-fade ${style}: an owner's buttons, card and accordion keep their width in a horizontal box, which scrolls`, { timeout: 180_000 }, async () => {
@@ -429,3 +430,30 @@ test('shimmer rtl: the class names read left to right on a right-to-left site', 
   run('shimmer', 'rtl', async (page) => {
     assert.deepEqual(await page.eval(`[...document.querySelectorAll('p')].filter((p) => p.textContent.startsWith('dir=')).map((p) => getComputedStyle(p).direction)`), ['ltr', 'ltr'])
   }, { rtl: true }))
+
+for (const style of STYLES)
+  test(`scroll-fade ${style}: beside blocks that fill the row, a button and a menu keep their width`, { timeout: 180_000 }, async () => {
+    const code = MODULES['scroll-fade']!.replace(/export\{(\w+) as default\};?$/, 'for (const e of document.querySelectorAll("[data-i=shadcn-scroll-fade]")) $1(e, JSON.parse(e.dataset.iC || "{}"))')
+    for (const look of ['horizontal', 'rtl'])
+      for (const full of ['table', 'progress', 'dropdown-menu'])
+        await inside(style, look, [['shadcn.button'], [`shadcn.${full}`], ['shadcn.button']], async (page) => {
+          await page.eval(`(() => { ${code} })()`)
+          await frames(page)
+          const all = await sizes(page)
+          for (const i of full === 'dropdown-menu' ? [0, 1, 2] : [0, 2]) assert.ok(all[i]!.w >= all[i]!.max - 1, `${look} ${full}, block ${i}: ${all[i]!.w} of ${all[i]!.max}`)
+        }, (h) => h.replace(/<meta[^>]*Content-Security-Policy[^>]*>/, ''))
+  })
+
+test('scroll-fade rtl: an owner’s block in a Flip box reads right, with and without script', { timeout: 120_000 }, async () => {
+  for (const script of [false, true])
+    await withBlocks('rhea', [{ block: 'shadcn.scroll-fade', look: 'rtl', id: 'b1', edit: (root) => {
+      owned('rhea', ['shadcn.button'])(root)
+      const items = (function find(n: Node): Node | undefined { return n.name === 'Items' ? n : n.children?.map(find).find(Boolean) })(root)!
+      items.children = [{ id: 'ownflip', kind: 'box', name: 'Flip', slot: {}, style: { base: { flip: { x: true }, minWidth: 'fit' } }, children: items.children } as never]
+    } }], { width: 900, height: 900, top: 24, html: script ? mounted('scroll-fade') : undefined }, async (page) => {
+      await frames(page)
+      // mirrored an even number of times on the way up is read as written
+      const mirrors = await page.eval<number>(`(() => { let e = [...${ITEMS}.querySelectorAll('*')].find((k) => k.childElementCount === 0 && k.textContent.trim()), n = 0; for (; e; e = e.parentElement) if (getComputedStyle(e).transform.startsWith('matrix(-1')) n++; return n })()`)
+      assert.equal(mirrors % 2, 0, `script ${script}: ${mirrors}`)
+    })
+})

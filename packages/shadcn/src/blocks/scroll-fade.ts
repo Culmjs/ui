@@ -149,7 +149,7 @@ export function scrollFadeKit(_style: StyleName): BlockDef {
     version: 1,
     name: 'Scroll fade',
     category: 'content',
-    guide: "shadcn's scroll-fade: a box that scrolls and fades where more lies; content that fits has no fade. Put your blocks into Items. Looks: demo, overflow, horizontal (css only), edge, size, none, rtl. Settings: edges (both, start = top or left, end), size (default = 12% up to 40 px, 4, 24, none), height (0 = its content's), width. Without script the end of a vertical box stays faded, also where your content is too short to scroll.",
+    guide: "shadcn's scroll-fade: a scrolling box that fades where more lies; content that fits has no fade. Put your blocks into Items. In rtl, each into a Flip box (copy one). In a row without script, a full-width block squeezes the others: each into a box with minWidth fit. Looks: demo, overflow, horizontal, edge, size, none, rtl. Settings: edges (both, start = top or left, end), size (default = 12% up to 40 px, 4, 24, none), height (0 = its content's), width. Without script a vertical end stays faded.",
     looks: LOOKS,
     settings: [
       { key: 'edges', label: 'Edges', type: 'select', options: [{ label: 'Both', value: 'both' }, { label: 'Start (top or left)', value: 'start' }, { label: 'End (bottom or right)', value: 'end' }], fn: 'shadcn.scroll-fade.edges' },

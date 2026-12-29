@@ -28,6 +28,8 @@ const mount: Mount = (el, s) => {
     if (getComputedStyle(view).direction !== 'rtl') view.dir = 'rtl'
     view.scrollLeft = -Math.abs(left)
   }
+  // in a row, a block that fills its width squeezes its neighbours: none goes under its content's width, as shadcn's `shrink-0` buttons
+  if (s.x) for (const k of (view.firstElementChild?.children ?? []) as HTMLElement[]) if (getComputedStyle(k).minWidth === '0px') k.style.minWidth = 'fit-content'
   const anims: Animation[] = []
   if (s.edges !== 'keep') {
     const x = !!s.x
