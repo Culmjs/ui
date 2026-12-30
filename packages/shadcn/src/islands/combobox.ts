@@ -87,6 +87,9 @@ const mount: Mount = (el, settings) => {
     trigger.style.setProperty('anchor-name', 'none')
   }
   if (many) options.setAttribute('aria-multiselectable', 'true')
+  // rings and the list's edge are shadows, which forced colours drop: an outline no one sees otherwise
+  const edge = (e: HTMLElement, on: boolean) => (e.style.outline = on ? '1px solid transparent' : '')
+  input.onfocus = input.onblur = () => edge(box, document.activeElement === input)
   // the placeholder is the tree's own words under the input, so nothing changes as the script starts
   if (!popup && !off) {
     input.setAttribute('aria-placeholder', placeholder)
@@ -186,6 +189,7 @@ const mount: Mount = (el, settings) => {
   }
 
   list.addEventListener('toggle', () => {
+    edge(list, open())
     // the menu's row stays lit while the focus is in the list (`:focus-within` stops at a popover)
     if (menu) trigger.parentElement!.setAttribute('data-s-cbx', list.matches(':popover-open') ? 'on' : 'off')
     input.setAttribute('aria-expanded', String(open()))
@@ -203,9 +207,10 @@ const mount: Mount = (el, settings) => {
   // shadcn's responsive demo is a Drawer under 768 px: the same list, at the bottom edge over a dimmed page, sliding up and down.
   // Placed before it shows, and the place is cleared only when the way down has ended.
   if (settings.sheet) {
-    const shade = (a: number) => `0 0 0 100vmax rgb(0 0 0 / ${a})`
-    const down = { translate: '0 100%', transform: 'none', scale: '1', opacity: 1, boxShadow: shade(0) }
-    const up = { translate: '0 0', transform: 'none', scale: '1', opacity: 1, boxShadow: shade(0.5) }
+    const shade = (a: number) => `0 0 0 100vmax rgb(0 0 0/${a})`
+    const at = (y: string, a: number) => ({ translate: y, transform: 'none', scale: '1', opacity: 1, boxShadow: shade(a) })
+    const down = at('0 100%', 0)
+    const up = at('0 0', 0.5)
     const slide = (from: Keyframe, to: Keyframe) => list.animate([from, to], { duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 500, easing: 'cubic-bezier(.32,.72,0,1)' })
     list.addEventListener('beforetoggle', (e) => {
       if ((e as ToggleEvent).newState === 'open') {
@@ -308,8 +313,11 @@ const mount: Mount = (el, settings) => {
     }
     select.addEventListener('change', read)
     // a refused empty form puts the focus on the unseen select: the control shows the ring for it
-    select.addEventListener('focus', () => Object.assign(box.style, { outline: '1px solid transparent', boxShadow: '0 0 0 3px color-mix(in oklab, var(--s-c-shadcn-ring) 50%, transparent)' }))
-    select.addEventListener('blur', () => Object.assign(box.style, { outline: '', boxShadow: '' }))
+    select.onfocus = select.onblur = () => {
+      const on = document.activeElement === select
+      box.style.boxShadow = on ? '0 0 0 3px color-mix(in oklab,var(--s-c-shadcn-ring) 50%,#0000)' : ''
+      edge(box, on)
+    }
     select.form?.addEventListener('reset', () => setTimeout(read))
     // the label's words put the focus in the control, not in the select under it
     select.labels?.[0]?.addEventListener('click', (e) => {

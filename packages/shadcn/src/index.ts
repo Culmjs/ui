@@ -358,7 +358,9 @@ export function makePlugin(style: StyleName = 'new-york'): Plugin {
       ...allowParts('tap-target', 'shadcn.sonner', 'action', 'trigger'),
       // command: the trigger of its dialog looks is shadcn's 36 px button
       ...allowParts('tap-target', 'shadcn.command', 'trigger'),
-      ...allowParts('tap-target', 'shadcn.combobox', 'trigger', 'clear', 'chip1x', 'more'),
+      ...allowParts('tap-target', 'shadcn.combobox', 'trigger', 'clear', 'more'),
+      // a chip's cross is shadcn's icon-xs, 24 px; Rhea's is size-4.5, 18 px
+      { rule: 'tap-target', block: 'shadcn.combobox', part: 'chip1x', ...(style === 'rhea' ? { floor: 18 } : {}) },
       ...allowParts('contrast', 'shadcn.combobox', 'ph'),
       // the placeholder at half the foreground (nova, rhea), shadcn's own colour: 3.6:1
       ...(style === 'new-york' ? [] : allowParts('contrast', 'shadcn.command', 'ph')),

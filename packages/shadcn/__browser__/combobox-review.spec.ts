@@ -310,3 +310,27 @@ test('minors: empty words, New York’s popup, the menu button’s name, a long 
     await removeSite(site)
   }
 })
+
+test('forced colours: the focused control and the open list have an edge', T, () =>
+  on([{ look: 'default', id: 'x1' }], { style: '/nova' }, async ({ page, q, click }) => {
+    await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'active' }] })
+    const edge = (part: string) => page.eval<string>(`getComputedStyle(${q(part)}).outlineStyle`)
+    assert.equal(await edge('x1.box'), 'none')
+    await click('x1.field')
+    assert.deepEqual([await edge('x1.box'), await edge('x1.list')], ['solid', 'solid'])
+  }))
+
+test('the menu’s Delete is red at rest and, marked, takes the row’s colour as live’s does', T, () =>
+  on([{ look: 'dropdown-menu', id: 'x1' }], {}, async ({ page, q, click, until }) => {
+    await click('x1.more')
+    const colour = (part: string) => page.eval<string>(`getComputedStyle(${q(part)}).color`)
+    const rest = await colour('x1.tdelete')
+    assert.equal(rest, 'rgb(220, 38, 38)')
+    await page.eval(`${q('x1.tdelete')}.focus({ focusVisible: true })`)
+    await until(`getComputedStyle(${q('x1.tdelete')}).color !== '${rest}'`)
+    await page.eval(`${q('x1.tdelete')}.blur()`)
+    await until(`getComputedStyle(${q('x1.tdelete')}).color === '${rest}'`)
+    const at = await page.eval<{ x: number; y: number }>(`((r) => ({ x: r.x + 20, y: r.y + r.height / 2 }))(${q('x1.tdelete')}.getBoundingClientRect())`)
+    await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...at })
+    await until(`getComputedStyle(${q('x1.tdelete')}).color !== '${rest}'`, 'under the pointer too')
+  }))

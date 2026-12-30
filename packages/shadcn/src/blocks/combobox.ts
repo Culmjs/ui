@@ -101,7 +101,9 @@ export function comboboxKit(style: StyleName): BlockDef {
     delete (all(sub).find((n) => n.id === 'trigger')!.style as { expanded?: object }).expanded
     panel.children!.splice(panel.children!.indexOf(sub), 1, sub.children![0], list)
     const remove = all(panel).find((n) => n.id === 'tdelete')!
-    remove.style!.base = { ...remove.style!.base, color: '#dc2626' } as never
+    const holder = all(panel).find((n) => n.children?.includes(remove))!
+    delete (remove.style!.base as { color?: string }).color
+    holder.style!.base = { ...holder.style!.base, color: '#dc2626' } as never
     const ghost = styleOf('ghost')
     const row = { align: 'center', gap: 8 }
     const card: Node = {
@@ -257,6 +259,13 @@ export function comboboxKit(style: StyleName): BlockDef {
       parts.unshift({ id: 'native', kind: 'column', name: 'Field', slot: {}, children: [field] })
     }
     if (o.rtl) parts.splice(0, parts.length, ...parts.map(mirrored))
+    // a hidden chip needs no place of its own in the turned row (the module orders the shown ones): one class for all, not one each
+    const oneClass = (n: Node) => {
+      const base = n.style?.base as { hidden?: boolean; order?: number } | undefined
+      if (/^chip\d+$/.test(n.id) && base?.hidden) delete base.order
+      n.children?.forEach(oneClass)
+    }
+    if (o.rtl) parts.forEach(oneClass)
     if (o.status === 'menu') parts.splice(0, parts.length, ...inMenu(list))
     const island = { id: 'combo', kind: 'island', name: 'Script', slot: {}, props: { island: 'shadcn-combobox', ...(Object.keys(settings).length ? { settings } : {}) }, style: { base: { width: 'fill' } }, children: parts }
     return { id: 'root', kind: 'column', name: 'Combobox', slot: {}, state: [{ name: 'cbx', values: ['off', 'on'], initial: 'off' }], style: { base: { width: 'fill' } }, children: [island] } as never
@@ -269,7 +278,7 @@ export function comboboxKit(style: StyleName): BlockDef {
     name: 'Combobox',
     category: 'navigation',
     guide:
-      'A choice from a typed-to-filter list. Looks: default, popup (search inside), groups, custom-items, multiple, input-group, rtl, popover, responsive (sheet on phones), dropdown-menu, clear, auto-highlight, disabled, invalid, form (in shadcn.form, posts). Choices are the item rows; in form the field value holds the same words in its options, takes required. Site only, needs the kit’s script (without it form is a plain select). Nova, Rhea dropdown-menu and Rhea rtl need limits.css 18000.',
+      'A choice from a typed-to-filter list. Looks: default, popup (search inside), groups, custom-items, multiple, input-group, rtl, popover, responsive (sheet on phones), dropdown-menu, clear, auto-highlight, disabled, invalid, form (in shadcn.form, posts). Choices are the item rows; in form the field value holds the same words in its options, takes required. Site only, needs the kit’s script (without it form is a plain select). dropdown-menu in Nova and Rhea needs limits.css 18000.',
     looks: [
       look('default', 'Default', tree(false)),
       look('popup', 'Popup', tree(true)),
