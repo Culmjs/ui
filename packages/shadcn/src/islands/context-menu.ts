@@ -29,9 +29,9 @@ export default function mount(el: HTMLElement) {
     const vw = document.documentElement.clientWidth
     let side = area.dataset.sSide!
     if (side === 'end') side = getComputedStyle(area).direction === 'rtl' ? 'left' : 'right'
-    // Base UI: side right, aligned at the start and 4 px along; a side with no room flips, then the menu is held 5 px inside
-    if (side === 'right' && x + w > vw - 5) side = 'left'
-    else if (side === 'left' && x - w < 5) side = 'right'
+    // side right, aligned at the start and 4 px along; a side with no room flips (Radix; `data-s-edge`) and the menu is held 5 px inside (Base only holds it)
+    if (side === 'right' && x + w > vw - 5) side = area.dataset.sEdge ? 'left' : side
+    else if (side === 'left' && x - w < 5) side = area.dataset.sEdge ? 'right' : side
     else if (side === 'bottom' && y + h > vh - 5) side = 'top'
     else if (side === 'top' && y - h < 5) side = 'bottom'
     const sideways = side === 'right' || side === 'left'
@@ -73,6 +73,8 @@ export default function mount(el: HTMLElement) {
   on(document, 'contextmenu', (e: Event) => !panel.matches(':popover-open') || el.contains(e.target as Node) || area.contains(e.target as Node) || panel.hidePopover(), { capture: true })
   // core moves the focus with the pointer from one row to another, not from the menu itself
   on(panel, 'pointermove', (e: PointerEvent) => e.pointerType !== 'touch' && (e.buttons || document.activeElement === panel) && item(e)?.focus({ preventScroll: true }))
+  // a disabled row takes no focus, so the row before it would stay lit under a pointer that left it: the menu takes it back
+  on(panel, 'pointermove', (e: PointerEvent) => e.pointerType !== 'touch' && (e.target as Element).closest('button:disabled') && panel.focus({ preventScroll: true }))
   // a right-to-left menu on a left-to-right page: the side arrows change places before core (on the document) reads them
   on(panel, 'keydown', (e: KeyboardEvent) => {
     const other = { ArrowLeft: 'ArrowRight', ArrowRight: 'ArrowLeft' }[e.key]

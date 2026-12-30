@@ -36,6 +36,8 @@ for (const style of STYLES) {
           // a `show` has no read-back (the card's showFooter), and a setting the look lacks is not read
           if ((!present.includes(setting.key) && !UNSET.has(id)) || !setting.actions?.length || setting.actions.every((a) => a.do === 'show')) continue
           for (const value of sample(setting)) {
+            // the context menu's `rtl` moves only parts the `rtl` look has: elsewhere it writes nothing, and core reads the default
+            if (id === 'shadcn.context-menu' && setting.key === 'rtl' && look.id !== 'rtl') continue
             if (SAME_WRITES[`${id}:${look.id}`]?.[setting.key]?.includes(value as string)) continue
             const s = applySetting(registry, r.root as Node, setting.key, value as string)
             assert.ok(s.ok, `${id} ${look.id}: ${setting.key} = ${JSON.stringify(value)}: ${s.ok ? '' : JSON.stringify(s.problems)}`)

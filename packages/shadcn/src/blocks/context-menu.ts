@@ -65,8 +65,17 @@ const turned = (d: any) => {
   if (o.move) o.move = { ...o.move, x: { ...o.move.x, n: -o.move.x.n || 0 } }
   return o
 }
-/** A right-to-left block on a left-to-right page. On a right-to-left site core turns the default look itself, and this one would turn twice (gap context-menu-rtl-twice). */
+/** A right-to-left block drawn on a left-to-right page. On a right-to-left site core turns a tree itself, so there the setting leaves it as built (`worded`). */
 const mirrored = (n: Node): Node => {
+  const { props } = worded(n) as { props: Record<string, any> }
+  const placement = n.placement ? { ...n.placement, from: n.placement.from === 'end' ? ('start' as const) : ('end' as const) } : undefined
+  const align = (n.slot as { align?: string }).align
+  const slot = align === 'start' || align === 'end' ? { ...n.slot, align: align === 'start' ? 'end' : 'start' } : n.slot
+  const style = n.style && Object.fromEntries(Object.entries(n.style as Record<string, any>).map(([k, v]) => [k, k === 'when' ? v.map((w: any) => ({ ...w, decl: turned(w.decl) })) : turned(v)]))
+  return { ...n, slot: slot as never, props, ...(placement ? { placement } : {}), ...(style ? { style: style as never } : {}), ...(n.children ? { children: n.children.map(mirrored) } : {}) }
+}
+/** A tree with the example's Arabic words and its chevrons turned, nothing moved. */
+const worded = (n: Node): Node => {
   const props = { ...(n.props as Record<string, any>) }
   if (props.runs) Object.assign(props, { runs: props.runs.map((r: { text: string }) => ({ ...r, text: ARABIC[r.text] ?? r.text })), ...(n.name === 'Shortcut' ? {} : { dir: 'rtl' }) })
   // a button has no direction of its own: the embedding marks keep its Arabic words and ellipsis in order
@@ -74,11 +83,28 @@ const mirrored = (n: Node): Node => {
   if (props.name === 'chevron-right') props.name = 'chevron-left'
   // the sub trigger's chevron, a shape placed from its button's end
   if (n.name === 'Chevron' && n.placement) props.geometry = { ...props.geometry, d: 'M14.2929 18.7071L8.2929 12.7071A1 1 0 0 1 8.2929 11.2929L14.2929 5.2929A1 1 0 0 1 15.7071 6.7071L10.4142 12L15.7071 17.2929A1 1 0 0 1 14.2929 18.7071Z' }
-  const placement = n.placement ? { ...n.placement, from: n.placement.from === 'end' ? ('start' as const) : ('end' as const) } : undefined
-  const align = (n.slot as { align?: string }).align
-  const slot = align === 'start' || align === 'end' ? { ...n.slot, align: align === 'start' ? 'end' : 'start' } : n.slot
-  const style = n.style && Object.fromEntries(Object.entries(n.style as Record<string, any>).map(([k, v]) => [k, k === 'when' ? v.map((w: any) => ({ ...w, decl: turned(w.decl) })) : turned(v)]))
-  return { ...n, slot: slot as never, props, ...(placement ? { placement } : {}), ...(style ? { style: style as never } : {}), ...(n.children ? { children: n.children.map(mirrored) } : {}) }
+  return { ...n, props, ...(n.children ? { children: n.children.map(worded) } : {}) }
+}
+/** The parts of the `rtl` look a setting or the module names by id; every other takes an `r`, so the setting `rtl` finds nothing to write in the other looks. */
+const FIXED = new Set(['root', 'area', 'hint', 'touchhint', 'live', 'panel'])
+const own = (n: Node): Node => {
+  const opens = (n.props as { opens?: string } | undefined)?.opens
+  return { ...n, id: FIXED.has(n.id) ? n.id : `${n.id}r`, ...(opens && !FIXED.has(opens) ? { props: { ...n.props, opens: `${opens}r` } } : {}), ...(n.children ? { children: n.children.map(own) } : {}) } as Node
+}
+/** The two options of the setting `rtl`: every place where `mirrored` moves something in `built`, written or left as built. */
+const turns = (built: Node, turned: Node) => {
+  const mirror: { write: Record<string, unknown>; remove: string[] } = { write: {}, remove: [] }
+  const site: typeof mirror = { write: {}, remove: [] }
+  const walk = (a: any, b: any): void => {
+    for (const [path, x, y] of [['style', a.style, b.style], ['slot.align', a.slot.align, b.slot.align], ['placement.from', a.placement?.from, b.placement?.from]] as const) {
+      // a FIXED part is in every look, so nothing is written on it: `mirrored` changes only the panel's origin there, which the module sets itself
+      if (FIXED.has(a.id) || JSON.stringify(x) === JSON.stringify(y)) continue
+      for (const [o, v] of [[mirror, y], [site, x]] as const) if (v === undefined) o.remove.push(`${a.id}.${path}`); else o.write[`${a.id}.${path}`] = v
+    }
+    a.children?.forEach((k: Node, i: number) => walk(k, b.children[i]))
+  }
+  walk(built, turned)
+  return { mirror, site }
 }
 
 const px = (n: number) => ({ n, unit: 'px' as const })
@@ -104,6 +130,9 @@ export function contextMenuKit(style: StyleName): BlockDef {
   // Base's submenu inherits the context menu's `alignOffset={4}` (its dropdown's is -3); New York's, Radix's, stands level with its row
   // and New York's sub trigger stays lit while its submenu is open, Base's does not
   const menu = menuParts(style, style === 'new-york' ? 0 : 4, style === 'new-york')
+  // at a window's edge Radix (New York) turns the menu to the other side of the pointer and Base only slides it: the module reads which
+  const edge: StateDecl[] = style === 'new-york' ? [{ name: 'edge', values: ['flip', 'slide'], initial: 'flip' }] : []
+  let rtl = {} as ReturnType<typeof turns>
   const tree = (look: string): Node => {
     const { rows: plain, width: w } = MENUS[look]
     // New York's demo sets its items, sub trigger and label in line with the check items' words
@@ -136,13 +165,13 @@ export function contextMenuKit(style: StyleName): BlockDef {
           kind: 'column',
           name: 'Area',
           slot: {},
-          state: [{ name: 'side', values: [...SIDE_CHOICES], initial: 'end' }],
+          state: [{ name: 'side', values: [...SIDE_CHOICES], initial: 'end' }, ...edge],
           style: { base: { position: 'relative', width: 'fill', aspect: style === 'new-york' ? 2 : 1.7778, justify: 'center', align: 'center', size: 14, lineHeight: 20 / 14, border: { width: 1, color: c('border'), style: 'dashed' }, radius: style === 'new-york' ? 8 : 14 } as never },
           children: [
             { id: 'hint', kind: 'text', name: 'Trigger text', slot: {}, props: { level: 'p', runs: [{ text: 'Right click here' }] }, style: { base: { margin: 0 } } },
             // a touch screen has no right click: the island shows this one there (core's styles cannot ask the pointer)
             { id: 'touchhint', kind: 'text', name: 'Touch trigger text', slot: {}, props: { level: 'p', runs: [{ text: 'Long press here' }] }, style: { base: { hidden: true, margin: 0 } } },
-            { id: 'more', kind: 'button', name: 'Actions', slot: {}, props: { label: 'Actions', type: 'button', command: 'toggle-popover', opens: 'panel' }, style: { base: { position: 'absolute', inset: { bottom: px(0), right: px(0) }, minHeight: px(24), opacity: 0 }, focus: { opacity: 1 } } as never },
+            { id: 'more', kind: 'button', name: 'Actions', slot: {}, props: { label: 'Actions', type: 'button', command: 'toggle-popover', opens: 'panel' }, style: { base: { position: 'absolute', inset: { bottom: px(0), right: px(0) }, minHeight: px(24), opacity: 0 }, focus: { opacity: 1, outline: { color: '#00000001', width: 2, offset: -2 }, shadow: [{ x: 0, y: 0, blur: 0, spread: 3, color: c('ring-50') }] } } as never },
           ],
         },
       ],
@@ -154,24 +183,31 @@ export function contextMenuKit(style: StyleName): BlockDef {
         const hint = area.children![0]
         const worded = (node: Node, text: string) => ({ ...node, props: { ...(node.props as object), runs: [{ text }] } }) as Node
         area.children!.splice(0, 2, worded(hint, `Right click (${side})`), worded(area.children![1], `Long press (${side})`))
-        area.state = [{ name: 'side', values: [...SIDE_CHOICES], initial: side }]
+        area.state = [{ name: 'side', values: [...SIDE_CHOICES], initial: side }, ...edge]
         return { id: `cell${n + 1}`, kind: 'column', name: 'Menu and area', slot: {}, style: { base: { width: 'fill', minWidth: px(0) } }, children: [island, area] }
       }
       const pair = (id: string, a: Node, b: Node): Node => ({ id, kind: 'row', name: 'Areas', slot: {}, style: { base: { ...narrow(384), gap: 16, wrap: false } as never, phone: { direction: 'row' } }, children: [a, b] })
       return { ...out, style: { base: { ...out.style!.base, gap: 16 } }, children: [pair('top', one('top', 0), one('right', 1)), pair('bottom', one('bottom', 2), one('left', 3))] }
     }
-    // the root stays as it is: turning its `align` would put the block at the far edge of the page
-    const turned = look === 'rtl' ? { ...out, children: out.children!.map(mirrored) } : out
-    const area = turned.children!.find((c) => c.id === 'area')!
+    const area = out.children!.find((c) => c.id === 'area')!
     area.style = { ...area.style, base: { ...area.style!.base, ...narrow(style === 'new-york' ? 300 : 320) } }
+    if (look !== 'rtl') return out
     // `data-s-reading`: the island turns the side arrows round, core's follow the page's direction
-    if (look === 'rtl') area.state = [{ name: 'side', values: [...SIDE_CHOICES], initial: 'left' }, { name: 'reading', values: ['rtl', 'ltr'], initial: 'rtl' }]
+    area.state = [{ name: 'side', values: [...SIDE_CHOICES], initial: 'left' }, { name: 'reading', values: ['rtl', 'ltr'], initial: 'rtl' }, ...edge]
+    // the root stays as it is: turning its `align` would put the block at the far edge of the page
+    const built = { ...out, children: out.children!.map(own) }
+    const turned = { ...built, children: built.children.map(mirrored) }
+    rtl = turns(built, turned)
     return turned
   }
+  const looks = Object.entries(MENUS).map(([id, m]) => ({ id, name: m.name, tree: tree(id) }))
+  // `sides` has four areas: each setting reaches all of them
+  const areas = (path: (n: string) => string) => ['', '2', '3', '4'].map(path)
   const settings: Setting[] = [
-    { key: 'label', label: 'Trigger text', type: 'text', actions: [{ do: 'set', path: 'hint.props.runs.0.text' }] },
-    { key: 'touchLabel', label: 'Trigger text on touch screens', type: 'text', actions: [{ do: 'set', path: 'touchhint.props.runs.0.text' }] },
-    { key: 'side', label: 'Side', type: 'select', options: SIDE_CHOICES.map((value) => ({ label: value, value })), actions: [{ do: 'set', path: 'area.state.0.initial' }] },
+    { key: 'label', label: 'Trigger text', type: 'text', actions: [{ do: 'set', path: areas((n) => `hint${n}.props.runs.0.text`) }] },
+    { key: 'touchLabel', label: 'Trigger text on touch screens', type: 'text', actions: [{ do: 'set', path: areas((n) => `touchhint${n}.props.runs.0.text`) }] },
+    { key: 'side', label: 'Side', type: 'select', options: SIDE_CHOICES.map((value) => ({ label: value, value })), actions: [{ do: 'set', path: areas((n) => `area${n}.state.0.initial`) }] },
+    { key: 'rtl', label: 'Right to left (that look)', type: 'select', options: [{ label: 'Drawn from the right, on a left-to-right site', value: 'mirror' }, { label: 'As the site reads (a right-to-left site mirrors it)', value: 'site' }], actions: [{ do: 'choose', options: rtl, default: 'mirror' }] },
   ]
   return {
     id: 'shadcn.context-menu',
@@ -179,8 +215,8 @@ export function contextMenuKit(style: StyleName): BlockDef {
     name: 'Context menu',
     category: 'containers',
     guide:
-      "A menu at the pointer: right-click, Shift+F10, the menu key or a long press. Looks: default, basic, sides, submenu, shortcuts, groups, icons, checkboxes, radio, destructive, rtl (Arabic, left-to-right pages; needs culm.json \"limits\": {\"css\": 17000}). Settings: label, side. Put your own blocks in the area. Without script an Actions button (keyboard) opens the menu. Site only.",
-    looks: Object.entries(MENUS).map(([id, m]) => ({ id, name: m.name, tree: tree(id) })),
+      "A menu at the pointer: right-click, Shift+F10, the menu key or a long press. Looks: default, basic, sides, submenu, shortcuts, groups, icons, checkboxes, radio, destructive, rtl (Arabic; needs culm.json \"limits\": {\"css\": 17000}; on a right-to-left site set rtl to site). Settings: label, touchLabel, side, rtl. Put your own blocks in the area. Without script an Actions button (keyboard) opens the menu. Site only.",
+    looks,
     settings,
   }
 }

@@ -82,7 +82,8 @@ function build(style: StyleName, subTop?: number, subLit = true): { block: Block
     const common = { hidden: true, position: 'absolute' as const, ...over(!start, start ? v.check.offset + (14 - size) / 2 : v.check.offset, size / 2) }
     const when = [{ state: stateOf(row, group), is: row.t === 'check' ? 'on' : id('', row.text), decl: { hidden: false } }]
     return dot
-      ? { id: id('x', row.text), kind: 'column', name: 'Indicator', slot, style: { base: { ...common, width: px(size), height: px(size), radius: size / 2, bg: c('popover-foreground') }, when } }
+      ? // forced colours drop a background: a border as wide as the dot's radius fills it, and stays there
+        { id: id('x', row.text), kind: 'column', name: 'Indicator', slot, style: { base: { ...common, width: px(size), height: px(size), radius: size / 2, bg: c('popover-foreground'), border: { width: size / 2, color: c('popover-foreground') } }, when } }
       : { id: id('x', row.text), kind: 'icon', name: 'Indicator', slot, props: { name: 'check' }, style: { base: { ...common, size, width: px(size) }, when } }
   }
   const { hit, itemRow, shortcut } = menuItemParts(v.item, rowH, body, { bg: c('accent'), fg: c('accent-foreground') })

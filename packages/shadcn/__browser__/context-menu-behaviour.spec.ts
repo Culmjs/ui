@@ -127,9 +127,9 @@ for (const style of STYLES) {
       assert.ok(Math.abs(p.r - x) <= 1, `menu ends at ${p.r} for a pointer at ${x}`)
       const t = await rect(page, '[id$="b1.panel"] [command="toggle-popover"]')
       await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: t.x + t.w / 2, y: t.y + t.h / 2 })
-      await until(() => isOpen(page, '[id$="b1.subnav"]'), 'hover opens the first submenu')
+      await until(() => isOpen(page, '[id$="b1.subnavr"]'), 'hover opens the first submenu')
       await wait(300)
-      const sub = await rect(page, '[id$="b1.subnav"]')
+      const sub = await rect(page, '[id$="b1.subnavr"]')
       assert.ok(Math.abs(sub.r - p.x) <= 8, `submenu ${sub.x}..${sub.r} beside menu at ${p.x}`)
       assert.match(await page.eval(`document.querySelector('[id$="b1.panel"]').textContent`), /التنقل/)
     })
@@ -236,8 +236,10 @@ for (const style of STYLES) {
         const p = await rect(page, id)
         const want = { right: [a.x, a.y + 4], left: [a.x - p.w, a.y + 4], top: [a.x + 4, a.y - p.h], bottom: [a.x + 4, a.y] }[side]!
         assert.ok(Math.abs(p.x - want[0]) <= 1 && Math.abs(p.y - want[1]) <= 1, `${side}: ${p.x},${p.y} want ${want}`)
-        await press(page, 'Escape')
-        await until(async () => !(await isOpen(page, id)), 'closed')
+        // choosing a row closes that area's own menu (Base keeps only check and radio rows open)
+        const row = await rect(page, `${id} button`)
+        await page.click(row.x + row.w / 2, row.y + row.h / 2)
+        await until(async () => !(await isOpen(page, id)), `${side}: a choice closes it`)
       }
     })
   })
@@ -249,6 +251,68 @@ for (const style of STYLES) {
       await page.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 })
       await page.send('Page.reload')
       await until(async () => (await shown()) === 'Long press here', 'the touch words')
+    })
+  })
+
+  test(`${style}: the two words are set apart, and each setting reaches all four areas of sides`, { timeout: 120_000 }, async () => {
+    for (const look of ['basic', 'sides'])
+      await mounted(style, look, async (page) => {
+        const shown = () => page.eval<string[]>(`[...document.querySelectorAll('[data-s-side] > p')].filter((p) => p.getClientRects().length).map((p) => p.textContent)`)
+        const n = look === 'sides' ? 4 : 1
+        assert.deepEqual(await shown(), Array(n).fill('Mouse words'))
+        assert.deepEqual(await page.eval(`[...document.querySelectorAll('[data-s-side]')].map((a) => a.dataset.sSide)`), Array(n).fill('top'))
+        await page.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 })
+        await page.send('Page.reload')
+        await until(async () => (await shown()).join() === Array(n).fill('Touch words').join(), 'the touch words')
+      }, { label: 'Mouse words', touchLabel: 'Touch words', side: 'top' })
+  })
+
+  test(`${style}: the Actions button is seen, with the kit's ring, when the keyboard is on it`, { timeout: 120_000 }, async () => {
+    await mounted(style, 'basic', async (page) => {
+      const actions = '[command="toggle-popover"][commandfor$="b1.panel"]'
+      await page.focusVisible(actions)
+      await page.eval(SETTLE)
+      const [opacity, shadow, outline] = await page.eval<string[]>(`((s) => [s.opacity, s.boxShadow, s.outlineColor])(getComputedStyle(document.querySelector('${actions}')))`)
+      assert.equal(opacity, '1')
+      assert.match(shadow, /0px 0px 0px 3px/)
+      assert.match(outline, /, 0\.00\d+\)$/, `no outline is drawn: ${outline}`)
+    })
+  })
+
+  test(`${style}: the pointer on a disabled row leaves no row lit`, { timeout: 120_000 }, async () => {
+    await mounted(style, 'basic', async (page) => {
+      const a = await rect(page, area)
+      await open(page, a.x + 30, a.y + 30)
+      const rows = await page.eval<{ x: number; y: number }[]>(`[...document.querySelector('${panel}').querySelectorAll('button')].map((b) => { const r = b.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } })`)
+      const move = (p: { x: number; y: number }) => page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...p })
+      await move(rows[0])
+      await until(async () => /^Back/.test(await activeText(page)), 'Back is lit')
+      await move(rows[1])
+      await until(() => page.eval(`document.activeElement.matches('${panel}')`), 'nothing is lit beside the disabled Forward')
+    })
+  })
+
+  test(`${style}: at a narrow window's edge the menu ${style === 'new-york' ? 'turns to the other side' : 'slides only as far as it must'}`, { timeout: 120_000 }, async () => {
+    await mounted(style, 'default', async (page) => {
+      const a = await rect(page, area)
+      const x = a.r - 40
+      const p = await open(page, x, a.y + 20)
+      const want = style === 'new-york' ? x - p.w : 390 - p.w - 5
+      assert.ok(Math.abs(p.x - want) <= 1, `menu at ${p.x}, want ${want} for a pointer at ${x}`)
+    }, {}, 390)
+  })
+
+  test(`${style}: on a right-to-left site the rtl look, set to read as the site does, is turned once`, { timeout: 120_000 }, async () => {
+    await withMounted(style, area, '[data-s-side][tabindex]', [{ block: 'shadcn.context-menu', look: 'rtl', set: { rtl: 'site' }, id: 'b1' }], { width: 900, height: 900, dir: 'rtl', css: 17_000 }, async (page) => {
+      const a = await rect(page, area)
+      await open(page, a.x + a.w / 2, a.y + 30)
+      const p = await rect(page, panel)
+      // the words of the first row start at the right, its chevron stands at the left and points there
+      const at = await page.eval<{ words: number; chevron: number }>(`((b) => { const t = document.createTreeWalker(b, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.textContent.trim() ? 1 : 3) }).nextNode(); const r = document.createRange(); r.selectNodeContents(t); const c = b.parentElement.querySelector('svg').getBoundingClientRect(); return { words: r.getBoundingClientRect().right, chevron: c.x + c.width / 2 } })(document.querySelector('${panel} button'))`)
+      assert.ok(p.r - at.words < 50 && at.chevron - p.x < 30, JSON.stringify({ ...at, panel: p }))
+      await press(page, 'ArrowDown')
+      await press(page, 'ArrowLeft')
+      await until(() => isOpen(page, '[id$="b1.subnavr"]'), 'ArrowLeft opens the submenu')
     })
   })
 
@@ -264,7 +328,7 @@ for (const style of STYLES) {
   })
 
   test(`${style}: the first arrow, End or Home after a right-click lands on a submenu row too`, { timeout: 120_000 }, async () => {
-    for (const [look, key, words] of [['submenu', 'ArrowUp', 'More Tools'], ['submenu', 'End', 'More Tools'], ['rtl', 'ArrowDown', 'التنقل'], ['rtl', 'Home', 'التنقل']] as const) {
+    for (const [look, key, words] of [['submenu', 'ArrowUp', 'More Tools'], ['submenu', 'End', 'More Tools'], ['rtl', 'ArrowDown', 'التنقل'], ['rtl', 'Home', 'التنقل'], ['basic', 'End', 'Reload'], ['default', 'End', 'Colm Tuite']] as const) {
       await mounted(style, look, async (page) => {
         const a = await rect(page, area)
         await open(page, a.x + a.w / 2, a.y + 30)
@@ -284,10 +348,10 @@ for (const style of STYLES) {
       await open(page, a.r - 10, a.y + 30)
       await press(page, 'ArrowDown')
       await press(page, 'ArrowLeft')
-      await until(() => isOpen(page, '[id$="b1.subnav"]'), 'ArrowLeft opens the submenu')
-      assert.ok(await page.eval(`document.activeElement.closest('[popover]').matches('[id$="b1.subnav"]')`), 'and goes into it')
+      await until(() => isOpen(page, '[id$="b1.subnavr"]'), 'ArrowLeft opens the submenu')
+      assert.ok(await page.eval(`document.activeElement.closest('[popover]').matches('[id$="b1.subnavr"]')`), 'and goes into it')
       await press(page, 'ArrowRight')
-      await until(async () => !(await isOpen(page, '[id$="b1.subnav"]')), 'ArrowRight closes it')
+      await until(async () => !(await isOpen(page, '[id$="b1.subnavr"]')), 'ArrowRight closes it')
       assert.match(await page.eval<string>(`document.activeElement.textContent`), /التنقل/)
     })
   })
