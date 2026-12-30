@@ -1,7 +1,7 @@
 // reads, on ui.shadcn.com, which axis labels recharts draws at each card width (300..690)
 import { createRequire } from 'node:module'
 import { writeFileSync } from 'node:fs'
-const require = createRequire('/Users/mehdiyazdani/dev/VsCodeProjects/Culmjs/culm-docs/package.json')
+const require = createRequire(process.env.PLAYWRIGHT_FROM ?? import.meta.url) // PLAYWRIGHT_FROM: a package.json whose project has playwright-core
 const { chromium } = require('playwright-core')
 const names = process.argv[2].split(',')
 const widths = [300, 342, 370, 392, 420, 448, 498, 570, 690]
