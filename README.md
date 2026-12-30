@@ -2,6 +2,8 @@
 
 A UI kit for Culm: ready blocks and themes, modelled on shadcn/ui and rebuilt as Culm trees. Every block is plain data (no React, no functions), so a site, a surface or an agent can insert it and the core validates it.
 
+> **Not ready to use yet.** This version is not on npm and works with Culm `0.0.1-beta.6` only. A larger kit for the newest Culm is being made, so please open an issue before you write a block for this one.
+
 ## Install
 
 ```
@@ -48,3 +50,7 @@ const ops = [{ op: 'setLook', look: themes[1] }]
 ```
 
 The site's own colour styles are left untouched. Undo with `restore` to the revision before the batch.
+
+## Licence
+
+[MIT](LICENSE)
